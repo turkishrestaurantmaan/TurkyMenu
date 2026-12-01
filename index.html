@@ -1,815 +1,8 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" style="--maroon: #5B0A0A; --gold: #D4AF37;"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNTY0MTUxMTc4MDU4ODc3NjA0NCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiI5NjljYjZhMzUzYTMyYzVlNjg1MjFkNzRjZDY0YTJiMi1pbmRleC5odG1sLTE1NSJ9LCJleHAiOjE3OTYxMjc1OTYsImlhdCI6MTc5NjEyMzk5NiwiYWxnIjoiUlMyNTYifQ.QwPrO2rtRquF78wS-Qdnbr_h2Gi608DX2ReIDnWmwfQhBYlEai2ZKBX_uXG40sC8vb0n_HiuNiqPv8wQEoBxqGoDN7SZpdfhCn9-B2o2xa0kzuJd9qVs5iyxrSvI5VHLTVU0jl1EbvqqteL05cSVkHE-XEhgrNO_FogyUQrF8mGfoCpTLgBgjsQ6w-8ThhVdqcgVfGBwvW-mBS4s_VU0zpzyPPmoVZwoIQlL4YykZBF6MKO-iFRT4tHKDr0IjG4gsYheQUupfwTwPxRc61N8e4jE7EGDSC8VErTbgZRNGsuyg7w0H2mlhrz5oMnCyNlGUjdVUONBoy75rrHSGg2xxQ","969cb6a353a32c5e68521d74cd64a2b2-index.html-155")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function(){'use strict';var k=typeof Object.defineProperties=="function"?Object.defineProperty:function(a,b,d){if(a==Array.prototype||a==Object.prototype)return a;a[b]=d.value;return a};function m(a){a=["object"==typeof globalThis&&globalThis,a,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var b=0;b<a.length;++b){var d=a[b];if(d&&d.Math==Math)return d}throw Error("Cannot find global object");}var q=m(this);
-function r(a,b){if(b)a:{var d=q;a=a.split(".");for(var c=0;c<a.length-1;c++){var e=a[c];if(!(e in d))break a;d=d[e]}a=a[a.length-1];c=d[a];b=b(c);b!=c&&b!=null&&k(d,a,{configurable:!0,writable:!0,value:b})}}function t(a){function b(c){return a.next(c)}function d(c){return a.throw(c)}return new Promise(function(c,e){function f(g){g.done?c(g.value):Promise.resolve(g.value).then(b,d).then(f,e)}f(a.next())})}function u(a){return t(a())}
-r("Object.values",function(a){return a?a:function(b){var d=[],c;for(c in b)Object.prototype.hasOwnProperty.call(b,c)&&d.push(b[c]);return d}});r("Array.prototype.includes",function(a){return a?a:function(b,d){var c=this;c instanceof String&&(c=String(c));var e=c.length;d=d||0;for(d<0&&(d=Math.max(d+e,0));d<e;d++){var f=c[d];if(f===b||Object.is(f,b))return!0}return!1}});/*
-
- MIT License
-
- Copyright (c) 2017-2023 W.Y.
-
- Permission is hereby granted, free of charge, to any person obtaining a copy
- of this software and associated documentation files (the "Software"), to deal
- in the Software without restriction, including without limitation the rights
- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- copies of the Software, and to permit persons to whom the Software is
- furnished to do so, subject to the following conditions:
-
- The above copyright notice and this permission notice shall be included in
- all copies or substantial portions of the Software.
-
- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- SOFTWARE.
-
-*/
-function v(a,b){var d=a.style;b.backgroundColor&&(d.backgroundColor=b.backgroundColor);b.width&&(d.width=`${b.width}px`);b.height&&(d.height=`${b.height}px`);var c=b.style;c!=null&&Object.keys(c).forEach(e=>{d[e]=c[e]})};var aa=(()=>{var a=0;return()=>{a+=1;return`u${`0000${(Math.random()*1679616<<0).toString(36)}`.slice(-4)}${a}`}})();function w(a){var b=[];for(let d=0,c=a.length;d<c;d++)b.push(a[d]);return b}let y=null;function z(a={}){return y?y:a.u?y=a.u:y=w(window.getComputedStyle(document.documentElement))}function A(a,b){return(a=(a.ownerDocument.defaultView||window).getComputedStyle(a).getPropertyValue(b))?parseFloat(a.replace("px","")):0}
-function B(a,b={}){var d;if(!(d=b.width)){d=A(a,"border-left-width");var c=A(a,"border-right-width");d=a.clientWidth+d+c}(b=b.height)||(b=A(a,"border-top-width"),c=A(a,"border-bottom-width"),b=a.clientHeight+b+c);return{width:d,height:b}}function C(a){return new Promise((b,d)=>{var c=new Image;c.onload=()=>{c.decode().then(()=>{requestAnimationFrame(()=>b(c))})};c.onerror=d;c.crossOrigin="anonymous";c.decoding="async";c.src=a})}
-function ba(a){return u(function*(){return Promise.resolve().then(()=>(new XMLSerializer).serializeToString(a)).then(encodeURIComponent).then(b=>`data:image/svg+xml;charset=utf-8,${b}`)})}
-function ca(a,b,d){return u(function*(){var c=document.createElementNS("http://www.w3.org/2000/svg","svg"),e=document.createElementNS("http://www.w3.org/2000/svg","foreignObject");c.setAttribute("width",`${b}`);c.setAttribute("height",`${d}`);c.setAttribute("viewBox",`0 0 ${b} ${d}`);e.setAttribute("width","100%");e.setAttribute("height","100%");e.setAttribute("x","0");e.setAttribute("y","0");e.setAttribute("externalResourcesRequired","true");c.appendChild(e);e.appendChild(a);return ba(c)})}
-var D=(a,b)=>{if(a instanceof b)return!0;a=Object.getPrototypeOf(a);return a===null?!1:a.constructor.name===b.name||D(a,b)};function da(a,b){return z(b).map(d=>{var c=a.getPropertyValue(d),e=a.getPropertyPriority(d);return`${d}: ${c}${e?" !important":""};`}).join(" ")}
-function E(a,b,d,c){a=window.getComputedStyle(a,d);var e=a.getPropertyValue("content");if(e!==""&&e!=="none"){var f=aa();try{b.className=`${b.className} ${f}`}catch(h){return}e=document.createElement("style");var g=e.appendChild;d=`.${f}:${d}`;a.cssText?(c=a.getPropertyValue("content"),c=`${a.cssText} content: '${c.replace(/'|"/g,"")}';`):c=da(a,c);g.call(e,document.createTextNode(`${d}{${c}}`));b.appendChild(e)}};function F(a){return a.search(/^(data:)/)!==-1}function G(a,b,d){return u(function*(){var c=yield fetch(a,b);if(c.status===404)throw Error(`Resource "${c.url}" not found`);var e=yield c.blob();return new Promise((f,g)=>{var h=new FileReader;h.onerror=g;h.onloadend=()=>{try{f(d({v:c,result:h.result}))}catch(l){g(l)}};h.readAsDataURL(e)})})}const H={};function ea(a,b,d){var c=a.replace(/\?.*/,"");d&&(c=a);/ttf|otf|eot|woff2?/i.test(c)&&(c=c.replace(/.*\//,""));return b?`[${b}]${c}`:c}
-function I(a,b,d){return u(function*(){var c=ea(a,b,d.F);if(H[c]!=null)return H[c];d.B&&(a+=(/\?/.test(a)?"&":"?")+(new Date).getTime());try{let f=yield G(a,d.l,({v:g,result:h})=>{b||(b=g.headers.get("Content-Type")||"");return h.split(/,/)[1]});var e=`data:${b};base64,${f}`}catch(f){e=d.o||""}return H[c]=e})};const J={R:"application/font-woff",S:"application/font-woff",O:"application/font-truetype",C:"application/vnd.ms-fontobject",J:"image/png",H:"image/jpeg",G:"image/jpeg",D:"image/gif",N:"image/tiff",M:"image/svg+xml",P:"image/webp"};function K(a){return(a=/\.([^./]*?)$/g.exec(a))?a[1]:""};function fa(a){return u(function*(){var b=a.toDataURL();return b==="data:,"?a.cloneNode(!1):C(b)})}function ha(a,b){return u(function*(){if(a.currentSrc){var d=document.createElement("canvas");let c=d.getContext("2d");d.width=a.clientWidth;d.height=a.clientHeight;c==null||c.drawImage(a,0,0,d.width,d.height);d=d.toDataURL();return C(d)}d=a.poster;d=yield I(d,J[K(d).toLowerCase()]||"",b);return C(d)})}
-function ia(a,b){return u(function*(){try{let d;if(a==null?0:(d=a.contentDocument)==null?0:d.body)return yield L(a.contentDocument.body,b,!0)}catch(d){}return a.cloneNode(!1)})}function ja(a,b){return u(function*(){return D(a,HTMLCanvasElement)?fa(a):D(a,HTMLVideoElement)?ha(a,b):D(a,HTMLIFrameElement)?ia(a,b):a.cloneNode(a.tagName!=null&&a.tagName.toUpperCase()==="SVG")})}
-function ka(a,b,d){return u(function*(){if(b.tagName!=null&&b.tagName.toUpperCase()==="SVG")return b;var c=[];if(a.tagName!=null&&a.tagName.toUpperCase()==="SLOT"&&a.assignedNodes)c=w(a.assignedNodes());else{let e;if(D(a,HTMLIFrameElement)&&((e=a.contentDocument)==null?0:e.body))c=w(a.contentDocument.body.childNodes);else{let f;c=w(((f=a.shadowRoot)!=null?f:a).childNodes)}}if(c.length===0||D(a,HTMLVideoElement))return b;yield c.reduce((e,f)=>e.then(()=>L(f,d)).then(g=>{g&&b.appendChild(g)}),Promise.resolve());
-return b})}function la(a,b,d){var c=b.style;if(c){var e=window.getComputedStyle(a);e.cssText?(c.cssText=e.cssText,c.transformOrigin=e.transformOrigin):z(d).forEach(f=>{var g=e.getPropertyValue(f);f==="font-size"&&g.endsWith("px")&&(g=`${Math.floor(parseFloat(g.substring(0,g.length-2)))-.1}px`);D(a,HTMLIFrameElement)&&f==="display"&&g==="inline"&&(g="block");f==="d"&&b.getAttribute("d")&&(g=`path(${b.getAttribute("d")})`);c.setProperty(f,g,e.getPropertyPriority(f))})}}
-function ma(a,b){D(a,HTMLSelectElement)&&(b=Array.from(b.children).find(d=>a.value===d.getAttribute("value")))&&b.setAttribute("selected","")}
-function na(a,b){return u(function*(){var d=a.querySelectorAll?a.querySelectorAll("use"):[];if(d.length===0)return a;var c={};for(var e=0;e<d.length;e++){var f=d[e].getAttribute("xlink:href");if(f){let g=document.querySelector(f);a.querySelector(f)||!g||c[f]||(c[f]=yield L(g,b,!0))}}d=Object.values(c);if(d.length){c=document.createElementNS("http://www.w3.org/1999/xhtml","svg");c.setAttribute("xmlns","http://www.w3.org/1999/xhtml");c.style.position="absolute";c.style.width="0";c.style.height="0";
-c.style.overflow="hidden";c.style.display="none";e=document.createElementNS("http://www.w3.org/1999/xhtml","defs");c.appendChild(e);for(f=0;f<d.length;f++)e.appendChild(d[f]);a.appendChild(c)}return a})}
-function L(a,b,d){return u(function*(){return d||!b.filter||b.filter(a)?Promise.resolve(a).then(c=>ja(c,b)).then(c=>ka(a,c,b)).then(c=>{D(c,Element)&&(la(a,c,b),E(a,c,":before",b),E(a,c,":after",b),D(a,HTMLTextAreaElement)&&(c.textContent=a.value),D(a,HTMLInputElement)&&c.setAttribute("value",a.value),ma(a,c));return c}).then(c=>na(c,b)):null})};const M=/url\((['"]?)([^'"]+?)\1\)/g,oa=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,pa=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function qa(a){var b=[];a.replace(M,(d,c,e)=>{b.push(e);return d});return b.filter(d=>!F(d))}
-function ra(a,b,d,c){return u(function*(){try{let e=d?(new URL(b,d||void 0)).toString():b,f;f=yield I(e,J[K(b).toLowerCase()]||"",c);return a.replace(new RegExp(`(url\\(['"]?)(${b.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1")})(['"]?\\))`,"g"),`$1${f}$3`)}catch(e){}return a})}function sa(a,{K:b}){return b?a.replace(pa,d=>{for(;;){let [c,,e]=oa.exec(d)||[];if(!e)return"";if(e===b)return`src: ${c};`}}):a}
-function N(a,b,d){return u(function*(){if(a.search(M)===-1)return a;var c=sa(a,d);return qa(c).reduce((e,f)=>e.then(g=>ra(g,f,b,d)),Promise.resolve(c))})};function O(a,b,d){return u(function*(){var c,e=(c=b.style)==null?void 0:c.getPropertyValue(a);return e?(c=yield N(e,null,d),b.style.setProperty(a,c,b.style.getPropertyPriority(a)),!0):!1})}function ta(a,b){return u(function*(){(yield O("background",a,b))||(yield O("background-image",a,b));(yield O("mask",a,b))||(yield O("-webkit-mask",a,b))||(yield O("mask-image",a,b))||(yield O("-webkit-mask-image",a,b))})}
-function ua(a,b){return u(function*(){var d=D(a,HTMLImageElement);if(d&&!F(a.src)||D(a,SVGImageElement)&&!F(a.href.baseVal)){var c=d?a.src:a.href.baseVal,e=yield I(c,J[K(c).toLowerCase()]||"",b);yield new Promise((f,g)=>{a.onload=f;a.onerror=b.h?(...h)=>{try{f(b.h(...h))}catch(l){g(l)}}:g;a.decode&&(a.decode=f);a.loading==="lazy"&&(a.loading="eager");d?(a.srcset="",a.src=e):a.href.baseVal=e})}})}
-function va(a,b){return u(function*(){var d=w(a.childNodes).map(c=>P(c,b));yield Promise.all(d).then(()=>a)})}function P(a,b){return u(function*(){D(a,Element)&&(yield ta(a,b),yield ua(a,b),yield va(a,b))})};const Q={};function R(a){return u(function*(){var b=Q[a];if(b!=null)return b;b=yield(yield fetch(a)).text();b={url:a,cssText:b};return Q[a]=b})}function S(a,b){return u(function*(){var d=a.cssText,c=/url\(["']?([^"')]+)["']?\)/g,e=(d.match(/url\([^)]+\)/g)||[]).map(f=>u(function*(){var g=f.replace(c,"$1");g.startsWith("https://")||(g=(new URL(g,a.url)).href);return G(g,b.l,({result:h})=>{d=d.replace(f,`url(${h})`);return[f,h]})}));return Promise.all(e).then(()=>d)})}
-function T(a){if(a==null)return[];var b=[];a=a.replace(/(\/\*[\s\S]*?\*\/)/gi,"");for(var d=RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){var c=d.exec(a);if(c===null)break;b.push(c[0])}a=a.replace(d,"");d=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi;for(c=RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){let e=d.exec(a);if(e===null)if(e=c.exec(a),e===null)break;else d.lastIndex=c.lastIndex;else c.lastIndex=
-d.lastIndex;b.push(e[0])}return b}
-function wa(a,b){return u(function*(){var d=[],c=[];a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach((f,g)=>{if(f.type===CSSRule.IMPORT_RULE){let h=g+1;f=R(f.href).then(l=>S(l,b)).then(l=>T(l).forEach(p=>{try{e.insertRule(p,p.startsWith("@import")?h+=1:e.cssRules.length)}catch(x){}})).catch(()=>{});c.push(f)}})}catch(f){let g=a.find(h=>h.href==null)||document.styleSheets[0];e.href!=null&&c.push(R(e.href).then(h=>S(h,b)).then(h=>T(h).forEach(l=>{g.insertRule(l,g.cssRules.length)})).catch(()=>
-{}))}});return Promise.all(c).then(()=>{a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach(f=>{d.push(f)})}catch(f){}});return d})})}function xa(a){return a.filter(b=>b.type===CSSRule.FONT_FACE_RULE).filter(b=>b.style.getPropertyValue("src").search(M)!==-1)}function ya(a,b){return u(function*(){if(a.ownerDocument==null)throw Error("Provided element is not within a Document");var d=yield wa(w(a.ownerDocument.styleSheets),b);return xa(d)})}
-function za(a){function b(c){(c.style.fontFamily||getComputedStyle(c).fontFamily).split(",").forEach(e=>{d.add(e.trim().replace(/["']/g,""))});Array.from(c.children).forEach(e=>{e instanceof HTMLElement&&b(e)})}var d=new Set;b(a);return d}function Aa(a,b){return u(function*(){var d=yield ya(a,b),c=za(a);return(yield Promise.all(d.filter(e=>c.has(e.style.fontFamily.trim().replace(/["']/g,""))).map(e=>N(e.cssText,e.parentStyleSheet?e.parentStyleSheet.href:null,b)))).join("\n")})}
-function Ba(a,b){return u(function*(){var d=b.m!=null?b.m:b.A?null:yield Aa(a,b);if(d){let c=document.createElement("style");c.appendChild(document.createTextNode(d));a.firstChild?a.insertBefore(c,a.firstChild):a.appendChild(c)}})};function Ca(a,b={}){return u(function*(){var {width:d,height:c}=B(a,b),e=yield L(a,b,!0);yield Ba(e,b);yield P(e,b);v(e,b);return yield ca(e,d,c)})}
-function Da(a,b={}){return u(function*(){var {width:d,height:c}=B(a,b),e=yield Ca(a,b);e=yield C(e);var f=document.createElement("canvas"),g=f.getContext("2d"),h=b.I||window.devicePixelRatio||1,l=b.j||d,p=b.i||c;f.width=l*h;f.height=p*h;!b.L&&(f.width>16384||f.height>16384)&&(f.width>16384&&f.height>16384?f.width>f.height?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384):f.width>16384?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384));
-f.style.width=`${l}`;f.style.height=`${p}`;b.backgroundColor&&(g.fillStyle=b.backgroundColor,g.fillRect(0,0,f.width,f.height));g.drawImage(e,0,0,f.width,f.height);return f})}function Ea(a,b={}){return u(function*(){return(yield Da(a,b)).toDataURL()})};const Fa=["gemini.google.com","corp.google.com","proxy.googlers.com"];function V(a){a=Number(a.replace(/px$/,""));return Number.isFinite(a)?a:0}function W(){return document.body.querySelectorAll('[class*="animate"]').length>0}function X(a,b){var d=document.createElement("canvas");d.width=a;d.height=b;return d.toDataURL("image/png")}const Y=X(1,1);
-function Z(a,b){return u(function*(){var d=Math.max(b?b.width:a.offsetWidth,1),c=Math.max(b?b.height:a.offsetHeight,1),e=HTMLCanvasElement.prototype.toDataURL;b&&(HTMLCanvasElement.prototype.toDataURL=function(f,g){var h;if(h=this.isConnected&&a.contains(this)){{let n=this.getBoundingClientRect();if(n.width===0||n.height===0)h=!1;else if(window.getComputedStyle(this).position==="fixed")h=n.bottom>0&&n.top<b.height&&n.right>0&&n.left<b.width;else{h=a.getBoundingClientRect();var l=n.top-h.top,p=n.left-
-h.left,x=n.right-h.left;h=n.bottom-h.top>b.scrollTop&&l<b.scrollTop+b.height&&x>b.scrollLeft&&p<b.scrollLeft+b.width}}h=!h}return h?"data:,":e.call(this,f,g)});try{let f=window.getComputedStyle(a),g=b?`${V(f.marginTop)-b.scrollTop}px`:void 0,h=b?`${V(f.marginLeft)-b.scrollLeft}px`:void 0,l=`${Math.max(a.offsetWidth,d)}px`,p,x=`${Math.max(a.offsetHeight,c+((p=b==null?void 0:b.scrollTop)!=null?p:0))}px`;return yield Ea(a,Object.assign({},{width:d,height:c,j:d,i:c},b?{style:{width:l,height:x,marginTop:g,
-marginLeft:h,marginBlockStart:g,marginInlineStart:h}}:{},{A:!0,filter:n=>{if(n.tagName==="IMG"){let U=n.getAttribute("src");if(!U||U.trim()===""||n.style.display==="none")return!1}return!0},o:Y,h:()=>Y}))}catch(f){return X(d,c)}finally{HTMLCanvasElement.prototype.toDataURL=e}})}
-function Ga(){return u(function*(){var a=document.body.offsetWidth,b=document.body.offsetHeight,d=document.body.cloneNode(!0);d.querySelectorAll('[class*="animate"]').forEach(c=>{c.classList.remove(...Array.from(c.classList).filter(e=>e.startsWith("animate")))});d.style.width=`${a}px`;d.style.height=`${b}px`;return d})}
-function Ha(a){return u(function*(){var b={width:window.innerWidth||document.documentElement.clientWidth||document.body.offsetWidth,height:window.innerHeight||document.documentElement.clientHeight||document.body.offsetHeight,scrollTop:window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0,scrollLeft:window.scrollX||document.documentElement.scrollLeft||document.body.scrollLeft||0},d=document.body;if(W()){let c=yield Ga();d=c;document.body.appendChild(c)}b=yield Z(d,b);W()&&
-document.body.removeChild(d);window.parent.postMessage({type:"SEND_SCREENSHOT",image:b,topOffset:0},a.origin)})}function Ia(a){return u(function*(){var b={type:"SEND_SCREENSHOT_FOR_DATA_VISUALIZATION",image:yield Z(document.body),topOffset:0};window.parent.postMessage(b,a.origin)})}window.addEventListener("message",a=>u(function*(){if(Fa.some(d=>a.origin.includes(d))){var b=a.data;b&&(b.type==="MAKE_SCREENSHOT"&&(yield Ha(a)),b.type==="MAKE_SCREENSHOT_FOR_DATA_VISUALIZATION"&&(yield Ia(a)))}}));
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <title>المطعم التركي - معان | ALTURKEY RESTAURANT</title>
     <style>
         /* =====================================================================
@@ -1891,7 +1084,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <span id="disconnectReasonText">تنبيه: انقطع الاتصال بقاعدة البيانات السحابية.</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <a id="btnSendDisconnectEmail" href="mailto:turkish.restaurant.maan@gmail.com" class="btn-email-alert" target="_blank" rel="noopener noreferrer">
+                <a id="btnSendDisconnectEmail" href="mailto:turkish.restaurant.maan@gmail.com" class="btn-email-alert">
                     إرسال تقرير الفصل لبريد المطعم
                 </a>
                 <button type="button" id="btnCopyDisconnectReport" class="btn-mini btn-mini-light">نسخ التقرير</button>
@@ -1921,7 +1114,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <div class="heritage-pill">منذ عام 1994 - الأقدم في معان</div>
                 <div class="hero-actions">
                     <button type="button" id="btnHeaderAdmin" class="btn-gold-outline">
-                        <span id="adminTopBtnLabel">لوحة الإدارة</span>
+                        <span id="adminTopBtnLabel">إدارة المنيو</span>
                     </button>
                     <button type="button" id="cloudSyncLightBtn" class="conn-light-btn" title="حالة الاتصال بقاعدة البيانات: متصل" aria-label="حالة الاتصال">
                         <span id="cloudSyncLed" class="conn-led online"></span>
@@ -1935,34 +1128,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
 
             <div class="brand-center">
-                <div class="logo-frame" id="heroLogoSlot">
-        <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شعار المطعم التركي - معان">
-            <defs>
-                <path id="topArcPath" d="M 32,115 A 78,78 0 1,1 188,115"></path>
-                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#F7E18B"></stop>
-                    <stop offset="50%" stop-color="#D4AF37"></stop>
-                    <stop offset="100%" stop-color="#F3D97E"></stop>
-                </linearGradient>
-            </defs>
-            <circle cx="110" cy="110" r="106" fill="#4E0707" stroke="url(#goldGrad)" stroke-width="5"></circle>
-            <text fill="url(#goldGrad)" font-family="Georgia, serif" font-weight="bold" font-size="16.5" letter-spacing="1.4">
-                <textPath href="#topArcPath" startOffset="50%" text-anchor="middle">ALTURKEY RESTAURANT</textPath>
-            </text>
-            <path d="M78 86 C64 82, 62 60, 82 56 C90 44, 130 44, 138 56 C158 60, 156 82, 142 86 L138 102 L82 102 Z" fill="none" stroke="url(#goldGrad)" stroke-width="4.2" stroke-linejoin="round"></path>
-            <path d="M84 95 Q110 89 136 95" fill="none" stroke="url(#goldGrad)" stroke-width="3"></path>
-            <path d="M88 103 C87 125, 96 138, 110 138 C124 138, 133 125, 132 103" fill="none" stroke="url(#goldGrad)" stroke-width="3.6" stroke-linecap="round"></path>
-            <path d="M95 111 Q101 106 106 111" fill="none" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"></path>
-            <circle cx="120" cy="110" r="3" fill="url(#goldGrad)"></circle>
-            <path d="M110 112 Q106 119 112 121" fill="none" stroke="url(#goldGrad)" stroke-width="2.8" stroke-linecap="round"></path>
-            <path d="M90 125 Q102 119 110 125 Q118 119 130 125 Q120 131 110 127 Q100 131 90 125 Z" fill="url(#goldGrad)"></path>
-            <path d="M96 142 L110 148 L124 142 L116 155 L110 149 L104 155 Z" fill="url(#goldGrad)"></path>
-            <path d="M74 162 Q92 146 110 148 Q128 146 146 162" fill="none" stroke="url(#goldGrad)" stroke-width="4" stroke-linecap="round"></path>
-            <circle cx="57" cy="116" r="8" fill="none" stroke="url(#goldGrad)" stroke-width="3.4"></circle>
-            <path d="M51 110 L43 94 M57 108 L54 89 M63 111 L65 93" stroke="url(#goldGrad)" stroke-width="3.2" stroke-linecap="round"></path>
-            <path d="M49 124 C45 142, 54 162, 72 164" fill="none" stroke="url(#goldGrad)" stroke-width="3.8" stroke-linecap="round"></path>
-            <text x="110" y="186" text-anchor="middle" fill="url(#goldGrad)" font-family="system-ui, Tahoma, Arial, sans-serif" font-weight="900" font-size="21">المطعم التركي</text>
-        </svg></div>
+                <div class="logo-frame" id="heroLogoSlot"></div>
                 <h1 class="brand-title" id="heroBrandTitle">المطعم التركي - معان</h1>
                 <p class="brand-subtitle" id="heroBrandSubtitle">ALTURKEY RESTAURANT • منذ عام 1994 - الأقدم في معان</p>
                 <div id="heroTaxBadge" class="tax-status-pill">الأسعار شاملة الضريبة</div>
@@ -1972,13 +1138,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div class="info-chip" id="heroHoursChip">🕙 نستقبلكم من الساعة 10 صباحاً وحتى 12 منتصف الليل</div>
                 </div>
 
-                <div class="social-action-row" id="heroSocialRow">
-                <a href="https://wa.me/962778460333" target="_blank" rel="noopener" class="social-btn social-wa"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.43ZM12.08 21.8a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.9 9.88Zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.49 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"></path></svg><span>واتساب</span></a>
-                <a href="tel:0778460333" class="social-btn social-call"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"></path></svg><span>موبايل: 0778460333</span></a>
-                <a href="tel:032133033" class="social-btn social-landline"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"></path></svg><span>أرضي: 032133033</span></a>
-                <a href="https://www.instagram.com/alturkeyresturant" target="_blank" rel="noopener" class="social-btn social-ig"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.26.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.26.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.73 3.73 0 0 1-1.38-.9 3.73 3.73 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.26-.06 1.65-.07 4.85-.07ZM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.12 1.38C1.36 2.67.95 3.34.64 4.13.34 4.89.14 5.77.08 7.04.02 8.32 0 8.73 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.07 2.12 1.38.76.3 1.64.5 2.91.56 1.28.06 1.69.07 4.95.07s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.38.66-.66 1.07-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.72 5.72 0 0 0-1.38-2.12A5.72 5.72 0 0 0 19.87.63c-.76-.3-1.64-.5-2.91-.56C15.68.01 15.27 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-11.85a1.44 1.44 0 1 1-1.44-1.44 1.44 1.44 0 0 1 1.44 1.44Z"></path></svg><span>إنستغرام</span></a>
-                <a href="https://www.facebook.com/AlTurkiRestuarant" target="_blank" rel="noopener" class="social-btn social-fb"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07c0 6.02 4.39 11.01 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.03 1.79-4.71 4.54-4.71 1.31 0 2.69.24 2.69.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.08 24 18.09 24 12.07Z"></path></svg><span>فيسبوك</span></a>
-            </div>
+                <div class="social-action-row" id="heroSocialRow"></div>
             </div>
         </div>
     </header>
@@ -1988,305 +1148,26 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="nav-inner">
             <div class="search-box-wrap">
                 <span class="search-icon">🔍</span>
-                <input type="text" id="menuSearchInput" class="search-input" placeholder="ابحث عن صنف في المنيو (مشاوي، شاورما، سدر، رز، وجبات...)">
+                <input type="text" id="menuSearchInput" class="search-input" placeholder="ابحث عن صنف في المنيو (مشاوي، شاورما، سدر، رز، وجبات...)" />
                 <button type="button" id="btnClearSearch" class="search-clear hidden" title="مسح البحث">×</button>
             </div>
-            <div id="categoryTabs" class="cat-tabs"><button type="button" class="cat-tab active" data-select-cat-idx="0">المشاوي</button><button type="button" class="cat-tab " data-select-cat-idx="1">الدجاج</button><button type="button" class="cat-tab " data-select-cat-idx="2">السندويشات</button><button type="button" class="cat-tab " data-select-cat-idx="3">الأرز</button><button type="button" class="cat-tab " data-select-cat-idx="4">المقبلات</button><button type="button" class="cat-tab " data-select-cat-idx="5">الشوربات</button><button type="button" class="cat-tab " data-select-cat-idx="6">الشوربات</button><button type="button" class="cat-tab " data-select-cat-idx="7">الوجبات وعروض التركي</button><button type="button" class="cat-tab " data-select-cat-idx="8">تواصي مطبخ التركي</button><button type="button" class="cat-tab " data-select-cat-idx="9">المشروبات</button></div>
+            <div id="categoryTabs" class="cat-tabs"></div>
         </div>
     </nav>
 
     <!-- MAIN CONTENT -->
     <main class="main-wrap">
         <div id="topPagerBar" class="pager-bar">
-            <button type="button" id="btnPrevTop" class="pager-btn" disabled="">السابق</button>
-            <div id="pagerInfoTop" class="pager-info">صفحة 1 من 10 • المشاوي</div>
+            <button type="button" id="btnPrevTop" class="pager-btn">السابق</button>
+            <div id="pagerInfoTop" class="pager-info">صفحة 1 من 9</div>
             <button type="button" id="btnNextTop" class="pager-btn">التالي</button>
         </div>
 
-        <div id="menuContentArea">
-            <div class="section-head">
-                <div>
-                    <div class="section-title">المشاوي</div>
-                    <div class="section-note">المطعم التركي - معان • الأسعار شاملة الضريبة</div>
-                </div>
-            </div>
-            
-                <div style="margin-bottom:10px;"><button type="button" class="btn-mini btn-mini-gold" data-open-prod-add="grills">+ إضافة صنف جديد</button></div>
-                <div class="items-grid">
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">كيلو مشاوي مشكل</div>
-                        <span class="item-unit">1 كيلو</span>
-                        <p class="item-desc">تشكيلة فاخرة من الكباب والشقف والشيش طاووق على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g1">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g1">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">15.00 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g1">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">1/2 كيلو مشاوي مشكل</div>
-                        <span class="item-unit">1/2 كيلو</span>
-                        <p class="item-desc">نصف كيلو مشاوي مشكلة على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g2">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g2">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">7.50 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g2">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">1/4 كيلو مشاوي مشكل</div>
-                        <span class="item-unit">1/4 كيلو</span>
-                        <p class="item-desc">ربع كيلو مشاوي مشكلة على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g3">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g3">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">3.75 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g3">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">وقية ونصف مشكل</div>
-                        <span class="item-unit">وقية ونصف</span>
-                        <p class="item-desc">وقية ونصف مشاوي مشكلة طازجة</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g4">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g4">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">5.50 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g4">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">كيلو كباب</div>
-                        <span class="item-unit">1 كيلو</span>
-                        <p class="item-desc">كباب لحم متبل ومشوي على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g5">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g5">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">14.00 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g5">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">1/2 كيلو كباب</div>
-                        <span class="item-unit">1/2 كيلو</span>
-                        <p class="item-desc">نصف كيلو كباب على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g6">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g6">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">7.00 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g6">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">1/4 كيلو كباب</div>
-                        <span class="item-unit">1/4 كيلو</span>
-                        <p class="item-desc">ربع كيلو كباب على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g7">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g7">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">3.50 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g7">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">وقية ونصف كباب</div>
-                        <span class="item-unit">وقية ونصف</span>
-                        <p class="item-desc">وقية ونصف كباب على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g8">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g8">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">5.00 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g8">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">كيلو شيش طاووق</div>
-                        <span class="item-unit">1 كيلو</span>
-                        <p class="item-desc">قطع صدر دجاج متبلة بتتبيلة التركي الخاصة</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g9">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g9">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">14.00 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g9">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">1/2 كيلو شيش طاووق</div>
-                        <span class="item-unit">1/2 كيلو</span>
-                        <p class="item-desc">نصف كيلو شيش طاووق على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g10">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g10">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">7.00 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g10">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">1/4 كيلو شيش طاووق</div>
-                        <span class="item-unit">1/4 كيلو</span>
-                        <p class="item-desc">ربع كيلو شيش طاووق على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g11">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g11">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">3.50 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g11">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">وقية ونصف شيش طاووق</div>
-                        <span class="item-unit">وقية ونصف</span>
-                        <p class="item-desc">وقية ونصف شيش طاووق على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g12">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g12">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">5.00 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g12">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">كيلو شقف</div>
-                        <span class="item-unit">1 كيلو</span>
-                        <p class="item-desc">قطع لحم بلدي طرية مشوية على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g13">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g13">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">16.00 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g13">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">1/2 كيلو شقف</div>
-                        <span class="item-unit">1/2 كيلو</span>
-                        <p class="item-desc">نصف كيلو شقف لحم على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g14">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g14">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">8.00 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g14">+ أضف للسلة</button>
-                </div>
-            </article>
-            <article class="item-card ">
-                <div class="item-top">
-                    
-                    <div class="item-info">
-                        <div class="item-name">1/4 كيلو شقف</div>
-                        <span class="item-unit">1/4 كيلو</span>
-                        <p class="item-desc">ربع كيلو شقف لحم على الفحم</p>
-                        <div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g15">✏️ تعديل</button>
-                     <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g15">متوفر</button>
-                   </div>
-                    </div>
-                </div>
-                <div class="item-bottom">
-                    <div class="item-price">4.00 د.أ</div>
-                    <button type="button" class="btn-add-cart" data-add-standard="grills|g15">+ أضف للسلة</button>
-                </div>
-            </article></div></div>
+        <div id="menuContentArea"></div>
 
         <div id="bottomPagerBar" class="pager-bar">
-            <button type="button" id="btnPrevBottom" class="pager-btn" disabled="">السابق</button>
-            <div id="pagerInfoBottom" class="pager-info">صفحة 1 من 10 • المشاوي</div>
+            <button type="button" id="btnPrevBottom" class="pager-btn">السابق</button>
+            <div id="pagerInfoBottom" class="pager-info">صفحة 1 من 9</div>
             <button type="button" id="btnNextBottom" class="pager-btn">التالي</button>
         </div>
     </main>
@@ -2295,14 +1176,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <footer class="footer">
         <div style="font-weight:900;color:var(--gold-bright);font-size:1rem;margin-bottom:4px;" id="footerBrandTitle">المطعم التركي - معان (ALTURKEY RESTAURANT)</div>
         <div id="footerInfoLine">معان - شارع الملك حسين - بجانب بنك الإسكان • نستقبلكم من الساعة 10 صباحاً وحتى 12 منتصف الليل</div>
-        <div id="footerTaxLine" style="margin-top:6px;color:var(--gold-bright);font-weight:800;">الأسعار شاملة الضريبة</div>
-        <div class="social-action-row" style="margin-top:12px;" id="footerSocialRow">
-                <a href="https://wa.me/962778460333" target="_blank" rel="noopener" class="social-btn social-wa"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.43ZM12.08 21.8a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.9 9.88Zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.49 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"></path></svg><span>واتساب</span></a>
-                <a href="tel:0778460333" class="social-btn social-call"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"></path></svg><span>موبايل: 0778460333</span></a>
-                <a href="tel:032133033" class="social-btn social-landline"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"></path></svg><span>أرضي: 032133033</span></a>
-                <a href="https://www.instagram.com/alturkeyresturant" target="_blank" rel="noopener" class="social-btn social-ig"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.26.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.26.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.73 3.73 0 0 1-1.38-.9 3.73 3.73 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.26-.06 1.65-.07 4.85-.07ZM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.12 1.38C1.36 2.67.95 3.34.64 4.13.34 4.89.14 5.77.08 7.04.02 8.32 0 8.73 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.07 2.12 1.38.76.3 1.64.5 2.91.56 1.28.06 1.69.07 4.95.07s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.38.66-.66 1.07-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.72 5.72 0 0 0-1.38-2.12A5.72 5.72 0 0 0 19.87.63c-.76-.3-1.64-.5-2.91-.56C15.68.01 15.27 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-11.85a1.44 1.44 0 1 1-1.44-1.44 1.44 1.44 0 0 1 1.44 1.44Z"></path></svg><span>إنستغرام</span></a>
-                <a href="https://www.facebook.com/AlTurkiRestuarant" target="_blank" rel="noopener" class="social-btn social-fb"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07c0 6.02 4.39 11.01 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.03 1.79-4.71 4.54-4.71 1.31 0 2.69.24 2.69.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.08 24 18.09 24 12.07Z"></path></svg><span>فيسبوك</span></a>
-            </div>
+        <div id="footerTaxLine" style="margin-top:6px;color:var(--gold-bright);font-weight:800;"></div>
+        <div class="social-action-row" style="margin-top:12px;" id="footerSocialRow"></div>
         <div style="margin-top:12px;">
             <button type="button" id="btnFooterAdmin" style="color:var(--gold-bright);text-decoration:underline;font-weight:800;">دخول إدارة المنيو</button>
         </div>
@@ -2325,7 +1200,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <button type="button" class="close-btn" data-close-modal="cartModal">×</button>
             </div>
             <div class="modal-body">
-                <div id="cartItemsList" style="display:flex;flex-direction:column;gap:8px;"><div class="admin-row"><span style="font-weight:800;color:var(--muted);">السلة فارغة حالياً. أضف أصنافاً من المنيو لبدء الطلب.</span></div></div>
+                <div id="cartItemsList" style="display:flex;flex-direction:column;gap:8px;"></div>
 
                 <div id="cartSummaryBox" class="builder-summary" style="flex-direction:column;align-items:stretch;gap:8px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -2340,7 +1215,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         <span style="font-weight:900;color:var(--maroon-dark);">المجموع النهائي:</span>
                         <span id="modalCartTotal" style="font-size:1.18rem;font-weight:900;color:var(--maroon);">0.00 د.أ</span>
                     </div>
-                    <div id="modalCartTaxNote" class="tax-cart-note">(الأسعار شاملة الضريبة)</div>
+                    <div id="modalCartTaxNote" class="tax-cart-note"></div>
                     <div id="deliveryFeeNotice" class="delivery-notice-box">
                         أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان
                     </div>
@@ -2357,25 +1232,25 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <div class="form-row-2">
                     <div class="form-group">
                         <label class="form-label" for="custName">الاسم الكامل <span class="req-star">*</span></label>
-                        <input type="text" id="custName" class="form-control" placeholder="أدخل اسمك الكامل" required="">
+                        <input type="text" id="custName" class="form-control" placeholder="أدخل اسمك الكامل" required />
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="custPhone">رقم الهاتف (يبدأ بـ 07) <span class="req-star">*</span></label>
-                        <input type="tel" id="custPhone" class="form-control" dir="ltr" style="text-align:right;" inputmode="tel" placeholder="0778460333" required="">
+                        <input type="tel" id="custPhone" class="form-control" dir="ltr" style="text-align:right;" inputmode="tel" placeholder="0778460333" required />
                     </div>
                 </div>
 
                 <div id="deliveryAddressSection" style="display:flex;flex-direction:column;gap:10px;">
                     <div class="form-group">
                         <label class="form-label" for="custArea">العنوان التفصيلي في معان <span class="req-star">*</span></label>
-                        <input type="text" id="custArea" class="form-control" placeholder="مثال: وسط البلد، حي الطور، الشامية، قرب..." required="">
+                        <input type="text" id="custArea" class="form-control" placeholder="مثال: وسط البلد، حي الطور، الشامية، قرب..." required />
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="custMapLink">تحديد الموقع (اختياري - كتابة أو تلقائي / خرائط Google)</label>
                         <div style="display:flex;flex-direction:column;gap:6px;">
                             <button type="button" id="btnAutoGeoLocate" class="btn-geo-locate">📍 تحديد موقعي تلقائياً / عبر خرائط Google</button>
-                            <input type="text" id="custMapLink" class="form-control" placeholder="اكتب وصف الموقع أو الصق رابط خرائط Google (اختياري)">
+                            <input type="text" id="custMapLink" class="form-control" placeholder="اكتب وصف الموقع أو الصق رابط خرائط Google (اختياري)" />
                         </div>
                         <div id="geoStatusText" style="font-size:0.75rem;font-weight:800;color:var(--success);" class="hidden"></div>
                     </div>
@@ -2399,18 +1274,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <button type="button" class="close-btn" data-close-modal="adminLoginModal">×</button>
             </div>
             <div class="modal-body">
-                <p id="adminLoginHint" style="font-size:0.83rem;color:var(--muted);font-weight:700;">أدخل اسم المستخدم وكلمة المرور (حساب المدير أو حساب توفر المنتجات: staff@alturkey.maan).</p>
+                <p id="adminLoginHint" style="font-size:0.83rem;color:var(--muted);font-weight:700;"></p>
                 <div class="form-group">
                     <label class="form-label" for="adminUserInput">اسم المستخدم</label>
-                    <input type="text" id="adminUserInput" class="form-control" value="admin@alturkey.maan">
+                    <input type="text" id="adminUserInput" class="form-control" value="admin@alturkey.maan" />
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="adminPassInput">كلمة المرور</label>
-                    <input type="password" id="adminPassInput" class="form-control" placeholder="أدخل كلمة المرور">
+                    <input type="password" id="adminPassInput" class="form-control" placeholder="أدخل كلمة المرور" />
                 </div>
                 <div id="adminConfirmPassGroup" class="form-group hidden">
                     <label class="form-label" for="adminPassConfirmInput">تأكيد كلمة المرور الجديدة</label>
-                    <input type="password" id="adminPassConfirmInput" class="form-control" placeholder="أعد إدخال كلمة المرور">
+                    <input type="password" id="adminPassConfirmInput" class="form-control" placeholder="أعد إدخال كلمة المرور" />
                 </div>
                 <button type="button" id="btnSubmitAdminLogin" class="btn-primary-maroon">دخول لوحة الإدارة</button>
             </div>
@@ -2438,160 +1313,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <button type="button" class="admin-tab-btn" data-admin-tab="branding">الشعار</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="security">الأمان</button>
                 </div>
-                <div id="adminTabContent">
-                    <div class="admin-row" style="margin-bottom:10px;background:#FFFDF9;flex-direction:column;align-items:stretch;gap:8px;">
-                        <div style="font-weight:900;color:var(--maroon-dark);font-size:0.88rem;">إضافة قسم جديد أو إعادة تسمية / حذف القسم المحدد (#1)</div>
-                        <div style="display:flex;gap:6px;flex:1;min-width:180px;flex-wrap:wrap;">
-                            <input type="text" id="adminRenameCatInput" class="form-control" style="flex:1;min-width:160px;" value="المشاوي" placeholder="اسم القسم أو اسم القسم الجديد">
-                            <button type="button" id="btnRenameCurrentCat" class="btn-primary-maroon">تسمية القسم</button>
-                            <button type="button" id="btnAddNewCategory" class="btn-sm-action btn-toggle-on">+ قسم جديد</button>
-                            <button type="button" id="btnDeleteCurrentCat" class="btn-sm-action btn-delete">حذف القسم</button>
-                        </div>
-                    </div>
-                    <div style="background:#FFFDF9;border:1.5px solid var(--border);border-radius:12px;padding:10px;">
-                        <div style="font-weight:900;color:var(--maroon-dark);font-size:0.88rem;margin-bottom:8px;">↕️ ترتيب الأقسام وإدارتها (10 أقسام)</div>
-                        <div style="display:flex;flex-direction:column;gap:6px;">
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFBEB;border-color:var(--gold);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">1</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="grills">المشاوي</button>
-                                <span class="item-unit" style="margin-bottom:0;">15 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="grills|-1" disabled="" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="grills|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="grills" title="نقل إلى ترتيب محدد">
-                                    <option value="0" selected="">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option><option value="9">#10</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">2</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="chicken">الدجاج</button>
-                                <span class="item-unit" style="margin-bottom:0;">7 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="chicken|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="chicken|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="chicken" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1" selected="">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option><option value="9">#10</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">3</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="sandwiches">السندويشات</button>
-                                <span class="item-unit" style="margin-bottom:0;">7 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="sandwiches|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="sandwiches|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="sandwiches" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2" selected="">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option><option value="9">#10</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">4</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="rice">الأرز</button>
-                                <span class="item-unit" style="margin-bottom:0;">أرز</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="rice|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="rice|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="rice" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3" selected="">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option><option value="9">#10</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">5</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="appetizers">المقبلات</button>
-                                <span class="item-unit" style="margin-bottom:0;">9 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="appetizers|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="appetizers|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="appetizers" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4" selected="">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option><option value="9">#10</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">6</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="soups">الشوربات</button>
-                                <span class="item-unit" style="margin-bottom:0;">7 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="soups|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="soups|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="soups" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5" selected="">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option><option value="9">#10</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">7</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="soups">الشوربات</button>
-                                <span class="item-unit" style="margin-bottom:0;">7 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="soups|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="soups|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="soups" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6" selected="">#7</option><option value="7">#8</option><option value="8">#9</option><option value="9">#10</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">8</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="meals">الوجبات وعروض التركي</button>
-                                <span class="item-unit" style="margin-bottom:0;">6 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="meals|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="meals|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="meals" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7" selected="">#8</option><option value="8">#9</option><option value="9">#10</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">9</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="tawasi">تواصي مطبخ التركي</button>
-                                <span class="item-unit" style="margin-bottom:0;">تواصي</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="tawasi|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="tawasi|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="tawasi" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8" selected="">#9</option><option value="9">#10</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">10</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="drinks">المشروبات</button>
-                                <span class="item-unit" style="margin-bottom:0;">4 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="drinks|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="drinks|1" disabled="" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="drinks" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option><option value="9" selected="">#10</option>
-                                </select>
-                            </div>
-                        </div></div>
-                    </div></div>
+                <div id="adminTabContent"></div>
             </div>
         </div>
     </div>
@@ -2604,29 +1326,29 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <button type="button" class="close-btn" data-close-modal="productEditorModal">×</button>
             </div>
             <div class="modal-body">
-                <input type="hidden" id="editProdCatId">
-                <input type="hidden" id="editProdItemId">
+                <input type="hidden" id="editProdCatId" />
+                <input type="hidden" id="editProdItemId" />
                 <div class="form-group">
                     <label class="form-label" for="editProdCategorySelect">القسم</label>
                     <select id="editProdCategorySelect" class="form-control"></select>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="editProdName">اسم المنتج</label>
-                    <input type="text" id="editProdName" class="form-control" placeholder="مثال: كيلو مشاوي مشكل">
+                    <input type="text" id="editProdName" class="form-control" placeholder="مثال: كيلو مشاوي مشكل" />
                 </div>
                 <div class="form-row-2">
                     <div class="form-group">
                         <label class="form-label" for="editProdUnit">الوحدة / الوزن</label>
-                        <input type="text" id="editProdUnit" class="form-control" placeholder="مثال: 1 ك / وجبة / علبة">
+                        <input type="text" id="editProdUnit" class="form-control" placeholder="مثال: 1 ك / وجبة / علبة" />
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="editProdPrice">السعر (د.أ)</label>
-                        <input type="number" step="0.05" min="0" id="editProdPrice" class="form-control" placeholder="0.00">
+                        <input type="number" step="0.05" min="0" id="editProdPrice" class="form-control" placeholder="0.00" />
                     </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="editProdDesc">الوصف / المكونات (اختياري)</label>
-                    <input type="text" id="editProdDesc" class="form-control" placeholder="وصف مختصر للصنف">
+                    <input type="text" id="editProdDesc" class="form-control" placeholder="وصف مختصر للصنف" />
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="editProdAvailable">حالة التوفر</label>
@@ -2637,9 +1359,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="editProdImageInput">صورة المنتج (اختياري - يتم ضغطها تلقائياً)</label>
-                    <input type="file" id="editProdImageInput" accept="image/*" class="form-control">
+                    <input type="file" id="editProdImageInput" accept="image/*" class="form-control" />
                     <div id="editProdImgPreviewWrap" class="hidden" style="display:flex;align-items:center;gap:10px;margin-top:6px;">
-                        <img id="editProdImgPreview" src="" alt="معاينة" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--gold);">
+                        <img id="editProdImgPreview" src="" alt="معاينة" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--gold);" />
                         <button type="button" id="btnRemoveProdImg" class="btn-sm-action btn-delete">حذف الصورة</button>
                     </div>
                 </div>
@@ -2711,1034 +1433,225 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
            3. EXACT MENU DATA & PRICES
         ===================================================================== */
         const DEFAULT_MENU_DATA = {
-    "categories": [
-        {
-            "id": "grills",
-            "items": [
-                {
-                    "available": true,
-                    "desc": "تشكيلة فاخرة من الكباب والشقف والشيش طاووق على الفحم",
-                    "id": "g1",
-                    "image": "",
-                    "name": "كيلو مشاوي مشكل",
-                    "price": 15,
-                    "unit": "1 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "نصف كيلو مشاوي مشكلة على الفحم",
-                    "id": "g2",
-                    "image": "",
-                    "name": "1/2 كيلو مشاوي مشكل",
-                    "price": 7.5,
-                    "unit": "1/2 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "ربع كيلو مشاوي مشكلة على الفحم",
-                    "id": "g3",
-                    "image": "",
-                    "name": "1/4 كيلو مشاوي مشكل",
-                    "price": 3.75,
-                    "unit": "1/4 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "وقية ونصف مشاوي مشكلة طازجة",
-                    "id": "g4",
-                    "image": "",
-                    "name": "وقية ونصف مشكل",
-                    "price": 5.5,
-                    "unit": "وقية ونصف"
-                },
-                {
-                    "available": true,
-                    "desc": "كباب لحم متبل ومشوي على الفحم",
-                    "id": "g5",
-                    "image": "",
-                    "name": "كيلو كباب",
-                    "price": 14,
-                    "unit": "1 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "نصف كيلو كباب على الفحم",
-                    "id": "g6",
-                    "image": "",
-                    "name": "1/2 كيلو كباب",
-                    "price": 7,
-                    "unit": "1/2 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "ربع كيلو كباب على الفحم",
-                    "id": "g7",
-                    "image": "",
-                    "name": "1/4 كيلو كباب",
-                    "price": 3.5,
-                    "unit": "1/4 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "وقية ونصف كباب على الفحم",
-                    "id": "g8",
-                    "image": "",
-                    "name": "وقية ونصف كباب",
-                    "price": 5,
-                    "unit": "وقية ونصف"
-                },
-                {
-                    "available": true,
-                    "desc": "قطع صدر دجاج متبلة بتتبيلة التركي الخاصة",
-                    "id": "g9",
-                    "image": "",
-                    "name": "كيلو شيش طاووق",
-                    "price": 14,
-                    "unit": "1 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "نصف كيلو شيش طاووق على الفحم",
-                    "id": "g10",
-                    "image": "",
-                    "name": "1/2 كيلو شيش طاووق",
-                    "price": 7,
-                    "unit": "1/2 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "ربع كيلو شيش طاووق على الفحم",
-                    "id": "g11",
-                    "image": "",
-                    "name": "1/4 كيلو شيش طاووق",
-                    "price": 3.5,
-                    "unit": "1/4 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "وقية ونصف شيش طاووق على الفحم",
-                    "id": "g12",
-                    "image": "",
-                    "name": "وقية ونصف شيش طاووق",
-                    "price": 5,
-                    "unit": "وقية ونصف"
-                },
-                {
-                    "available": true,
-                    "desc": "قطع لحم بلدي طرية مشوية على الفحم",
-                    "id": "g13",
-                    "image": "",
-                    "name": "كيلو شقف",
-                    "price": 16,
-                    "unit": "1 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "نصف كيلو شقف لحم على الفحم",
-                    "id": "g14",
-                    "image": "",
-                    "name": "1/2 كيلو شقف",
-                    "price": 8,
-                    "unit": "1/2 كيلو"
-                },
-                {
-                    "available": true,
-                    "desc": "ربع كيلو شقف لحم على الفحم",
-                    "id": "g15",
-                    "image": "",
-                    "name": "1/4 كيلو شقف",
-                    "price": 4,
-                    "unit": "1/4 كيلو"
-                }
-            ],
-            "name": "المشاوي",
-            "type": "standard"
-        },
-        {
-            "id": "chicken",
-            "items": [
-                {
-                    "available": true,
-                    "desc": "دجاجة متبلة ومشوية على الفحم بنكهة المطعم التركي",
-                    "id": "c1",
-                    "image": "",
-                    "name": "دجاجة تركي عالفحم",
-                    "price": 5.5,
-                    "unit": "دجاجة كاملة"
-                },
-                {
-                    "available": true,
-                    "desc": "نصف دجاجة مشوية على الفحم",
-                    "id": "c2",
-                    "image": "",
-                    "name": "1/2 دجاجة تركي عالفحم",
-                    "price": 2.75,
-                    "unit": "نصف دجاجة"
-                },
-                {
-                    "available": true,
-                    "desc": "ربع دجاجة مشوية على الفحم",
-                    "id": "c3",
-                    "image": "",
-                    "name": "1/4 دجاجة تركي عالفحم",
-                    "price": 1.5,
-                    "unit": "ربع دجاجة"
-                },
-                {
-                    "available": true,
-                    "desc": "دجاجة شواية محمرة بتتبيلة مميزة",
-                    "id": "c4",
-                    "image": "",
-                    "name": "دجاجة شواية",
-                    "price": 5.2,
-                    "unit": "دجاجة كاملة"
-                },
-                {
-                    "available": true,
-                    "desc": "نصف دجاجة شواية محمرة",
-                    "id": "c5",
-                    "image": "",
-                    "name": "1/2 دجاجة شواية",
-                    "price": 2.6,
-                    "unit": "نصف دجاجة"
-                },
-                {
-                    "available": true,
-                    "desc": "خبز تركي طازج",
-                    "id": "c6",
-                    "image": "",
-                    "name": "خبز",
-                    "price": 0.25,
-                    "unit": "ربطة / رغيف"
-                },
-                {
-                    "available": true,
-                    "desc": "خضار مشوية على الفحم",
-                    "id": "c7",
-                    "image": "",
-                    "name": "سيخ بصل / سيخ بندورة / سيخ فلفل",
-                    "price": 0.35,
-                    "unit": "سيخ مشوي"
-                }
-            ],
-            "name": "الدجاج",
-            "type": "standard"
-        },
-        {
-            "id": "sandwiches",
-            "items": [
-                {
-                    "available": true,
-                    "desc": "ساندويش كباب مشوي مع البقدونسية والسلطة",
-                    "id": "s1",
-                    "image": "",
-                    "name": "ساندويش كباب",
-                    "price": 1.25,
-                    "unit": "ساندويش"
-                },
-                {
-                    "available": true,
-                    "desc": "ساندويش شيش طاووق مع الثومية والمخلل",
-                    "id": "s2",
-                    "image": "",
-                    "name": "ساندويش شيش طاووق",
-                    "price": 1.25,
-                    "unit": "ساندويش"
-                },
-                {
-                    "available": true,
-                    "desc": "ساندويش شقف لحم مشوي على الفحم",
-                    "id": "s3",
-                    "image": "",
-                    "name": "ساندويش شقف",
-                    "price": 1.5,
-                    "unit": "ساندويش"
-                },
-                {
-                    "available": true,
-                    "desc": "كمية مضاعفة من الكباب المشوي",
-                    "id": "s4",
-                    "image": "",
-                    "name": "ساندويش كباب دبل",
-                    "price": 2.4,
-                    "unit": "ساندويش دبل"
-                },
-                {
-                    "available": true,
-                    "desc": "كمية مضاعفة من الشيش طاووق",
-                    "id": "s5",
-                    "image": "",
-                    "name": "ساندويش شيش دبل",
-                    "price": 2.4,
-                    "unit": "ساندويش دبل"
-                },
-                {
-                    "available": true,
-                    "desc": "كمية مضاعفة من شقف اللحم المشوي",
-                    "id": "s6",
-                    "image": "",
-                    "name": "ساندويش شقف دبل",
-                    "price": 2.9,
-                    "unit": "ساندويش دبل"
-                },
-                {
-                    "available": true,
-                    "desc": "ساندويش السلطة التركية الحارة واللذيذة",
-                    "id": "s7",
-                    "image": "",
-                    "name": "ساندويش سلطة تركية",
-                    "price": 0.5,
-                    "unit": "ساندويش"
-                }
-            ],
-            "name": "السندويشات",
-            "type": "standard"
-        },
-        {
-            "id": "rice",
-            "name": "الأرز",
-            "type": "rice-builder"
-        },
-        {
-            "id": "appetizers",
-            "items": [
-                {
-                    "available": true,
-                    "desc": "سلطة خضار طازجة بصوص الطحينة",
-                    "id": "a1",
-                    "image": "",
-                    "name": "سلطة بالطحينة",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "سلطة خضار عربية ناعمة وطازجة",
-                    "id": "a2",
-                    "image": "",
-                    "name": "سلطة عربية",
-                    "price": 0.9,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "سلطة تركية حارة متبلة على أصولها",
-                    "id": "a3",
-                    "image": "",
-                    "name": "سلطة تركية",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "لبن طازج مع الخيار والنعناع",
-                    "id": "a4",
-                    "image": "",
-                    "name": "خيار باللبن",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "حمص بالطحينة وزيت الزيتون",
-                    "id": "a5",
-                    "image": "",
-                    "name": "حمص",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "تشكيلة من أطيب المقبلات الباردة",
-                    "id": "a6",
-                    "image": "",
-                    "name": "مقبلات مشكل",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "بطاطا مقلية ذهبية ومقرمشة",
-                    "id": "a7",
-                    "image": "",
-                    "name": "بطاطا مقلي",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "تبولة طازجة بالبقدونس والبرغل والليمون",
-                    "id": "a8",
-                    "image": "",
-                    "name": "تبولة",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "لبن رايب طازج",
-                    "id": "a9",
-                    "image": "",
-                    "name": "لبن",
-                    "price": 0.6,
-                    "unit": "علبة"
-                }
-            ],
-            "name": "المقبلات",
-            "type": "standard"
-        },
-        {
-            "id": "soups",
-            "items": [
-                {
-                    "available": true,
-                    "desc": "مسقعة باذنجان مطبوخة بصلصة الطماطم",
-                    "id": "sp1",
-                    "image": "",
-                    "name": "مسقعة باذنجان",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "إيدام بازيلاء وجزر مطبوخ",
-                    "id": "sp2",
-                    "image": "",
-                    "name": "بازيلاء",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "إيدام باميا بالصلصة",
-                    "id": "sp3",
-                    "image": "",
-                    "name": "باميا",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "فاصوليا مطبوخة على الطريقة البيتية",
-                    "id": "sp4",
-                    "image": "",
-                    "name": "فاصوليا",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "تشكيلة خضار مطبوخة",
-                    "id": "sp5",
-                    "image": "",
-                    "name": "خضار مشكل",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "شوربة بطاطا ساخنة",
-                    "id": "sp6",
-                    "image": "",
-                    "name": "شوربة بطاطا",
-                    "price": 0.7,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "شوربة ساخنة",
-                    "id": "sp7",
-                    "image": "",
-                    "name": "شوربة",
-                    "price": 0.7,
-                    "unit": "صحن"
-                }
-            ],
-            "name": "الشوربات",
-            "type": "standard"
-        },
-        {
-            "id": "soups",
-            "items": [
-                {
-                    "available": true,
-                    "desc": "مسقعة باذنجان مطبوخة بصلصة الطماطم",
-                    "id": "sp1",
-                    "image": "",
-                    "name": "مسقعة باذنجان",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "إيدام بازيلاء وجزر مطبوخ",
-                    "id": "sp2",
-                    "image": "",
-                    "name": "بازيلاء",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "إيدام باميا بالصلصة",
-                    "id": "sp3",
-                    "image": "",
-                    "name": "باميا",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "فاصوليا مطبوخة على الطريقة البيتية",
-                    "id": "sp4",
-                    "image": "",
-                    "name": "فاصوليا",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "تشكيلة خضار مطبوخة",
-                    "id": "sp5",
-                    "image": "",
-                    "name": "خضار مشكل",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "شوربة بطاطا ساخنة",
-                    "id": "sp6",
-                    "image": "",
-                    "name": "شوربة بطاطا",
-                    "price": 1,
-                    "unit": "صحن"
-                },
-                {
-                    "available": true,
-                    "desc": "شوربة عدس أو خضار ساخنة",
-                    "id": "sp7",
-                    "image": "",
-                    "name": "شوربة عدس / خضار",
-                    "price": 0.7,
-                    "unit": "صحن"
-                }
-            ],
-            "name": "الشوربات",
-            "type": "standard"
-        },
-        {
-            "id": "meals",
-            "items": [
-                {
-                    "available": true,
-                    "desc": "سيخ كباب، سيخ شيش طاووق، سلطة ساخنة، مخلل، لبن وخبز تركي",
-                    "id": "m1",
-                    "image": "",
-                    "name": "وجبة طالب مشاوي 1",
-                    "price": 2.5,
-                    "unit": "وجبة"
-                },
-                {
-                    "available": true,
-                    "desc": "ربع دجاجة، صحن رز، لبن، دقوس ومخلل",
-                    "id": "m2",
-                    "image": "",
-                    "name": "وجبة طالب مشاوي 2",
-                    "price": 2.5,
-                    "unit": "وجبة"
-                },
-                {
-                    "available": true,
-                    "desc": "1 دجاج تركي، 1 مقبلات مشكل، 1 تبولة، 1 سلطة ساخنة، 2 لبن",
-                    "id": "m3",
-                    "image": "",
-                    "name": "وجبة الأصدقاء",
-                    "price": 7.5,
-                    "unit": "وجبة"
-                },
-                {
-                    "available": true,
-                    "desc": "2 دجاج تركي، 2 مقبلات مشكل، 2 سلطة ساخنة، 4 لبن، 2 تبولة",
-                    "id": "m4",
-                    "image": "",
-                    "name": "وجبة التركي العائلية",
-                    "price": 14,
-                    "unit": "وجبة عائلية"
-                },
-                {
-                    "available": true,
-                    "desc": "نص كغم مشاوي (كباب، شقف، شيش)، 1 دجاج تركي، 2 سلطة ساخنة، 4 لبن، 2 تبولة، 2 مقبلات مشكل",
-                    "id": "m5",
-                    "image": "",
-                    "name": "وجبة مشاوي ميكس",
-                    "price": 16,
-                    "unit": "وجبة عائلية"
-                },
-                {
-                    "available": true,
-                    "desc": "1 كغم مشاوي (كباب، شقف، شيش)، 2 مقبلات مشكل، 2 سلطة ساخنة، 4 لبن، 2 تبولة",
-                    "id": "m6",
-                    "image": "",
-                    "name": "وجبة المشاوي العائلية",
-                    "price": 19,
-                    "unit": "وجبة عائلية"
-                }
-            ],
-            "name": "الوجبات وعروض التركي",
-            "type": "standard"
-        },
-        {
-            "id": "tawasi",
-            "name": "تواصي مطبخ التركي",
-            "type": "tawasi-builder"
-        },
-        {
-            "id": "drinks",
-            "items": [
-                {
-                    "available": true,
-                    "desc": "مياه شرب نقية مبردة",
-                    "id": "d1",
-                    "image": "",
-                    "name": "مياه معدنية صغير",
-                    "price": 0.25,
-                    "unit": "عبوة صغيرة"
-                },
-                {
-                    "available": true,
-                    "desc": "مياه شرب نقية حجم كبير",
-                    "id": "d2",
-                    "image": "",
-                    "name": "مياه معدنية كبير",
-                    "price": 0.4,
-                    "unit": "عبوة كبيرة"
-                },
-                {
-                    "available": true,
-                    "desc": "مشروب غازي بارد",
-                    "id": "d3",
-                    "image": "",
-                    "name": "مشروب غازي 250 مل",
-                    "price": 0.35,
-                    "unit": "250 مل"
-                },
-                {
-                    "available": true,
-                    "desc": "لبن شنينة بارد ومنعش",
-                    "id": "d4",
-                    "image": "",
-                    "name": "لبن شنينة 350 مل",
-                    "price": 0.35,
-                    "unit": "350 مل"
-                }
-            ],
-            "name": "المشروبات",
-            "type": "standard"
-        }
-    ],
-    "customLogo": "",
-    "restaurantSettings": {
-        "nameAr": "المطعم التركي - معان",
-        "nameEn": "ALTURKEY RESTAURANT • منذ عام 1994 - الأقدم في معان",
-        "address": "معان - شارع الملك حسين - بجانب بنك الإسكان",
-        "hours": "نستقبلكم من الساعة 10 صباحاً وحتى 12 منتصف الليل",
-        "whatsappNumber": "962778460333",
-        "mobilePhone": "0778460333",
-        "landlinePhone": "032133033",
-        "instagramUrl": "https://www.instagram.com/alturkeyresturant",
-        "facebookUrl": "https://www.facebook.com/AlTurkiRestuarant",
-        "primaryColor": "#5B0A0A",
-        "accentColor": "#D4AF37",
-        "taxMode": "inclusive",
-        "taxVisible": true,
-        "taxPercent": 0,
-        "applyTaxToCart": false,
-        "taxInclusiveLabel": "الأسعار شاملة الضريبة",
-        "taxExclusiveLabel": "الأسعار غير شاملة الضريبة"
-    },
-    "riceConfig": {
-        "fullPrice": 1.5,
-        "halfPrice": 0.75,
-        "items": [
-            {
-                "available": true,
-                "desc": "أرز بخاري حجازي متبل بالبهارات والجزر",
-                "id": "ri1",
-                "image": "",
-                "name": "وجبة رز بخاري حجازي",
-                "price": 1.5,
-                "riceTypeId": "r1",
-                "unit": "وجبة كاملة"
+            updatedAt: 1,
+            customLogo: "",
+            restaurantSettings: {
+                nameAr: "المطعم التركي - معان",
+                nameEn: "ALTURKEY RESTAURANT • منذ عام 1994 - الأقدم في معان",
+                address: "معان - شارع الملك حسين - بجانب بنك الإسكان",
+                hours: "نستقبلكم من الساعة 10 صباحاً وحتى 12 منتصف الليل",
+                whatsappNumber: "962778460333",
+                mobilePhone: "0778460333",
+                landlinePhone: "032133033",
+                instagramUrl: "https://www.instagram.com/alturkeyresturant",
+                facebookUrl: "https://www.facebook.com/AlTurkiRestuarant",
+                primaryColor: "#5B0A0A",
+                accentColor: "#D4AF37",
+                taxMode: "inclusive",
+                taxVisible: true,
+                taxPercent: 0,
+                applyTaxToCart: false,
+                taxInclusiveLabel: "الأسعار شاملة الضريبة",
+                taxExclusiveLabel: "الأسعار غير شاملة الضريبة"
             },
-            {
-                "available": true,
-                "desc": "أرز مندي مدخن بنكهة عربية أصيلة",
-                "id": "ri2",
-                "image": "",
-                "name": "وجبة رز مندي",
-                "price": 1.5,
-                "riceTypeId": "r2",
-                "unit": "وجبة كاملة"
-            },
-            {
-                "available": true,
-                "desc": "أرز زربيان غني بالتوابل والزعفران",
-                "id": "ri3",
-                "image": "",
-                "name": "وجبة رز زربيان",
-                "price": 1.5,
-                "riceTypeId": "r3",
-                "unit": "وجبة كاملة"
-            },
-            {
-                "available": true,
-                "desc": "أرز كبسة متبل على أصوله",
-                "id": "ri4",
-                "image": "",
-                "name": "وجبة رز كبسة",
-                "price": 1.5,
-                "riceTypeId": "r4",
-                "unit": "وجبة كاملة"
-            },
-            {
-                "available": true,
-                "desc": "أرز محبوك طازج ومفلفل",
-                "id": "ri5",
-                "image": "",
-                "name": "وجبة رز محبوك",
-                "price": 1.5,
-                "riceTypeId": "r5",
-                "unit": "وجبة كاملة"
-            },
-            {
-                "available": true,
-                "desc": "أرز برياني متبل بالأعشاب والتوابل",
-                "id": "ri6",
-                "image": "",
-                "name": "وجبة رز برياني",
-                "price": 1.5,
-                "riceTypeId": "r6",
-                "unit": "وجبة كاملة"
-            },
-            {
-                "available": true,
-                "desc": "أرز أرز عنبر طازج ومحضر بعناية",
-                "id": "ri_r7",
-                "image": "",
-                "name": "وجبة رز أرز عنبر",
-                "price": 1.5,
-                "riceTypeId": "r7",
-                "unit": "وجبة كاملة"
-            },
-            {
-                "available": true,
-                "desc": "نصف وجبة أرز من الأنواع المتوفرة",
-                "id": "ri7",
-                "image": "",
-                "isHalfRice": true,
-                "name": "نص وجبة رز (جميع الأنواع)",
-                "price": 0.75,
-                "unit": "نص وجبة"
-            }
-        ],
-        "types": [
-            {
-                "available": true,
-                "id": "r1",
-                "name": "بخاري حجازي"
-            },
-            {
-                "available": true,
-                "id": "r2",
-                "name": "مندي"
-            },
-            {
-                "available": true,
-                "id": "r3",
-                "name": "زربيان"
-            },
-            {
-                "available": true,
-                "id": "r4",
-                "name": "كبسة"
-            },
-            {
-                "available": true,
-                "id": "r5",
-                "name": "محبوك"
-            },
-            {
-                "available": true,
-                "id": "r6",
-                "name": "برياني"
-            },
-            {
-                "available": true,
-                "id": "r7",
-                "name": "أرز عنبر"
-            }
-        ]
-    },
-    "tawasiConfig": {
-        "chickenTypes": [
-            {
-                "available": true,
-                "extraPerChicken": 0.5,
-                "id": "turki",
-                "name": "تركي (عالفحم)"
-            },
-            {
-                "available": true,
-                "extraPerChicken": 0,
-                "id": "shawaya",
-                "name": "شواية"
-            }
-        ],
-        "items": [
-            {
-                "available": true,
-                "desc": "سدر صغير مع نص دجاجة وأرز حسب الاختيار",
-                "id": "twi1",
-                "image": "",
-                "name": "سدر صغير - نص دجاجة",
-                "price": 5.5,
-                "unit": "سدر صغير"
-            },
-            {
-                "available": true,
-                "desc": "سدر صغير مع دجاجة وأرز حسب الاختيار",
-                "id": "twi2",
-                "image": "",
-                "name": "سدر صغير - دجاجة",
-                "price": 8,
-                "unit": "سدر صغير"
-            },
-            {
-                "available": true,
-                "desc": "سدر صغير مع دجاجة ونص وأرز حسب الاختيار",
-                "id": "twi3",
-                "image": "",
-                "name": "سدر صغير - دجاجة ونص",
-                "price": 10.5,
-                "unit": "سدر صغير"
-            },
-            {
-                "available": true,
-                "desc": "سدر صغير مع دجاجتين وأرز حسب الاختيار",
-                "id": "twi4",
-                "image": "",
-                "name": "سدر صغير - دجاجتين",
-                "price": 13,
-                "unit": "سدر صغير"
-            },
-            {
-                "available": true,
-                "desc": "سدر وسط مع دجاجة وأرز حسب الاختيار",
-                "id": "twi5",
-                "image": "",
-                "name": "سدر وسط - دجاجة",
-                "price": 9,
-                "unit": "سدر وسط"
-            },
-            {
-                "available": true,
-                "desc": "سدر وسط مع دجاجة ونص وأرز حسب الاختيار",
-                "id": "twi6",
-                "image": "",
-                "name": "سدر وسط - دجاجة ونص",
-                "price": 11.5,
-                "unit": "سدر وسط"
-            },
-            {
-                "available": true,
-                "desc": "سدر وسط مع دجاجتين وأرز حسب الاختيار",
-                "id": "twi7",
-                "image": "",
-                "name": "سدر وسط - دجاجتين",
-                "price": 14,
-                "unit": "سدر وسط"
-            },
-            {
-                "available": true,
-                "desc": "سدر وسط مع دجاجتين ونص وأرز حسب الاختيار",
-                "id": "twi8",
-                "image": "",
-                "name": "سدر وسط - دجاجتين ونص",
-                "price": 16.5,
-                "unit": "سدر وسط"
-            },
-            {
-                "available": true,
-                "desc": "سدر وسط مع ثلاث دجاجات وأرز حسب الاختيار",
-                "id": "twi9",
-                "image": "",
-                "name": "سدر وسط - ثلاث دجاجات",
-                "price": 19,
-                "unit": "سدر وسط"
-            },
-            {
-                "available": true,
-                "desc": "سدر كبير مع دجاجة وأرز حسب الاختيار",
-                "id": "twi10",
-                "image": "",
-                "name": "سدر كبير - دجاجة",
-                "price": 10,
-                "unit": "سدر كبير"
-            },
-            {
-                "available": true,
-                "desc": "سدر كبير مع دجاجة ونص وأرز حسب الاختيار",
-                "id": "twi11",
-                "image": "",
-                "name": "سدر كبير - دجاجة ونص",
-                "price": 12.5,
-                "unit": "سدر كبير"
-            },
-            {
-                "available": true,
-                "desc": "سدر كبير مع دجاجتين وأرز حسب الاختيار",
-                "id": "twi12",
-                "image": "",
-                "name": "سدر كبير - دجاجتين",
-                "price": 15,
-                "unit": "سدر كبير"
-            },
-            {
-                "available": true,
-                "desc": "سدر كبير مع دجاجتين ونص وأرز حسب الاختيار",
-                "id": "twi13",
-                "image": "",
-                "name": "سدر كبير - دجاجتين ونص",
-                "price": 17.5,
-                "unit": "سدر كبير"
-            },
-            {
-                "available": false,
-                "desc": "سدر كبير مع ثلاث دجاجات وأرز حسب الاختيار",
-                "id": "twi14",
-                "image": "",
-                "name": "سدر كبير - ثلاث دجاجات",
-                "price": 20,
-                "unit": "سدر كبير"
-            }
-        ],
-        "riceTypes": [
-            "بخاري حجازي",
-            "مندي",
-            "زربيان",
-            "كبسة",
-            "محبوك",
-            "برياني",
-            "أرز عنبر"
-        ],
-        "sizes": [
-            {
-                "id": "small",
-                "name": "سدر صغير",
-                "options": [
-                    {
-                        "available": true,
-                        "id": "s_half",
-                        "label": "نص دجاجة",
-                        "price": 5.5
-                    },
-                    {
-                        "available": true,
-                        "id": "s_1",
-                        "label": "دجاجة",
-                        "price": 8
-                    },
-                    {
-                        "available": true,
-                        "id": "s_1_5",
-                        "label": "دجاجة ونص",
-                        "price": 10.5
-                    },
-                    {
-                        "available": true,
-                        "id": "s_2",
-                        "label": "دجاجتين",
-                        "price": 13
-                    }
+            riceConfig: {
+                fullPrice: 1.50,
+                halfPrice: 0.75,
+                types: [
+                    { id: "r1", name: "بخاري حجازي", available: true },
+                    { id: "r2", name: "مندي", available: true },
+                    { id: "r3", name: "زربيان", available: true },
+                    { id: "r4", name: "كبسة", available: true },
+                    { id: "r5", name: "محبوك", available: true },
+                    { id: "r6", name: "برياني", available: true },
+                    { id: "r7", name: "أرز عنبر", available: true }
+                ],
+                items: [
+                    { id: "ri1", name: "وجبة رز بخاري حجازي", unit: "وجبة كاملة", price: 1.50, desc: "أرز بخاري حجازي متبل بالبهارات والجزر", available: true, image: "" },
+                    { id: "ri2", name: "وجبة رز مندي", unit: "وجبة كاملة", price: 1.50, desc: "أرز مندي مدخن بنكهة عربية أصيلة", available: true, image: "" },
+                    { id: "ri3", name: "وجبة رز زربيان", unit: "وجبة كاملة", price: 1.50, desc: "أرز زربيان غني بالتوابل والزعفران", available: true, image: "" },
+                    { id: "ri4", name: "وجبة رز كبسة", unit: "وجبة كاملة", price: 1.50, desc: "أرز كبسة متبل على أصوله", available: true, image: "" },
+                    { id: "ri5", name: "وجبة رز محبوك", unit: "وجبة كاملة", price: 1.50, desc: "أرز محبوك طازج ومفلفل", available: true, image: "" },
+                    { id: "ri6", name: "وجبة رز برياني", unit: "وجبة كاملة", price: 1.50, desc: "أرز برياني متبل بالأعشاب والتوابل", available: true, image: "" },
+                    { id: "ri7", name: "نص وجبة رز (جميع الأنواع)", unit: "نص وجبة", price: 0.75, desc: "نصف وجبة أرز من الأنواع المتوفرة", available: true, image: "" }
                 ]
             },
-            {
-                "id": "medium",
-                "name": "سدر وسط",
-                "options": [
+            tawasiConfig: {
+                chickenTypes: [
+                    { id: "turki", name: "تركي (عالفحم)", extraPerChicken: 0.50, available: true },
+                    { id: "shawaya", name: "شواية", extraPerChicken: 0.00, available: true }
+                ],
+                sizes: [
                     {
-                        "available": true,
-                        "id": "m_1",
-                        "label": "دجاجة",
-                        "price": 9
+                        id: "small",
+                        name: "سدر صغير",
+                        options: [
+                            { id: "s_half", label: "نص دجاجة", price: 5.50, available: true },
+                            { id: "s_1", label: "دجاجة", price: 8.00, available: true },
+                            { id: "s_1_5", label: "دجاجة ونص", price: 10.50, available: true },
+                            { id: "s_2", label: "دجاجتين", price: 13.00, available: true }
+                        ]
                     },
                     {
-                        "available": true,
-                        "id": "m_1_5",
-                        "label": "دجاجة ونص",
-                        "price": 11.5
+                        id: "medium",
+                        name: "سدر وسط",
+                        options: [
+                            { id: "m_1", label: "دجاجة", price: 9.00, available: true },
+                            { id: "m_1_5", label: "دجاجة ونص", price: 11.50, available: true },
+                            { id: "m_2", label: "دجاجتين", price: 14.00, available: true },
+                            { id: "m_2_5", label: "دجاجتين ونص", price: 16.50, available: true },
+                            { id: "m_3", label: "ثلاث دجاجات", price: 19.00, available: true }
+                        ]
                     },
                     {
-                        "available": true,
-                        "id": "m_2",
-                        "label": "دجاجتين",
-                        "price": 14
-                    },
-                    {
-                        "available": true,
-                        "id": "m_2_5",
-                        "label": "دجاجتين ونص",
-                        "price": 16.5
-                    },
-                    {
-                        "available": true,
-                        "id": "m_3",
-                        "label": "ثلاث دجاجات",
-                        "price": 19
+                        id: "large",
+                        name: "سدر كبير",
+                        options: [
+                            { id: "l_1", label: "دجاجة", price: 10.00, available: true },
+                            { id: "l_1_5", label: "دجاجة ونص", price: 12.50, available: true },
+                            { id: "l_2", label: "دجاجتين", price: 15.00, available: true },
+                            { id: "l_2_5", label: "دجاجتين ونص", price: 17.50, available: true },
+                            { id: "l_3", label: "ثلاث دجاجات", price: 20.00, available: false }
+                        ]
                     }
+                ],
+                riceTypes: ["محبوك", "كبسة", "زربيان", "بخاري", "مندي", "برياني"],
+                items: [
+                    { id: "twi1", name: "سدر صغير - نص دجاجة", unit: "سدر صغير", price: 5.50, desc: "سدر صغير مع نص دجاجة وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi2", name: "سدر صغير - دجاجة", unit: "سدر صغير", price: 8.00, desc: "سدر صغير مع دجاجة وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi3", name: "سدر صغير - دجاجة ونص", unit: "سدر صغير", price: 10.50, desc: "سدر صغير مع دجاجة ونص وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi4", name: "سدر صغير - دجاجتين", unit: "سدر صغير", price: 13.00, desc: "سدر صغير مع دجاجتين وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi5", name: "سدر وسط - دجاجة", unit: "سدر وسط", price: 9.00, desc: "سدر وسط مع دجاجة وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi6", name: "سدر وسط - دجاجة ونص", unit: "سدر وسط", price: 11.50, desc: "سدر وسط مع دجاجة ونص وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi7", name: "سدر وسط - دجاجتين", unit: "سدر وسط", price: 14.00, desc: "سدر وسط مع دجاجتين وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi8", name: "سدر وسط - دجاجتين ونص", unit: "سدر وسط", price: 16.50, desc: "سدر وسط مع دجاجتين ونص وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi9", name: "سدر وسط - ثلاث دجاجات", unit: "سدر وسط", price: 19.00, desc: "سدر وسط مع ثلاث دجاجات وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi10", name: "سدر كبير - دجاجة", unit: "سدر كبير", price: 10.00, desc: "سدر كبير مع دجاجة وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi11", name: "سدر كبير - دجاجة ونص", unit: "سدر كبير", price: 12.50, desc: "سدر كبير مع دجاجة ونص وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi12", name: "سدر كبير - دجاجتين", unit: "سدر كبير", price: 15.00, desc: "سدر كبير مع دجاجتين وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi13", name: "سدر كبير - دجاجتين ونص", unit: "سدر كبير", price: 17.50, desc: "سدر كبير مع دجاجتين ونص وأرز حسب الاختيار", available: true, image: "" },
+                    { id: "twi14", name: "سدر كبير - ثلاث دجاجات", unit: "سدر كبير", price: 20.00, desc: "سدر كبير مع ثلاث دجاجات وأرز حسب الاختيار", available: false, image: "" }
                 ]
             },
-            {
-                "id": "large",
-                "name": "سدر كبير",
-                "options": [
-                    {
-                        "available": true,
-                        "id": "l_1",
-                        "label": "دجاجة",
-                        "price": 10
-                    },
-                    {
-                        "available": true,
-                        "id": "l_1_5",
-                        "label": "دجاجة ونص",
-                        "price": 12.5
-                    },
-                    {
-                        "available": true,
-                        "id": "l_2",
-                        "label": "دجاجتين",
-                        "price": 15
-                    },
-                    {
-                        "available": true,
-                        "id": "l_2_5",
-                        "label": "دجاجتين ونص",
-                        "price": 17.5
-                    },
-                    {
-                        "available": false,
-                        "id": "l_3",
-                        "label": "ثلاث دجاجات",
-                        "price": 20
-                    }
-                ]
-            }
-        ]
-    },
-    "updatedAt": 1796124025682
-};
+            categories: [
+                {
+                    id: "grills",
+                    name: "المشاوي",
+                    type: "standard",
+                    items: [
+                        { id: "g1", name: "كيلو مشاوي مشكل", unit: "1 كيلو", price: 15.00, desc: "تشكيلة فاخرة من الكباب والشقف والشيش طاووق على الفحم", available: true, image: "" },
+                        { id: "g2", name: "1/2 كيلو مشاوي مشكل", unit: "1/2 كيلو", price: 7.50, desc: "نصف كيلو مشاوي مشكلة على الفحم", available: true, image: "" },
+                        { id: "g3", name: "1/4 كيلو مشاوي مشكل", unit: "1/4 كيلو", price: 3.75, desc: "ربع كيلو مشاوي مشكلة على الفحم", available: true, image: "" },
+                        { id: "g4", name: "وقية ونصف مشكل", unit: "وقية ونصف", price: 5.50, desc: "وقية ونصف مشاوي مشكلة طازجة", available: true, image: "" },
+                        { id: "g5", name: "كيلو كباب", unit: "1 كيلو", price: 14.00, desc: "كباب لحم متبل ومشوي على الفحم", available: true, image: "" },
+                        { id: "g6", name: "1/2 كيلو كباب", unit: "1/2 كيلو", price: 7.00, desc: "نصف كيلو كباب على الفحم", available: true, image: "" },
+                        { id: "g7", name: "1/4 كيلو كباب", unit: "1/4 كيلو", price: 3.50, desc: "ربع كيلو كباب على الفحم", available: true, image: "" },
+                        { id: "g8", name: "وقية ونصف كباب", unit: "وقية ونصف", price: 5.00, desc: "وقية ونصف كباب على الفحم", available: true, image: "" },
+                        { id: "g9", name: "كيلو شيش طاووق", unit: "1 كيلو", price: 14.00, desc: "قطع صدر دجاج متبلة بتتبيلة التركي الخاصة", available: true, image: "" },
+                        { id: "g10", name: "1/2 كيلو شيش طاووق", unit: "1/2 كيلو", price: 7.00, desc: "نصف كيلو شيش طاووق على الفحم", available: true, image: "" },
+                        { id: "g11", name: "1/4 كيلو شيش طاووق", unit: "1/4 كيلو", price: 3.50, desc: "ربع كيلو شيش طاووق على الفحم", available: true, image: "" },
+                        { id: "g12", name: "وقية ونصف شيش طاووق", unit: "وقية ونصف", price: 5.00, desc: "وقية ونصف شيش طاووق على الفحم", available: true, image: "" },
+                        { id: "g13", name: "كيلو شقف", unit: "1 كيلو", price: 16.00, desc: "قطع لحم بلدي طرية مشوية على الفحم", available: true, image: "" },
+                        { id: "g14", name: "1/2 كيلو شقف", unit: "1/2 كيلو", price: 8.00, desc: "نصف كيلو شقف لحم على الفحم", available: true, image: "" },
+                        { id: "g15", name: "1/4 كيلو شقف", unit: "1/4 كيلو", price: 4.00, desc: "ربع كيلو شقف لحم على الفحم", available: true, image: "" }
+                    ]
+                },
+                {
+                    id: "chicken",
+                    name: "الدجاج",
+                    type: "standard",
+                    items: [
+                        { id: "c1", name: "دجاجة تركي عالفحم", unit: "دجاجة كاملة", price: 5.50, desc: "دجاجة متبلة ومشوية على الفحم بنكهة المطعم التركي", available: true, image: "" },
+                        { id: "c2", name: "1/2 دجاجة تركي عالفحم", unit: "نصف دجاجة", price: 2.75, desc: "نصف دجاجة مشوية على الفحم", available: true, image: "" },
+                        { id: "c3", name: "1/4 دجاجة تركي عالفحم", unit: "ربع دجاجة", price: 1.50, desc: "ربع دجاجة مشوية على الفحم", available: true, image: "" },
+                        { id: "c4", name: "دجاجة شواية", unit: "دجاجة كاملة", price: 5.20, desc: "دجاجة شواية محمرة بتتبيلة مميزة", available: true, image: "" },
+                        { id: "c5", name: "1/2 دجاجة شواية", unit: "نصف دجاجة", price: 2.60, desc: "نصف دجاجة شواية محمرة", available: true, image: "" },
+                        { id: "c6", name: "خبز", unit: "ربطة / رغيف", price: 0.25, desc: "خبز تركي طازج", available: true, image: "" },
+                        { id: "c7", name: "سيخ بصل / سيخ بندورة / سيخ فلفل", unit: "سيخ مشوي", price: 0.35, desc: "خضار مشوية على الفحم", available: true, image: "" }
+                    ]
+                },
+                {
+                    id: "sandwiches",
+                    name: "السندويشات",
+                    type: "standard",
+                    items: [
+                        { id: "s1", name: "ساندويش كباب", unit: "ساندويش", price: 1.25, desc: "ساندويش كباب مشوي مع البقدونسية والسلطة", available: true, image: "" },
+                        { id: "s2", name: "ساندويش شيش طاووق", unit: "ساندويش", price: 1.25, desc: "ساندويش شيش طاووق مع الثومية والمخلل", available: true, image: "" },
+                        { id: "s3", name: "ساندويش شقف", unit: "ساندويش", price: 1.50, desc: "ساندويش شقف لحم مشوي على الفحم", available: true, image: "" },
+                        { id: "s4", name: "ساندويش كباب دبل", unit: "ساندويش دبل", price: 2.40, desc: "كمية مضاعفة من الكباب المشوي", available: true, image: "" },
+                        { id: "s5", name: "ساندويش شيش دبل", unit: "ساندويش دبل", price: 2.40, desc: "كمية مضاعفة من الشيش طاووق", available: true, image: "" },
+                        { id: "s6", name: "ساندويش شقف دبل", unit: "ساندويش دبل", price: 2.90, desc: "كمية مضاعفة من شقف اللحم المشوي", available: true, image: "" },
+                        { id: "s7", name: "ساندويش سلطة تركية", unit: "ساندويش", price: 0.50, desc: "ساندويش السلطة التركية الحارة واللذيذة", available: true, image: "" }
+                    ]
+                },
+                {
+                    id: "rice",
+                    name: "الأرز",
+                    type: "rice-builder",
+                    items: []
+                },
+                {
+                    id: "appetizers",
+                    name: "المقبلات",
+                    type: "standard",
+                    items: [
+                        { id: "a1", name: "سلطة بالطحينة", unit: "صحن", price: 1.00, desc: "سلطة خضار طازجة بصوص الطحينة", available: true, image: "" },
+                        { id: "a2", name: "سلطة عربية", unit: "صحن", price: 0.90, desc: "سلطة خضار عربية ناعمة وطازجة", available: true, image: "" },
+                        { id: "a3", name: "سلطة تركية", unit: "صحن", price: 1.00, desc: "سلطة تركية حارة متبلة على أصولها", available: true, image: "" },
+                        { id: "a4", name: "خيار باللبن", unit: "صحن", price: 1.00, desc: "لبن طازج مع الخيار والنعناع", available: true, image: "" },
+                        { id: "a5", name: "حمص", unit: "صحن", price: 1.00, desc: "حمص بالطحينة وزيت الزيتون", available: true, image: "" },
+                        { id: "a6", name: "مقبلات مشكل", unit: "صحن", price: 1.00, desc: "تشكيلة من أطيب المقبلات الباردة", available: true, image: "" },
+                        { id: "a7", name: "بطاطا مقلي", unit: "صحن", price: 1.00, desc: "بطاطا مقلية ذهبية ومقرمشة", available: true, image: "" },
+                        { id: "a8", name: "تبولة", unit: "صحن", price: 1.00, desc: "تبولة طازجة بالبقدونس والبرغل والليمون", available: true, image: "" },
+                        { id: "a9", name: "لبن", unit: "علبة", price: 0.60, desc: "لبن رايب طازج", available: true, image: "" }
+                    ]
+                },
+                {
+                    id: "soups",
+                    name: "الشوربات والإيدامات",
+                    type: "standard",
+                    items: [
+                        { id: "sp1", name: "مسقعة باذنجان", unit: "صحن", price: 1.00, desc: "مسقعة باذنجان مطبوخة بصلصة الطماطم", available: true, image: "" },
+                        { id: "sp2", name: "بازيلاء", unit: "صحن", price: 1.00, desc: "إيدام بازيلاء وجزر مطبوخ", available: true, image: "" },
+                        { id: "sp3", name: "باميا", unit: "صحن", price: 1.00, desc: "إيدام باميا بالصلصة", available: true, image: "" },
+                        { id: "sp4", name: "فاصوليا", unit: "صحن", price: 1.00, desc: "فاصوليا مطبوخة على الطريقة البيتية", available: true, image: "" },
+                        { id: "sp5", name: "خضار مشكل", unit: "صحن", price: 1.00, desc: "تشكيلة خضار مطبوخة", available: true, image: "" },
+                        { id: "sp6", name: "شوربة بطاطا", unit: "صحن", price: 1.00, desc: "شوربة بطاطا ساخنة", available: true, image: "" },
+                        { id: "sp7", name: "شوربة عدس / خضار", unit: "صحن", price: 0.70, desc: "شوربة عدس أو خضار ساخنة", available: true, image: "" }
+                    ]
+                },
+                {
+                    id: "meals",
+                    name: "الوجبات وعروض التركي",
+                    type: "standard",
+                    items: [
+                        { id: "m1", name: "وجبة طالب مشاوي 1", unit: "وجبة", price: 2.50, desc: "سيخ كباب، سيخ شيش طاووق، سلطة ساخنة، مخلل، لبن وخبز تركي", available: true, image: "" },
+                        { id: "m2", name: "وجبة طالب مشاوي 2", unit: "وجبة", price: 2.50, desc: "ربع دجاجة، صحن رز، لبن، دقوس ومخلل", available: true, image: "" },
+                        { id: "m3", name: "وجبة الأصدقاء", unit: "وجبة", price: 7.50, desc: "1 دجاج تركي، 1 مقبلات مشكل، 1 تبولة، 1 سلطة ساخنة، 2 لبن", available: true, image: "" },
+                        { id: "m4", name: "وجبة التركي العائلية", unit: "وجبة عائلية", price: 14.00, desc: "2 دجاج تركي، 2 مقبلات مشكل، 2 سلطة ساخنة، 4 لبن، 2 تبولة", available: true, image: "" },
+                        { id: "m5", name: "وجبة مشاوي ميكس", unit: "وجبة عائلية", price: 16.00, desc: "نص كغم مشاوي (كباب، شقف، شيش)، 1 دجاج تركي، 2 سلطة ساخنة، 4 لبن، 2 تبولة، 2 مقبلات مشكل", available: true, image: "" },
+                        { id: "m6", name: "وجبة المشاوي العائلية", unit: "وجبة عائلية", price: 19.00, desc: "1 كغم مشاوي (كباب، شقف، شيش)، 2 مقبلات مشكل، 2 سلطة ساخنة، 4 لبن، 2 تبولة", available: true, image: "" }
+                    ]
+                },
+                {
+                    id: "tawasi",
+                    name: "تواصي مطبخ التركي",
+                    type: "tawasi-builder",
+                    items: []
+                },
+                {
+                    id: "drinks",
+                    name: "المشروبات",
+                    type: "standard",
+                    items: [
+                        { id: "d1", name: "مياه معدنية صغير", unit: "عبوة صغيرة", price: 0.25, desc: "مياه شرب نقية مبردة", available: true, image: "" },
+                        { id: "d2", name: "مياه معدنية كبير", unit: "عبوة كبيرة", price: 0.40, desc: "مياه شرب نقية حجم كبير", available: true, image: "" },
+                        { id: "d3", name: "مشروب غازي 250 مل", unit: "250 مل", price: 0.35, desc: "مشروب غازي بارد", available: true, image: "" },
+                        { id: "d4", name: "لبن شنينة 350 مل", unit: "350 مل", price: 0.35, desc: "لبن شنينة بارد ومنعش", available: true, image: "" }
+                    ]
+                }
+            ]
+        };
 
         /* =====================================================================
            4. APPLICATION STATE & HELPERS
@@ -3899,7 +1812,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             staffPasswordHash: null
         };
         let isAdminAuthenticated = false;
-        let currentAdminRole = "full"; // "full" | "availability"
+        let currentAdminRole = "full";
         let currentAdminLabel = "admin@alturkey.maan";
         let isCloudConnected = true;
         let lastDisconnectReason = "";
@@ -3993,25 +1906,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             }
             const cleanPrice = isNaN(priceVal) || priceVal < 0 ? 0 : Number(priceVal.toFixed(2));
             chickenTypeObj.options[`${szId}:${optId}`] = cleanPrice;
-        }
-
-        function getChickenCountFromLabel(label) {
-            const txt = String(label || "");
-            if (txt.includes("ثلاث دجاجات") || txt.includes("3 دجاجات")) return 3;
-            if (txt.includes("دجاجتين ونص") || txt.includes("2.5")) return 2.5;
-            if (txt.includes("دجاجتين") || txt.includes("2 دجاجة")) return 2;
-            if (txt.includes("دجاجة ونص") || txt.includes("1.5")) return 1.5;
-            if (txt.includes("نص دجاجة") || txt.includes("1/2")) return 0.5;
-            if (txt.includes("دجاجة")) return 1;
-            const numMatch = txt.match(/(\d+(?:\.\d+)?)/);
-            return numMatch ? Math.max(0.5, parseFloat(numMatch[1])) : 1;
-        }
-
-        function getTawasiChickenExtra(chickenTypeObj, optLabel) {
-            if (!chickenTypeObj) return 0;
-            const perChicken = Number(chickenTypeObj.extraPerChicken) || 0;
-            if (perChicken <= 0) return 0;
-            return Number((perChicken * getChickenCountFromLabel(optLabel)).toFixed(2));
         }
 
         function getCategoryItemsList(cat) {
@@ -5296,6 +3190,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <div style="display:flex;flex-direction:column;gap:8px;">${tawasiProdRows}</div>`;
                 return;
             }
+
             if (activeAdminTab === "settings") {
                 const rs = menuState.restaurantSettings || DEFAULT_MENU_DATA.restaurantSettings;
                 const currentRate = parseFloat(rs.taxPercent) || 0;
@@ -5661,19 +3556,17 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             const cleanMenuState = deepClone(menuState);
             cleanMenuState.updatedAt = Date.now();
 
-            let sourceHtml = document.documentElement.outerHTML;
-            sourceHtml = "<!DOCTYPE html>\n" + sourceHtml;
+            let sourceHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 
-            // Ensure visible/hidden states are clean in exported file
             sourceHtml = sourceHtml
-                .replace(/id="disconnectAlertBanner" class="disconnect-alert-banner hidden"]*)"/g, 'id="disconnectAlertBanner" class="disconnect-alert-banner hidden"')
-                .replace(/id="adminLiveBanner" class="admin-live-bar hidden"]*)"/g, 'id="adminLiveBanner" class="admin-live-bar hidden"')
-                .replace(/id="floatingCartBar" class="floating-cart-bar hidden"]*)"/g, 'id="floatingCartBar" class="floating-cart-bar hidden"')
-                .replace(/id="cartModal" class="modal-backdrop hidden"]*)"/g, 'id="cartModal" class="modal-backdrop hidden"')
-                .replace(/id="adminLoginModal" class="modal-backdrop hidden"]*)"/g, 'id="adminLoginModal" class="modal-backdrop hidden"')
-                .replace(/id="adminPanelModal" class="modal-backdrop hidden"]*)"/g, 'id="adminPanelModal" class="modal-backdrop hidden"')
-                .replace(/id="productEditorModal" class="modal-backdrop elevated hidden"]*)"/g, 'id="productEditorModal" class="modal-backdrop elevated hidden"')
-                .replace(/id="toastBox" class="toast hidden"]*)"/g, 'id="toastBox" class="toast hidden"');
+                .replace(/id="disconnectAlertBanner" class="disconnect-alert-banner([^"]*)"/g, 'id="disconnectAlertBanner" class="disconnect-alert-banner hidden"')
+                .replace(/id="adminLiveBanner" class="admin-live-bar([^"]*)"/g, 'id="adminLiveBanner" class="admin-live-bar hidden"')
+                .replace(/id="floatingCartBar" class="floating-cart-bar([^"]*)"/g, 'id="floatingCartBar" class="floating-cart-bar hidden"')
+                .replace(/id="cartModal" class="modal-backdrop([^"]*)"/g, 'id="cartModal" class="modal-backdrop hidden"')
+                .replace(/id="adminLoginModal" class="modal-backdrop([^"]*)"/g, 'id="adminLoginModal" class="modal-backdrop hidden"')
+                .replace(/id="adminPanelModal" class="modal-backdrop([^"]*)"/g, 'id="adminPanelModal" class="modal-backdrop hidden"')
+                .replace(/id="productEditorModal" class="modal-backdrop elevated([^"]*)"/g, 'id="productEditorModal" class="modal-backdrop elevated hidden"')
+                .replace(/id="toastBox" class="toast([^"]*)"/g, 'id="toastBox" class="toast hidden"');
 
             const serializedMenu = JSON.stringify(cleanMenuState, null, 4).replace(/<\//g, "<\\/");
             const replaced = sourceHtml.replace(
@@ -6397,6 +4290,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     const [szId, optId] = t.getAttribute("data-rename-tw-opt").split("|");
                     const sz = menuState.tawasiConfig.sizes.find(s => s.id === szId);
                     const opt = sz?.options.find(o => o.id === optId);
+                    if (opt && t.value.trim()) {
+                        opt.label = t.value.trim();
+                        syncTawasiOptionToItem(sz, opt);
+                        persistLocalMenu();
+                        renderMenuContent();
+                    }
                 } else if (t.id === "adminTwPricingChickenSelect") {
                     selectedTawasiChickenTypeId = t.value;
                     persistLocalMenu();
@@ -6459,4 +4358,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             saveMenuToFirebase(false);
             fetchMenuFromFirebase(false);
             setInterval(() => fetchMenuFromFirebase(true), 25000);
-        });</script></body></html>
+        });
+    </script>
+</body>
+</html>
