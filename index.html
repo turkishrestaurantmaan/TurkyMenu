@@ -365,20 +365,23 @@
             margin-top: 12px;
             width: 100%;
             max-width: 680px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .social-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            padding: 8px 10px;
+            gap: 5px;
+            padding: 8px 6px;
             border-radius: 12px;
-            font-size: 0.79rem;
+            font-size: 0.78rem;
             font-weight: 800;
             text-decoration: none;
             color: #FFFFFF;
             min-height: 40px;
+            min-width: 0;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
             transition: transform 0.15s ease;
             white-space: nowrap;
@@ -408,183 +411,16 @@
                 justify-content: space-between;
             }
             .social-action-row {
-                grid-template-columns: repeat(6, 1fr);
-                gap: 7px;
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                gap: 6px;
             }
-            .social-landline { grid-column: span 3; font-size: 0.75rem; }
-            .social-call { grid-column: span 3; font-size: 0.75rem; }
-            .social-fb { grid-column: span 2; font-size: 0.75rem; padding: 8px 6px; }
-            .social-wa { grid-column: span 2; font-size: 0.75rem; padding: 8px 6px; }
-            .social-ig { grid-column: span 2; font-size: 0.75rem; padding: 8px 6px; }
+            .social-landline { grid-column: span 3; font-size: 0.72rem; padding: 7px 4px; }
+            .social-call { grid-column: span 3; font-size: 0.72rem; padding: 7px 4px; }
+            .social-fb { grid-column: span 2; font-size: 0.73rem; padding: 7px 4px; }
+            .social-wa { grid-column: span 2; font-size: 0.73rem; padding: 7px 4px; }
+            .social-ig { grid-column: span 2; font-size: 0.73rem; padding: 7px 4px; }
+            .social-btn .brand-svg-icon { width: 14px; height: 14px; }
         }
-            .heritage-pill {
-                order: 2;
-                width: 100%;
-                font-size: 0.75rem;
-                padding: 5px 10px;
-            }
-            .hero-actions {
-                order: 1;
-                width: 100%;
-                justify-content: space-between;
-            }
-            .social-action-row {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 7px;
-            }
-            .social-wa { grid-column: span 2; }
-            .social-call { grid-column: span 1; font-size: 0.75rem; }
-            .social-landline { grid-column: span 1; font-size: 0.75rem; }
-            .social-ig { grid-column: span 1; }
-            .social-fb { grid-column: span 1; }
-        }
-
-        .heritage-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(212, 175, 55, 0.16);
-            border: 1px solid rgba(243, 217, 126, 0.45);
-            color: var(--gold-bright);
-            padding: 5px 12px;
-            border-radius: var(--radius-full);
-            font-size: 0.78rem;
-            font-weight: 800;
-        }
-
-        .hero-actions {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            flex-wrap: wrap;
-        }
-
-        .btn-gold-outline {
-            background: rgba(255, 253, 249, 0.1);
-            border: 1.5px solid rgba(243, 217, 126, 0.6);
-            color: var(--gold-bright);
-            padding: 7px 13px;
-            border-radius: var(--radius-full);
-            font-size: 0.8rem;
-            font-weight: 800;
-            min-height: 36px;
-        }
-
-        .btn-cart-header {
-            background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-            color: var(--maroon-dark);
-            padding: 7px 14px;
-            border-radius: var(--radius-full);
-            font-size: 0.82rem;
-            font-weight: 900;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            min-height: 36px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
-        }
-
-        .cart-badge {
-            background: var(--maroon-dark);
-            color: var(--gold-bright);
-            padding: 1px 7px;
-            border-radius: var(--radius-full);
-            font-size: 0.74rem;
-            font-weight: 900;
-        }
-
-        .brand-center {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            gap: 8px;
-        }
-
-        .logo-frame {
-            width: 116px;
-            height: 116px;
-            border-radius: 50%;
-            border: 3px solid var(--gold);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
-            background: var(--maroon-dark);
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .logo-frame svg,
-        .logo-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .brand-title {
-            font-size: clamp(1.45rem, 4.5vw, 2.05rem);
-            font-weight: 900;
-            color: var(--gold-bright);
-            letter-spacing: -0.3px;
-        }
-
-        .brand-subtitle {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: #F8E8C8;
-        }
-
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 8px;
-            width: 100%;
-            max-width: 720px;
-            margin-top: 8px;
-        }
-
-        .info-chip {
-            background: rgba(255, 253, 249, 0.09);
-            border: 1px solid rgba(243, 217, 126, 0.28);
-            border-radius: 12px;
-            padding: 8px 12px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #FFFDF9;
-        }
-
-        .social-action-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 12px;
-            width: 100%;
-        }
-
-        .social-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 8px 13px;
-            border-radius: var(--radius-full);
-            font-size: 0.8rem;
-            font-weight: 800;
-            text-decoration: none;
-            color: #FFFFFF;
-            min-height: 38px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
-            transition: transform 0.15s ease;
-        }
-
-        .social-btn:hover { transform: translateY(-1px); }
-        .social-wa { background: #15803D; border: 1px solid #4ADE80; }
-        .social-call { background: #9A3412; border: 1px solid #FDBA74; }
-        .social-landline { background: #7C2D12; border: 1px solid #FED7AA; }
-        .social-ig { background: linear-gradient(45deg, #9D174D, #C2410C); border: 1px solid #F9A8D4; }
-        .social-fb { background: #1D4ED8; border: 1px solid #93C5FD; }
 
         .brand-svg-icon {
             width: 17px;
