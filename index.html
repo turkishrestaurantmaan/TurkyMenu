@@ -2513,13 +2513,6 @@
                 return `<button type="button" class="choice-pill ${sel}" data-rice-type="${escapeHtml(r.id)}">${escapeHtml(r.name)}</button>`;
             }).join("");
 
-            const riceCat = menuState.categories.find(c => c.type === "rice-builder") || { id: "rice", name: "الأرز", type: "rice-builder" };
-            const riceItemsCards = (rc.items || []).filter(item => {
-                if (isAdminAuthenticated) return true;
-                const matchedType = (rc.types || []).find(rt => String(item.name || "").includes(rt.name));
-                return matchedType ? Boolean(matchedType.available) : Boolean(item.available);
-            }).map(item => renderStandardItemCard(riceCat, item)).join("");
-
             return `
             <div class="builder-card">
                 <div>
@@ -2559,8 +2552,7 @@
                     </div>
                     <button type="button" id="btnAddRiceToCart" class="btn-add-cart">+ أضف الأرز للسلة</button>
                 </div>
-            </div>
-            ${riceItemsCards ? `<div style="margin-top:14px;"><div class="section-head"><div class="section-title">أصناف الأرز</div></div><div class="items-grid">${riceItemsCards}</div></div>` : ""}`;
+            </div>`;
         }
 
         function renderTawasiBuilderSection() {
@@ -2630,9 +2622,6 @@
                 ? `${activeSize.name} • أرز ${selectedTawasiRice} • ${activeChickenType?.name || "تركي"} (${chosenOpt.label})`
                 : `${activeSize.name} • أرز ${selectedTawasiRice} - اختر كمية الدجاج`;
 
-            const tawasiCat = menuState.categories.find(c => c.type === "tawasi-builder") || { id: "tawasi", name: "تواصي مطبخ التركي", type: "tawasi-builder" };
-            const tawasiItemsCards = (tc.items || []).map(item => renderStandardItemCard(tawasiCat, item)).join("");
-
             return `
             <div class="builder-card">
                 <div>
@@ -2662,8 +2651,7 @@
                     </div>
                     <button type="button" id="btnAddTawasiToCart" class="btn-add-cart" ${chosenOpt && activeChickenType && availRiceList.length ? "" : "disabled"}>+ أضف التوصية للسلة</button>
                 </div>
-            </div>
-            ${tawasiItemsCards ? `<div style="margin-top:14px;"><div class="section-head"><div class="section-title">قائمة سدور التواصي</div></div><div class="items-grid">${tawasiItemsCards}</div></div>` : ""}`;
+            </div>`;
         }
 
         function renderMenuContent() {
