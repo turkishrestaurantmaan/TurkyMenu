@@ -219,7 +219,224 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
+        }
+
+        .heritage-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: rgba(212, 175, 55, 0.14);
+            border: 1px solid rgba(243, 217, 126, 0.42);
+            color: var(--gold-bright);
+            padding: 5px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.76rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: nowrap;
+        }
+
+        .btn-gold-outline {
+            background: rgba(255, 253, 249, 0.1);
+            border: 1.5px solid rgba(243, 217, 126, 0.55);
+            color: var(--gold-bright);
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.78rem;
+            font-weight: 800;
+            min-height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .btn-cart-header {
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+            color: var(--maroon-dark);
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 36px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+            white-space: nowrap;
+        }
+
+        .cart-icon-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-badge {
+            background: var(--maroon-dark);
+            color: var(--gold-bright);
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: var(--radius-full);
+            font-size: 0.72rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+        }
+
+        .logo-frame {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+            background: var(--maroon-dark);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-frame svg,
+        .logo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .brand-title {
+            font-size: clamp(1.45rem, 4.5vw, 2.05rem);
+            font-weight: 900;
+            color: var(--gold-bright);
+            letter-spacing: -0.3px;
+        }
+
+        .brand-subtitle {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #F8E8C8;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 8px;
+            width: 100%;
+            max-width: 720px;
+            margin-top: 8px;
+        }
+
+        .info-chip {
+            background: rgba(255, 253, 249, 0.09);
+            border: 1px solid rgba(243, 217, 126, 0.28);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #FFFDF9;
+        }
+
+        .social-action-row {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            font-size: 0.79rem;
+            font-weight: 800;
+            text-decoration: none;
+            color: #FFFFFF;
+            min-height: 40px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+            transition: transform 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .social-btn:hover { transform: translateY(-1px); }
+        .social-landline { background: #7C2D12; border: 1px solid #FED7AA; grid-column: span 3; }
+        .social-call { background: #9A3412; border: 1px solid #FDBA74; grid-column: span 3; }
+        .social-fb { background: #1D4ED8; border: 1px solid #93C5FD; grid-column: span 2; }
+        .social-wa { background: #15803D; border: 1px solid #4ADE80; grid-column: span 2; }
+        .social-ig { background: linear-gradient(45deg, #9D174D, #C2410C); border: 1px solid #F9A8D4; grid-column: span 2; }
+
+        @media (max-width: 600px) {
+            .hero-topbar {
+                justify-content: space-between;
+                gap: 6px;
+            }
+            .heritage-pill {
+                order: 2;
+                width: 100%;
+                font-size: 0.75rem;
+                padding: 5px 10px;
+            }
+            .hero-actions {
+                order: 1;
+                width: 100%;
+                justify-content: space-between;
+            }
+            .social-action-row {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 7px;
+            }
+            .social-landline { grid-column: span 3; font-size: 0.75rem; }
+            .social-call { grid-column: span 3; font-size: 0.75rem; }
+            .social-fb { grid-column: span 2; font-size: 0.75rem; padding: 8px 6px; }
+            .social-wa { grid-column: span 2; font-size: 0.75rem; padding: 8px 6px; }
+            .social-ig { grid-column: span 2; font-size: 0.75rem; padding: 8px 6px; }
+        }
+            .heritage-pill {
+                order: 2;
+                width: 100%;
+                font-size: 0.75rem;
+                padding: 5px 10px;
+            }
+            .hero-actions {
+                order: 1;
+                width: 100%;
+                justify-content: space-between;
+            }
+            .social-action-row {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 7px;
+            }
+            .social-wa { grid-column: span 2; }
+            .social-call { grid-column: span 1; font-size: 0.75rem; }
+            .social-landline { grid-column: span 1; font-size: 0.75rem; }
+            .social-ig { grid-column: span 1; }
+            .social-fb { grid-column: span 1; }
         }
 
         .heritage-pill {
@@ -1111,16 +1328,22 @@
         <div class="hero-pattern"></div>
         <div class="hero-inner">
             <div class="hero-topbar">
-                <div class="heritage-pill">منذ عام 1994 - الأقدم في معان</div>
+                <div class="heritage-pill">✨ منذ عام 1994 - الأقدم في معان</div>
                 <div class="hero-actions">
                     <button type="button" id="btnHeaderAdmin" class="btn-gold-outline">
-                        <span id="adminTopBtnLabel">إدارة المنيو</span>
+                        <span id="adminTopBtnLabel">⚙️ إدارة المنيو</span>
                     </button>
                     <button type="button" id="cloudSyncLightBtn" class="conn-light-btn" title="حالة الاتصال بقاعدة البيانات: متصل" aria-label="حالة الاتصال">
                         <span id="cloudSyncLed" class="conn-led online"></span>
                     </button>
-                    <button type="button" id="btnHeaderCart" class="btn-cart-header">
-                        <span>السلة</span>
+                    <button type="button" id="btnHeaderCart" class="btn-cart-header" title="عرض السلة" aria-label="سلة الطلبات">
+                        <span class="cart-icon-wrap" aria-hidden="true">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="9" cy="20" r="1.5"></circle>
+                                <circle cx="18" cy="20" r="1.5"></circle>
+                                <path d="M2.5 3.5h2.7l2.2 11.2a1.8 1.8 0 0 0 1.8 1.4h8.6a1.8 1.8 0 0 0 1.7-1.3l1.6-6.8H6.1"></path>
+                            </svg>
+                        </span>
                         <span id="headerCartBadge" class="cart-badge">0</span>
                         <span id="headerCartTotal">0.00 د.أ</span>
                     </button>
@@ -1130,7 +1353,7 @@
             <div class="brand-center">
                 <div class="logo-frame" id="heroLogoSlot"></div>
                 <h1 class="brand-title" id="heroBrandTitle">المطعم التركي - معان</h1>
-                <p class="brand-subtitle" id="heroBrandSubtitle">ALTURKEY RESTAURANT </p>
+                <p class="brand-subtitle" id="heroBrandSubtitle">ALTURKEY RESTAURANT • منذ عام 1994 - الأقدم في معان</p>
                 <div id="heroTaxBadge" class="tax-status-pill">الأسعار شاملة الضريبة</div>
 
                 <div class="info-grid">
@@ -1433,7 +1656,7 @@
            3. EXACT MENU DATA & PRICES
         ===================================================================== */
         const DEFAULT_MENU_DATA = {
-            updatedAt: 1,
+            updatedAt: 0,
             customLogo: "",
             restaurantSettings: {
                 nameAr: "المطعم التركي - معان",
@@ -1725,7 +1948,7 @@
             if (toastTimeout) clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
                 box.classList.add("hidden");
-            }, 3200);
+            }, 3400);
         }
 
         function simpleHash(str) {
@@ -1790,11 +2013,11 @@
             const fbUrl = rs.facebookUrl || "https://www.facebook.com/AlTurkiRestuarant";
 
             const socialHtml = `
-                <a href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener" class="social-btn social-wa">${SOCIAL_BRAND_SVGS.whatsapp}<span>واتساب</span></a>
-                <a href="tel:${escapeHtml(mobileDigits)}" class="social-btn social-call">${SOCIAL_BRAND_SVGS.phone}<span>موبايل: ${escapeHtml(rs.mobilePhone)}</span></a>
                 <a href="tel:${escapeHtml(landDigits)}" class="social-btn social-landline">${SOCIAL_BRAND_SVGS.phone}<span>أرضي: ${escapeHtml(rs.landlinePhone)}</span></a>
-                <a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener" class="social-btn social-ig">${SOCIAL_BRAND_SVGS.instagram}<span>إنستغرام</span></a>
+                <a href="tel:${escapeHtml(mobileDigits)}" class="social-btn social-call">${SOCIAL_BRAND_SVGS.phone}<span>موبايل: ${escapeHtml(rs.mobilePhone)}</span></a>
                 <a href="${escapeHtml(fbUrl)}" target="_blank" rel="noopener" class="social-btn social-fb">${SOCIAL_BRAND_SVGS.facebook}<span>فيسبوك</span></a>
+                <a href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener" class="social-btn social-wa">${SOCIAL_BRAND_SVGS.whatsapp}<span>واتساب</span></a>
+                <a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener" class="social-btn social-ig">${SOCIAL_BRAND_SVGS.instagram}<span>إنستغرام</span></a>
             `;
 
             document.getElementById("heroSocialRow").innerHTML = socialHtml;
@@ -1815,6 +2038,8 @@
         let currentAdminRole = "full";
         let currentAdminLabel = "admin@alturkey.maan";
         let isCloudConnected = true;
+        let hasUnsavedAdminChanges = false;
+        let isFirebaseSyncInFlight = false;
         let lastDisconnectReason = "";
         let lastDisconnectCode = "";
         let lastEmailTriggerAt = 0;
@@ -2057,7 +2282,10 @@
             } catch (_) {}
         }
 
-        function persistLocalMenu() {
+        function persistLocalMenu(markDirty = false) {
+            if (markDirty) {
+                hasUnsavedAdminChanges = true;
+            }
             try {
                 localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(menuState));
             } catch (_) {}
@@ -2113,6 +2341,9 @@
             if (status === 404) {
                 return { reason: "رابط قاعدة البيانات غير موجود أو تم حذف المسار.", code: "HTTP 404" };
             }
+            if (status === 413) {
+                return { reason: "حجم البيانات أو الصورة المرفوعة كبير جداً يتجاوز الحد المسموح في Firebase.", code: "HTTP 413" };
+            }
             if (status >= 500) {
                 return { reason: "عطل مؤقت في خوادم Firebase السحابية.", code: `HTTP ${status}` };
             }
@@ -2162,9 +2393,30 @@
         }
 
         /* =====================================================================
-           6. FIREBASE REST API SYNC (GET & PUT)
+           6. FIREBASE REST API SYNC (PRIORITY CLOUD READ ON LOAD & SAFE PUT)
         ===================================================================== */
+        function isAdminEditingActive() {
+            if (isAdminAuthenticated || hasUnsavedAdminChanges) return true;
+            const loginModal = document.getElementById("adminLoginModal");
+            const panelModal = document.getElementById("adminPanelModal");
+            const prodModal = document.getElementById("productEditorModal");
+            return Boolean(
+                (loginModal && !loginModal.classList.contains("hidden")) ||
+                (panelModal && !panelModal.classList.contains("hidden")) ||
+                (prodModal && !prodModal.classList.contains("hidden"))
+            );
+        }
+
         async function fetchMenuFromFirebase(isBackground = false) {
+            // إيقاف الاستبدال التلقائي أثناء فتح لوحة الإدارة أو وجود تعديلات لم تُحفظ بعد
+            if (isBackground && isAdminEditingActive()) {
+                return;
+            }
+            if (isFirebaseSyncInFlight) {
+                return;
+            }
+
+            isFirebaseSyncInFlight = true;
             try {
                 const res = await fetch(`${FIREBASE_MENU_ENDPOINT}?t=${Date.now()}`, {
                     method: "GET",
@@ -2178,28 +2430,38 @@
                 const data = await res.json();
                 updateConnectionIndicator(true);
 
-                if (!data) {
+                // إذا كانت قاعدة بيانات Firebase فارغة تماماً (أول تشغيل على الإطلاق) يتم تهيئتها بالبيانات الافتراضية
+                if (data === null || typeof data !== "object" || !Array.isArray(data.categories) || !data.categories.length) {
                     if (!isBackground) {
-                        await saveMenuToFirebase(false);
+                        await saveMenuToFirebase(false, true);
                     }
                     return;
                 }
 
-                if (data && Array.isArray(data.categories) && data.categories.length) {
-                    const remoteTime = Number(data.updatedAt) || 0;
-                    const localTime = Number(menuState.updatedAt) || 0;
-                    if (!isBackground || remoteTime > localTime) {
-                        menuState = data;
-                        persistLocalMenu();
-                        ensureValidBuilderSelections();
-                        applyRestaurantBrandingAndTax();
-                        renderBrandLogo();
-                        renderAll();
-                    }
+                // إيقاف الاستبدال إذا فُتحت لوحة الإدارة أثناء انتظار رد الخادم
+                if (isBackground && isAdminEditingActive()) {
+                    return;
+                }
+
+                const remoteTime = Number(data.updatedAt) || 0;
+                const localTime = Number(menuState.updatedAt) || 0;
+
+                // عند التحميل الأولي (!isBackground): إعطاء الأولوية لقاعدة بيانات Firebase وعرض أحدث نسخة
+                if (!isBackground || remoteTime > localTime) {
+                    menuState = data;
+                    ensureMenuStructureIntegrity();
+                    syncRiceTypesToTawasi();
+                    persistLocalMenu(false);
+                    ensureValidBuilderSelections();
+                    applyRestaurantBrandingAndTax();
+                    renderBrandLogo();
+                    renderAll();
                 }
             } catch (err) {
                 const info = classifyFirebaseError(err, 0);
                 updateConnectionIndicator(false, info.reason, info.code, !isBackground);
+            } finally {
+                isFirebaseSyncInFlight = false;
             }
 
             if (!isBackground && !adminAuth.passwordHash) {
@@ -2216,30 +2478,61 @@
             }
         }
 
-        async function saveMenuToFirebase(showSuccess = true) {
-            menuState.updatedAt = Date.now();
-            persistLocalMenu();
+        async function saveMenuToFirebase(showSuccess = true, isInitialSeed = false) {
+            // منع الرفع إلى Firebase إلا عند الضغط على حفظ التعديلات / من لوحة الإدارة أو عند التهيئة الأولى لقاعدة فارغة
+            if (!isInitialSeed && !isAdminAuthenticated) {
+                if (showSuccess) showToast("⚠️ يجب تسجيل الدخول للإدارة لحفظ التعديلات على السحابة");
+                return false;
+            }
 
+            menuState.updatedAt = Date.now();
+            persistLocalMenu(false);
+
+            const payload = JSON.stringify(menuState);
+            const payloadBytes = new Blob([payload]).size;
+            if (payloadBytes > 2500000) {
+                const sizeMsg = "حجم البيانات أو الصور المرفوعة كبير جداً (" + (payloadBytes / (1024 * 1024)).toFixed(2) + " MB) — يرجى تقليل حجم الصورة أو استبدالها.";
+                updateConnectionIndicator(false, sizeMsg, "PAYLOAD_TOO_LARGE", true);
+                if (showSuccess) showToast(`❌ فشل الحفظ في Firebase: ${sizeMsg}`);
+                return false;
+            }
+
+            isFirebaseSyncInFlight = true;
             try {
                 const res = await fetch(`${FIREBASE_MENU_ENDPOINT}?t=${Date.now()}`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(menuState)
+                    body: payload
                 });
                 if (!res.ok) {
                     const info = classifyFirebaseError(null, res.status);
+                    hasUnsavedAdminChanges = true;
                     updateConnectionIndicator(false, info.reason, info.code, true);
-                    if (showSuccess) showToast(`فشل الحفظ: ${info.reason}`);
+                    if (showSuccess) showToast(`❌ فشل الحفظ في Firebase (${info.code}): ${info.reason}`);
                     return false;
                 }
+                const savedData = await res.json();
+                if (!savedData || !Array.isArray(savedData.categories)) {
+                    hasUnsavedAdminChanges = true;
+                    updateConnectionIndicator(false, "لم يتم تأكيد تخزين البيانات في Firebase.", "INVALID_ACK", true);
+                    if (showSuccess) showToast("⚠️ تنبيه: لم يُؤكد Firebase استلام البيانات، حاول مرة أخرى");
+                    return false;
+                }
+
+                hasUnsavedAdminChanges = false;
                 updateConnectionIndicator(true);
-                if (showSuccess) showToast("تم حفظ التعديلات بنجاح وتحديث المنيو للجميع");
+                if (showSuccess) {
+                    showToast("✅ تم تأكيد الحفظ الفعلي في سحابة Firebase بنجاح وتحديث المنيو للجميع");
+                }
                 return true;
             } catch (err) {
                 const info = classifyFirebaseError(err, 0);
+                hasUnsavedAdminChanges = true;
                 updateConnectionIndicator(false, info.reason, info.code, true);
-                if (showSuccess) showToast(`تعذر الحفظ السحابي: ${info.reason}`);
+                if (showSuccess) showToast(`❌ تعذر الاتصال بـ Firebase: ${info.reason}`);
                 return false;
+            } finally {
+                isFirebaseSyncInFlight = false;
             }
         }
 
@@ -2340,7 +2633,7 @@
 
             const adminBtns = isAdminAuthenticated
                 ? `<div class="admin-card-actions">
-                     <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">✏️ تعديل</button>
+                     ${currentAdminRole === "availability" ? "" : `<button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">✏️ تعديل</button>`}
                      <button type="button" class="btn-sm-action ${item.available ? "btn-toggle-on" : "btn-toggle-off"}" data-toggle-item-avail="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">${item.available ? "متوفر" : "مخفي"}</button>
                    </div>`
                 : "";
@@ -2578,7 +2871,7 @@
             } else if (cat.type === "tawasi-builder") {
                 bodyHtml = renderTawasiBuilderSection();
             } else {
-                const addBtn = isAdminAuthenticated
+                const addBtn = isAdminAuthenticated && currentAdminRole === "full"
                     ? `<button type="button" class="btn-mini btn-mini-gold" data-open-prod-add="${escapeHtml(cat.id)}">+ إضافة صنف جديد</button>`
                     : "";
                 const cards = (cat.items || []).map(item => renderStandardItemCard(cat, item)).join("");
@@ -2927,11 +3220,12 @@
 
         function logoutAdmin() {
             isAdminAuthenticated = false;
+            hasUnsavedAdminChanges = false;
             currentAdminRole = "full";
             currentAdminLabel = "admin@alturkey.maan";
             document.getElementById("adminLiveBanner").classList.add("hidden");
             document.getElementById("adminPanelModal").classList.add("hidden");
-            document.getElementById("adminTopBtnLabel").textContent = "إدارة المنيو";
+            document.getElementById("adminTopBtnLabel").textContent = "⚙️ إدارة المنيو";
             renderAll();
             showToast("تم تسجيل الخروج من وضع الإدارة");
         }
@@ -3306,13 +3600,14 @@
             if (activeAdminTab === "branding") {
                 container.innerHTML = `
                 <div class="form-group">
-                    <label class="form-label" for="adminCustomLogoInput">رفع شعار مخصص للمطعم (اختياري - يتم ضغطه تلقائياً)</label>
+                    <label class="form-label" for="adminCustomLogoInput">رفع شعار مخصص للمطعم (اختياري - يتم ضغطه تلقائياً لحفظه في Firebase)</label>
                     <input type="file" id="adminCustomLogoInput" accept="image/*" class="form-control" />
                 </div>
-                <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+                <div style="display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap;">
                     <div style="width:74px;height:74px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:var(--maroon-dark);display:flex;align-items:center;justify-content:center;">
                         ${menuState.customLogo ? `<img src="${escapeHtml(menuState.customLogo)}" style="width:100%;height:100%;object-fit:cover;" />` : BRAND_LOGO_SVG}
                     </div>
+                    <button type="button" id="btnSaveLogoCloudNow" class="btn-primary-maroon">☁️ حفظ الشعار في Firebase الآن</button>
                     <button type="button" id="btnResetDefaultLogo" class="btn-sm-action btn-delete">استعادة الشعار الرسمي المدمج (SVG)</button>
                 </div>`;
                 return;
@@ -3406,13 +3701,12 @@
             document.getElementById("productEditorModal").classList.remove("hidden");
         }
 
-        function compressImageFile(file) {
+        function compressImageFile(file, maxDim = 420, quality = 0.72) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = e => {
                     const img = new Image();
                     img.onload = () => {
-                        const maxDim = 420;
                         let w = img.width;
                         let h = img.height;
                         if (w > maxDim || h > maxDim) {
@@ -3429,7 +3723,7 @@
                         canvas.height = h;
                         const ctx = canvas.getContext("2d");
                         ctx.drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL("image/jpeg", 0.72));
+                        resolve(canvas.toDataURL("image/jpeg", quality));
                     };
                     img.onerror = reject;
                     img.src = e.target.result;
@@ -3540,13 +3834,13 @@
                 if (targetCat.type === "rice-builder") syncRiceTypesToTawasi();
             }
 
-            persistLocalMenu();
+            persistLocalMenu(true);
             document.getElementById("productEditorModal").classList.add("hidden");
             renderAll();
             if (!document.getElementById("adminPanelModal").classList.contains("hidden")) {
                 renderAdminTabBody();
             }
-            showToast(itemId ? "تم تحديث المنتج — اضغط «حفظ التعديلات» لنشره" : "تمت إضافة الصنف الجديد — اضغط «حفظ التعديلات» لنشره");
+            showToast(itemId ? "تم تحديث المنتج — اضغط «حفظ التعديلات» لنشره على Firebase" : "تمت إضافة الصنف الجديد — اضغط «حفظ التعديلات» لنشره على Firebase");
         }
 
         /* =====================================================================
@@ -3685,7 +3979,7 @@
                 const file = e.target.files?.[0];
                 if (!file) return;
                 try {
-                    pendingEditorImageBase64 = await compressImageFile(file);
+                    pendingEditorImageBase64 = await compressImageFile(file, 420, 0.72);
                     document.getElementById("editProdImgPreview").src = pendingEditorImageBase64;
                     document.getElementById("editProdImgPreviewWrap").classList.remove("hidden");
                 } catch (_) {
@@ -3847,7 +4141,7 @@
                     if (item) {
                         item.available = !item.available;
                         if (cat?.type === "tawasi-builder") syncTawasiItemToOption(item);
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         renderAll();
                         if (!document.getElementById("adminPanelModal").classList.contains("hidden")) renderAdminTabBody();
                     }
@@ -3880,7 +4174,7 @@
                         } else {
                             cat.items = filtered;
                         }
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         ensureValidBuilderSelections();
                         renderAll();
                         if (!document.getElementById("adminPanelModal").classList.contains("hidden")) renderAdminTabBody();
@@ -3900,7 +4194,7 @@
                         if (idx > -1 && targetIdx >= 0 && targetIdx < list.length) {
                             const [moved] = list.splice(idx, 1);
                             list.splice(targetIdx, 0, moved);
-                            persistLocalMenu();
+                            persistLocalMenu(true);
                             renderAll();
                             renderAdminTabBody();
                         }
@@ -3919,7 +4213,7 @@
                         menuState.categories.splice(targetIdx, 0, moved);
                         adminSelectedCatId = moved.id;
                         currentPageIndex = targetIdx;
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         renderAll();
                         renderAdminTabBody();
                     }
@@ -3944,7 +4238,7 @@
                     const cat = menuState.categories.find(c => c.id === adminSelectedCatId);
                     if (cat && newName) {
                         cat.name = newName;
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         renderAll();
                         renderAdminTabBody();
                         showToast("تم تحديث اسم القسم");
@@ -3958,7 +4252,7 @@
                     if (!Array.isArray(menuState.categories)) menuState.categories = [];
                     menuState.categories.push({ id: newId, name: newName, type: "standard", items: [] });
                     adminSelectedCatId = newId;
-                    persistLocalMenu();
+                    persistLocalMenu(true);
                     renderAll();
                     renderAdminTabBody();
                     showToast("تمت إضافة قسم جديد");
@@ -3977,7 +4271,7 @@
                     menuState.riceConfig.types.push({ id: newRiceId, name: riceName, available: true });
                     selectedRiceTypeId = newRiceId;
                     syncRiceTypesToTawasi();
-                    persistLocalMenu();
+                    persistLocalMenu(true);
                     ensureValidBuilderSelections();
                     renderAll();
                     renderAdminTabBody();
@@ -3992,7 +4286,7 @@
                     if (rObj) {
                         rObj.available = !rObj.available;
                         syncRiceTypesToTawasi();
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         ensureValidBuilderSelections();
                         renderAll();
                         if (!document.getElementById("adminPanelModal").classList.contains("hidden")) {
@@ -4013,7 +4307,7 @@
                     }
                     menuState.riceConfig.types = list.filter(x => x.id !== rId);
                     syncRiceTypesToTawasi();
-                    persistLocalMenu();
+                    persistLocalMenu(true);
                     ensureValidBuilderSelections();
                     renderAll();
                     renderAdminTabBody();
@@ -4027,7 +4321,7 @@
                         menuState.categories.splice(idx, 1);
                         adminSelectedCatId = menuState.categories[0].id;
                         currentPageIndex = 0;
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         renderAll();
                         renderAdminTabBody();
                         showToast("تم حذف القسم");
@@ -4056,10 +4350,10 @@
                         taxInclusiveLabel: document.getElementById("adminTaxIncLabel").value.trim() || "الأسعار شاملة الضريبة",
                         taxExclusiveLabel: document.getElementById("adminTaxExcLabel").value.trim() || "الأسعار غير شاملة الضريبة"
                     };
-                    persistLocalMenu();
+                    persistLocalMenu(true);
                     applyRestaurantBrandingAndTax();
                     renderAll();
-                    showToast("تم تطبيق إعدادات المطعم والضريبة والألوان");
+                    showToast("تم تطبيق إعدادات المطعم والضريبة والألوان — اضغط «حفظ التعديلات» لتثبيتها في Firebase");
                     return;
                 }
 
@@ -4084,7 +4378,7 @@
                             available: true
                         });
                         selectedTawasiChickenTypeId = newChickenId;
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         ensureValidBuilderSelections();
                         renderAll();
                         renderAdminTabBody();
@@ -4101,7 +4395,7 @@
                     const ct = (menuState.tawasiConfig.chickenTypes || []).find(x => x.id === cId);
                     if (ct) {
                         ct.available = !ct.available;
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         ensureValidBuilderSelections();
                         renderAll();
                         renderAdminTabBody();
@@ -4114,7 +4408,7 @@
                     const cId = delTwChickenBtn.getAttribute("data-del-tw-chicken");
                     if ((menuState.tawasiConfig.chickenTypes || []).length > 1) {
                         menuState.tawasiConfig.chickenTypes = menuState.tawasiConfig.chickenTypes.filter(x => x.id !== cId);
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         ensureValidBuilderSelections();
                         renderAll();
                         renderAdminTabBody();
@@ -4145,7 +4439,7 @@
                             setTawasiOptionPriceForChicken(targetCt, sz.id, newOpt.id, price);
                         }
                         syncTawasiOptionToItem(sz, newOpt);
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         ensureValidBuilderSelections();
                         renderAll();
                         renderAdminTabBody();
@@ -4163,7 +4457,7 @@
                     if (sz) {
                         sz.options = sz.options.filter(o => o.id !== optId);
                         menuState.tawasiConfig.items = (menuState.tawasiConfig.items || []).filter(i => i.optRef !== `${szId}:${optId}`);
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         ensureValidBuilderSelections();
                         renderAll();
                         renderAdminTabBody();
@@ -4179,7 +4473,7 @@
                     if (opt) {
                         opt.available = !opt.available;
                         syncTawasiOptionToItem(sz, opt);
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         ensureValidBuilderSelections();
                         renderAll();
                         renderAdminTabBody();
@@ -4187,12 +4481,18 @@
                     return;
                 }
 
+                if (target.closest("#btnSaveLogoCloudNow")) {
+                    await saveMenuToFirebase(true);
+                    renderAdminTabBody();
+                    return;
+                }
+
                 if (target.closest("#btnResetDefaultLogo")) {
                     menuState.customLogo = "";
-                    persistLocalMenu();
+                    persistLocalMenu(true);
                     renderBrandLogo();
                     renderAdminTabBody();
-                    showToast("تمت استعادة الشعار الرسمي المدمج");
+                    await saveMenuToFirebase(true);
                     return;
                 }
 
@@ -4262,7 +4562,7 @@
                         menuState.categories.splice(targetIdx, 0, moved);
                         adminSelectedCatId = moved.id;
                         currentPageIndex = targetIdx;
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         renderAll();
                         renderAdminTabBody();
                         showToast(`تم نقل «${moved.name}» إلى الترتيب #${targetIdx + 1}`);
@@ -4270,12 +4570,12 @@
                 } else if (t.id === "adminRiceFullPrice") {
                     menuState.riceConfig.fullPrice = parseFloat(t.value) || 1.50;
                     syncRiceTypesToTawasi();
-                    persistLocalMenu();
+                    persistLocalMenu(true);
                     renderAll();
                 } else if (t.id === "adminRiceHalfPrice") {
                     menuState.riceConfig.halfPrice = parseFloat(t.value) || 0.75;
                     syncRiceTypesToTawasi();
-                    persistLocalMenu();
+                    persistLocalMenu(true);
                     renderAll();
                 } else if (t.hasAttribute("data-rename-rice")) {
                     const rId = t.getAttribute("data-rename-rice");
@@ -4283,7 +4583,7 @@
                     if (rObj && t.value.trim()) {
                         rObj.name = t.value.trim();
                         syncRiceTypesToTawasi();
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         renderMenuContent();
                     }
                 } else if (t.hasAttribute("data-rename-tw-opt")) {
@@ -4293,12 +4593,12 @@
                     if (opt && t.value.trim()) {
                         opt.label = t.value.trim();
                         syncTawasiOptionToItem(sz, opt);
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         renderMenuContent();
                     }
                 } else if (t.id === "adminTwPricingChickenSelect") {
                     selectedTawasiChickenTypeId = t.value;
-                    persistLocalMenu();
+                    persistLocalMenu(true);
                     renderMenuContent();
                     renderAdminTabBody();
                 } else if (t.hasAttribute("data-rename-tw-chicken")) {
@@ -4306,7 +4606,7 @@
                     const ct = (menuState.tawasiConfig.chickenTypes || []).find(x => x.id === cId);
                     if (ct && t.value.trim()) {
                         ct.name = t.value.trim();
-                        persistLocalMenu();
+                        persistLocalMenu(true);
                         renderMenuContent();
                     }
                 } else if (t.hasAttribute("data-tawasi-price")) {
@@ -4324,7 +4624,7 @@
                                 opt.price = Number(newPrice.toFixed(2));
                             }
                             syncTawasiOptionToItem(sz, opt);
-                            persistLocalMenu();
+                            persistLocalMenu(true);
                             renderMenuContent();
                             renderAdminTabBody();
                         }
@@ -4333,11 +4633,11 @@
                     const file = t.files?.[0];
                     if (!file) return;
                     try {
-                        menuState.customLogo = await compressImageFile(file);
-                        persistLocalMenu();
+                        menuState.customLogo = await compressImageFile(file, 300, 0.78);
+                        persistLocalMenu(true);
                         renderBrandLogo();
                         renderAdminTabBody();
-                        showToast("تم تحديث شعار المطعم — اضغط «حفظ التعديلات» لتثبيته سحابياً");
+                        showToast("تم تحديث شعار المطعم — اضغط «حفظ التعديلات» لتثبيته في Firebase");
                     } catch (_) {
                         showToast("تعذر معالجة صورة الشعار");
                     }
@@ -4345,7 +4645,7 @@
             });
         }
 
-        window.addEventListener("DOMContentLoaded", () => {
+        window.addEventListener("DOMContentLoaded", async () => {
             loadLocalState();
             ensureMenuStructureIntegrity();
             syncRiceTypesToTawasi();
@@ -4354,10 +4654,16 @@
             ensureValidBuilderSelections();
             bindEvents();
             renderAll();
-            persistLocalMenu();
-            saveMenuToFirebase(false);
-            fetchMenuFromFirebase(false);
-            setInterval(() => fetchMenuFromFirebase(true), 25000);
+
+            // إعطاء الأولوية لقاعدة بيانات Firebase عند التحميل: قراءة أحدث نسخة أولاً دون الكتابة فوقها
+            await fetchMenuFromFirebase(false);
+
+            // التحديث الخلفي يتوقف مؤقتاً أثناء فتح لوحة الإدارة أو وجود تعديلات لم تُحفظ بعد
+            setInterval(() => {
+                if (!isAdminEditingActive()) {
+                    fetchMenuFromFirebase(true);
+                }
+            }, 25000);
         });
     </script>
 </body>
