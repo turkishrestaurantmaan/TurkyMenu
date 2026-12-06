@@ -1349,6 +1349,10 @@
                     <label class="form-label" for="adminPassConfirmInput">تأكيد كلمة المرور الجديدة</label>
                     <input type="password" id="adminPassConfirmInput" class="form-control" placeholder="أعد إدخال كلمة المرور" />
                 </div>
+                <div id="adminResetPassActions" class="hidden" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span style="font-size:0.76rem;color:var(--muted);font-weight:700;">نسيت كلمة المرور أو تم تحميلها من نسخة سابقة؟</span>
+                    <button type="button" id="btnResetAdminPasswordNow" class="btn-sm-action btn-edit">🔄 إعادة ضبط وتعيين كلمة مرور جديدة</button>
+                </div>
                 <button type="button" id="btnSubmitAdminLogin" class="btn-primary-maroon">دخول لوحة الإدارة</button>
             </div>
         </div>
@@ -3543,25 +3547,72 @@
         /* =====================================================================
            9. ADMIN AUTHENTICATION (SHA-256), PANEL & PRODUCT EDITOR
         ===================================================================== */
-        function openAdminEntry() {
-            if (isAdminAuthenticated) {
-                openAdminPanelModal();
-                return;
-            }
+        async function refreshRemoteAuthIfMissing() {
+            if (adminAuth.passwordHash) return;
+            try {
+                const res = await fetch(`${FIREBASE_AUTH_ENDPOINT}?t=${Date.now()}`, { cache: "no-store" });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data === "object" && data.passwordHash) {
+                        adminAuth = { ...adminAuth, ...data };
+                        persistLocalAuth();
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function syncAdminLoginModalState() {
             const hint = document.getElementById("adminLoginHint");
             const confirmGrp = document.getElementById("adminConfirmPassGroup");
-            document.getElementById("adminUserInput").value = "admin@alturkey.maan";
+            const resetActions = document.getElementById("adminResetPassActions");
+            const submitBtn = document.getElementById("btnSubmitAdminLogin");
+
             document.getElementById("adminPassInput").value = "";
             document.getElementById("adminPassConfirmInput").value = "";
 
             if (!adminAuth.passwordHash) {
-                hint.textContent = "أهلاً بك! لم يتم تعيين كلمة مرور للإدارة بعد. أدخل كلمة المرور التي تريد اعتمادها الآن.";
+                hint.textContent = "أهلاً بك! لم يتم تعيين كلمة مرور للإدارة بعد. أدخل كلمة المرور الجديدة التي تريد اعتمادها الآن.";
                 confirmGrp.classList.remove("hidden");
+                resetActions.classList.add("hidden");
+                submitBtn.textContent = "اعتماد كلمة المرور والدخول";
             } else {
-                hint.textContent = `أدخل اسم المستخدم وكلمة المرور (حساب المدير أو حساب توفر المنتجات: ${adminAuth.staffUsername || "staff@alturkey.maan"}).`;
+                hint.textContent = `أدخل اسم المستخدم وكلمة المرور (أو اضغط «إعادة ضبط وتعيين كلمة مرور جديدة» إذا ظهرت كلمة مرور قديمة لم تضعها).`;
                 confirmGrp.classList.add("hidden");
+                resetActions.classList.remove("hidden");
+                submitBtn.textContent = "دخول لوحة الإدارة";
             }
+        }
+
+        async function openAdminEntry() {
+            if (isAdminAuthenticated) {
+                openAdminPanelModal();
+                return;
+            }
+            document.getElementById("adminUserInput").value = "admin@alturkey.maan";
+            syncAdminLoginModalState();
             document.getElementById("adminLoginModal").classList.remove("hidden");
+
+            if (!adminAuth.passwordHash) {
+                await refreshRemoteAuthIfMissing();
+                if (!document.getElementById("adminLoginModal").classList.contains("hidden") && !isAdminAuthenticated) {
+                    syncAdminLoginModalState();
+                }
+            }
+        }
+
+        async function resetStoredAdminPasswordForSetup() {
+            adminAuth.passwordHash = null;
+            persistLocalAuth();
+            try {
+                await fetch(`${FIREBASE_AUTH_ENDPOINT}?t=${Date.now()}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(adminAuth)
+                });
+            } catch (_) {}
+            syncAdminLoginModalState();
+            document.getElementById("adminPassInput").focus();
+            showToast("تمت إعادة ضبط كلمة المرور — يمكنك الآن تعيين كلمة المرور الجديدة الخاصة بك");
         }
 
         async function handleAdminLoginSubmit() {
@@ -3634,7 +3685,7 @@
                             loginLockedUntil = Date.now() + SECURITY_CONFIG.LOCKOUT_DURATION_MS;
                             failedLoginAttempts = 0;
                         }
-                        showToast("كلمة المرور غير صحيحة");
+                        showToast("كلمة المرور غير صحيحة — يمكنك استخدام «إعادة ضبط وتعيين كلمة مرور جديدة» إذا كنت لم تحددها سابقاً");
                         return;
                     }
                 }
@@ -4324,6 +4375,7 @@
             document.getElementById("btnHeaderAdmin").addEventListener("click", openAdminEntry);
             document.getElementById("btnFooterAdmin").addEventListener("click", openAdminEntry);
             document.getElementById("btnSubmitAdminLogin").addEventListener("click", handleAdminLoginSubmit);
+            document.getElementById("btnResetAdminPasswordNow").addEventListener("click", resetStoredAdminPasswordForSetup);
 
             document.getElementById("btnBarOpenAdmin").addEventListener("click", openAdminPanelModal);
             document.getElementById("btnBarSaveCloud").addEventListener("click", () => saveMenuToFirebase(true));
