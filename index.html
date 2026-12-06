@@ -1146,7 +1146,7 @@
         </div>
     </div>
 
-    <!-- ADMIN LIVE BAR (SEPARATE SAVE & EXPORT BUTTONS) -->
+    <!-- ADMIN LIVE BAR (SEPARATE SAVE & EXPORT) -->
     <div id="adminLiveBanner" class="admin-live-bar hidden">
         <div class="admin-live-inner">
             <div>وضع الإدارة مفعل — <span id="adminAccountLabel">admin@alturkey.maan</span></div>
@@ -1166,8 +1166,8 @@
             <div class="hero-topbar">
                 <div class="heritage-pill">✨ منذ عام 1994 - الأقدم في معان</div>
                 <div class="hero-actions">
-                    <button type="button" id="btnHeaderAdmin" class="btn-gold-outline">
-                        <span id="adminTopBtnLabel">⚙️ إدارة المنيو</span>
+                    <button type="button" id="btnHeaderAdmin" class="btn-gold-outline" style="width:36px;height:36px;padding:0;border-radius:999px;" title="إدارة المنيو" aria-label="إدارة المنيو">
+                        <span id="adminTopBtnLabel" style="font-size:1.05rem;line-height:1;">⚙️</span>
                     </button>
                     <button type="button" id="btnLangToggle" class="btn-gold-outline" title="Switch Language / تغيير اللغة" aria-label="تبديل اللغة العربية والإنجليزية">
                         EN
@@ -1420,7 +1420,7 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="editProdImageInput">صورة المنتج (اختياري - يتم ضغطها تلقائياً)</label>
+                    <label class="form-label" for="editProdImageInput">صورة المنتج (اختياري - يتم ضغطها تلقائياً حتى 220 ك.ب)</label>
                     <input type="file" id="editProdImageInput" accept="image/*" class="form-control" />
                     <div id="editProdImgPreviewWrap" class="hidden" style="display:flex;align-items:center;gap:10px;margin-top:6px;">
                         <img id="editProdImgPreview" src="" alt="معاينة" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--gold);" />
@@ -1759,15 +1759,94 @@
         let lastEmailTriggerAt = 0;
         let toastTimeout = null;
 
+        /* =====================================================================
+           SECURITY GUARDRAILS (RATE LIMITING, SESSION TIMEOUT & SANITIZATION)
+        ===================================================================== */
+        const SECURITY_CONFIG = {
+            MAX_LOGIN_ATTEMPTS: 5,
+            LOCKOUT_DURATION_MS: 120000,
+            SESSION_IDLE_TIMEOUT_MS: 30 * 60 * 1000,
+            MAX_IMAGE_BYTES: 220 * 1024,
+            MAX_PAYLOAD_BYTES: 1800000
+        };
+        let failedLoginAttempts = 0;
+        let loginLockedUntil = 0;
+        let lastAdminActivityAt = Date.now();
+
+        function touchAdminActivity() {
+            if (isAdminAuthenticated) {
+                lastAdminActivityAt = Date.now();
+            }
+        }
+
+        function sanitizeTextField(val, maxLen = 250) {
+            return String(val || "")
+                .replace(/[\u0000-\u001F\u007F]/g, " ")
+                .replace(/[<>]/g, "")
+                .trim()
+                .slice(0, maxLen);
+        }
+
+        function isSafeExternalUrl(url, fallback) {
+            const cleaned = String(url || "").trim();
+            if (/^https?:\/\/[a-zA-Z0-9.-]+/i.test(cleaned)) {
+                return cleaned;
+            }
+            return fallback;
+        }
+
+        function isSafeMapsUrl(val) {
+            const raw = String(val || "").trim();
+            if (!raw) return false;
+            try {
+                const parsed = new URL(raw);
+                if (parsed.protocol !== "https:") return false;
+                const host = parsed.hostname.toLowerCase();
+                return (
+                    host === "maps.google.com" ||
+                    host === "www.google.com" ||
+                    host === "goo.gl" ||
+                    host === "maps.app.goo.gl" ||
+                    host.endsWith(".google.com")
+                );
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function isValidDataUrlImage(dataUrl) {
+            if (!dataUrl || typeof dataUrl !== "string") return false;
+            return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(dataUrl);
+        }
+
         let currentLang = "ar";
         function isEn() {
             return currentLang === "en";
         }
 
+        function formatEnglishTitleCase(text) {
+            const minorWords = new Set(["and", "or", "with", "of", "in", "on", "for", "the", "a", "an", "&"]);
+            return String(text || "")
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((word, idx) => {
+                    if (/^[\d./-]+$/.test(word)) return word;
+                    const lower = word.toLowerCase();
+                    if (idx > 0 && minorWords.has(lower)) {
+                        return lower === "&" ? "&" : lower;
+                    }
+                    if (word.startsWith("Al-") && word.length > 3) {
+                        return "Al-" + word.slice(3, 4).toUpperCase() + word.slice(4);
+                    }
+                    return word.charAt(0).toUpperCase() + word.slice(1);
+                })
+                .join(" ");
+        }
+
         const EN_DICTIONARY = {
             brandTitle: "ALTURKEY RESTAURANT - Ma'an",
-            heritageBadge: "✨ Since 1994 - The Oldest in Ma'an",
-            adminBtn: "⚙️ Manage Menu",
+            heritageBadge: "✨ Since 1994 - Oldest in Ma'an",
+            adminBtn: "Menu Management",
             adminPanelBtn: "Admin Panel",
             footerAdminBtn: "Menu Admin Login",
             searchPlaceholder: "Search menu items (grills, chicken, sadir, rice, meals...)",
@@ -1793,9 +1872,9 @@
             searchResultsTitle: q => `Search Results for: "${q}"`,
             matchedCount: n => `Matching items: ${n}`,
             noSearchMatch: "No matching items found.",
-            electronicMenu: "Electronic Menu",
+            electronicMenu: "Digital Menu",
             floatCartLabel: n => `Your Cart (${n} items)`,
-            floatCheckoutBtn: "Complete Order via WhatsApp →",
+            floatCheckoutBtn: "Order via WhatsApp →",
             cartModalTitle: "🛒 Shopping Cart & WhatsApp Order",
             cartSubtotal: "Items Subtotal:",
             cartGrandTotal: "Grand Total:",
@@ -1823,11 +1902,11 @@
             waLabel: "WhatsApp",
             igLabel: "Instagram",
             tawasiOrderPrefix: "Tawasi",
-            addedToast: name => `Added "${name}" to cart`,
-            emptyCartToast: "Your cart is empty",
-            missingNameToast: "Please enter your full name",
-            invalidPhoneToast: "Please enter a valid phone number starting with 07 (at least 10 digits)",
-            missingAreaToast: "Please enter your detailed delivery address",
+            addedToast: name => isEn() ? `Added "${name}" to cart` : `تمت إضافة «${name}» إلى السلة`,
+            emptyCartToast: () => isEn() ? "Your cart is empty" : "سلة الطلبات فارغة",
+            missingNameToast: () => isEn() ? "Please enter your full name" : "يرجى إدخال الاسم الكامل",
+            invalidPhoneToast: () => isEn() ? "Please enter a valid phone number starting with 07 (at least 10 digits)" : "يرجى إدخال رقم هاتف أردني صحيح يبدأ بـ 07 ويتكون من 10 أرقام",
+            missingAreaToast: () => isEn() ? "Please enter your detailed delivery address" : "يرجى إدخال العنوان التفصيلي للتوصيل",
             geoDetecting: "⏳ Detecting location...",
             geoUpdateBtn: "📍 Update My Location via Google Maps",
             geoFoundStatus: src => `✓ Location detected (${src}) and Google Maps link attached`,
@@ -1885,7 +1964,7 @@
                 g10: { name: "1/2 Kg Shish Tawook", unit: "1/2 Kg", desc: "Half kilo charcoal shish tawook" },
                 g11: { name: "1/4 Kg Shish Tawook", unit: "1/4 Kg", desc: "Quarter kilo charcoal shish tawook" },
                 g12: { name: "1.5 Oqieh Shish Tawook", unit: "1.5 Oqieh", desc: "Charcoal shish tawook" },
-                g13: { name: "1 Kg Shaqaf (Meat Cubes)", unit: "1 Kg", desc: "Tender local meat cubes grilled over charcoal" },
+                g13: { name: "1 Kg Shaqaf (Meat Cubes)", unit: "1 Kg", desc: "Tender meat cubes grilled over charcoal" },
                 g14: { name: "1/2 Kg Shaqaf (Meat Cubes)", unit: "1/2 Kg", desc: "Half kilo charcoal meat cubes" },
                 g15: { name: "1/4 Kg Shaqaf (Meat Cubes)", unit: "1/4 Kg", desc: "Quarter kilo charcoal meat cubes" },
                 c1: { name: "Whole Al-Turkey Charcoal Chicken", unit: "Whole Chicken", desc: "Marinated whole chicken grilled over charcoal" },
@@ -1893,10 +1972,10 @@
                 c3: { name: "1/4 Al-Turkey Charcoal Chicken", unit: "Quarter Chicken", desc: "Quarter chicken grilled over charcoal" },
                 c4: { name: "Whole Rotisserie Chicken", unit: "Whole Chicken", desc: "Roasted rotisserie chicken with special seasoning" },
                 c5: { name: "1/2 Rotisserie Chicken", unit: "Half Chicken", desc: "Half roasted rotisserie chicken" },
-                c6: { name: "Bread", unit: "Pack / Loaf", desc: "Fresh Turkish bread" },
-                c7: { name: "Grilled Onion / Tomato / Pepper Skewer", unit: "Grilled Skewer", desc: "Charcoal grilled vegetables" },
-                s1: { name: "Kebab Sandwich", unit: "Sandwich", desc: "Grilled kebab sandwich with parsley & salad" },
-                s2: { name: "Shish Tawook Sandwich", unit: "Sandwich", desc: "Shish tawook sandwich with garlic sauce & pickles" },
+                c6: { name: "Bread", unit: "Loaf", desc: "Fresh Turkish bread" },
+                c7: { name: "Grilled Onion Skewer", unit: "Skewer", desc: "Charcoal grilled vegetables" },
+                s1: { name: "Kebab Sandwich", unit: "Sandwich", desc: "Grilled kebab sandwich with parsley and salad" },
+                s2: { name: "Shish Tawook Sandwich", unit: "Sandwich", desc: "Shish tawook sandwich with garlic sauce and pickles" },
                 s3: { name: "Shaqaf Sandwich", unit: "Sandwich", desc: "Charcoal grilled meat cubes sandwich" },
                 s4: { name: "Double Kebab Sandwich", unit: "Double Sandwich", desc: "Double portion of grilled kebab" },
                 s5: { name: "Double Shish Tawook Sandwich", unit: "Double Sandwich", desc: "Double portion of shish tawook" },
@@ -1917,9 +1996,9 @@
                 sp4: { name: "White Beans Stew", unit: "Plate", desc: "Home-style cooked beans stew" },
                 sp5: { name: "Mixed Vegetables Stew", unit: "Plate", desc: "Assorted cooked vegetables" },
                 sp6: { name: "Potato Soup", unit: "Bowl", desc: "Hot creamy potato soup" },
-                sp7: { name: "Lentil / Vegetable Soup", unit: "Bowl", desc: "Hot lentil or vegetable soup" },
-                m1: { name: "Student Grill Meal 1", unit: "Meal", desc: "1 kebab skewer, 1 shish tawook skewer, hot salad, pickles, yogurt & Turkish bread" },
-                m2: { name: "Student Chicken Meal 2", unit: "Meal", desc: "Quarter chicken, rice plate, yogurt, daqoos & pickles" },
+                sp7: { name: "Lentil or Vegetable Soup", unit: "Bowl", desc: "Hot lentil or vegetable soup" },
+                m1: { name: "Al-Turkey Student Meal 1", unit: "Meal", desc: "1 kebab skewer, 1 shish tawook skewer, hot salad, pickles, yogurt, and Turkish bread" },
+                m2: { name: "Al-Turkey Student Meal 2", unit: "Meal", desc: "Quarter chicken, rice plate, yogurt, daqoos, and pickles" },
                 m3: { name: "Friends Meal", unit: "Meal", desc: "1 Al-Turkey chicken, 1 mixed appetizers, 1 tabbouleh, 1 hot salad, 2 yogurts" },
                 m4: { name: "Al-Turkey Family Meal", unit: "Family Meal", desc: "2 Al-Turkey chickens, 2 mixed appetizers, 2 hot salads, 4 yogurts, 2 tabbouleh" },
                 m5: { name: "Mixed Grill Family Meal", unit: "Family Meal", desc: "1/2 kg mixed grills, 1 Al-Turkey chicken, 2 hot salads, 4 yogurts, 2 tabbouleh, 2 mixed appetizers" },
@@ -1931,42 +2010,259 @@
             }
         };
 
+        const AUTO_PHRASE_MAP = [
+            ["الأسعار شاملة الضريبة", "Prices include tax"],
+            ["الأسعار غير شاملة الضريبة", "Prices exclude tax"],
+            ["المطعم التركي - معان", "ALTURKEY RESTAURANT - Ma'an"],
+            ["معان - شارع الملك حسين - بجانب بنك الإسكان", "Ma'an - King Hussein St. - Next to Housing Bank"],
+            ["نستقبلكم من الساعة 10 صباحاً وحتى 12 منتصف الليل", "Open daily from 10:00 AM until 12:00 Midnight"],
+            ["منذ عام 1994 - الأقدم في معان", "Since 1994 - Oldest in Ma'an"],
+            ["تواصي مطبخ التركي", "Al-Turkey Kitchen Tawasi"],
+            ["الوجبات وعروض التركي", "Meals & Al-Turkey Offers"],
+            ["الشوربات والإيدامات", "Soups & Stews"],
+            ["الأرز ساده", "Plain Rice"],
+            ["وجبة كاملة", "Full Meal"],
+            ["نص وجبة", "Half Meal"],
+            ["دجاجة كاملة", "Whole Chicken"],
+            ["نصف دجاجة", "Half Chicken"],
+            ["نص دجاجة", "Half Chicken"],
+            ["ربع دجاجة", "Quarter Chicken"],
+            ["دجاجة ونص", "1.5 Chickens"],
+            ["دجاجتين ونص", "2.5 Chickens"],
+            ["ثلاث دجاجات", "3 Chickens"],
+            ["دجاجتين", "2 Chickens"],
+            ["وقية ونصف", "1.5 Oqieh"],
+            ["وقيه ونص", "1.5 Oqieh"],
+            ["ربع ونص", "1.5 Oqieh"],
+            ["نص كيلو", "1/2 Kg"],
+            ["نصف كيلو", "1/2 Kg"],
+            ["ربع كيلو", "1/4 Kg"],
+            ["1 كيلو", "1 Kg"],
+            ["مشاوي مشكل", "Mixed Grills"],
+            ["مشاوي مشكلة", "Mixed Grills"],
+            ["شيش طاووق", "Shish Tawook"],
+            ["تركي عالفحم", "Al-Turkey Charcoal"],
+            ["عالفحم", "Charcoal Grilled"],
+            ["على الفحم", "Over Charcoal"],
+            ["مقبلات مشكل", "Mixed Appetizers"],
+            ["خضار مشكل", "Mixed Vegetables"],
+            ["سلطة تركية", "Turkish Salad"],
+            ["سلطة ساخنة", "Hot Spicy Salad"],
+            ["سلطة عربية", "Arabic Salad"],
+            ["سلطة بالطحينة", "Tahini Salad"],
+            ["خيار باللبن", "Cucumber with Yogurt"],
+            ["بطاطا مقلي", "French Fries"],
+            ["بطاطا مقلية", "French Fries"],
+            ["بطاطا طازجه مقليه", "Fresh Crispy French Fries"],
+            ["خضار مشويه على الفحم", "Charcoal Grilled Vegetables"],
+            ["خضار مشوية على الفحم", "Charcoal Grilled Vegetables"],
+            ["خبز تركي طازج", "Fresh Turkish Bread"],
+            ["وجبة عائلية", "Family Meal"],
+            ["ساندويش دبل", "Double Sandwich"],
+            ["عبوة صغيرة", "Small Bottle"],
+            ["عبوة كبيرة", "Large Bottle"],
+            ["مياه معدنية", "Mineral Water"],
+            ["مشروب غازي", "Soft Drink"],
+            ["لبن شنينة", "Shanina Yogurt Drink"],
+            ["مسقعة باذنجان", "Eggplant Moussaka"],
+            ["شوربة عدس", "Lentil Soup"],
+            ["شوربة بطاطا", "Potato Soup"],
+            ["بخاري حجازي", "Hejazi Bukhari"],
+            ["أرز عنبر", "Amber Rice"],
+            ["سدر صغير", "Small Sadir"],
+            ["سدر وسط", "Medium Sadir"],
+            ["سدر كبير", "Large Sadir"],
+            ["وجبة رز", "Rice Meal"],
+            ["لحم بلدي", "Local Meat"],
+            ["لحم عجل", "Veal Meat"],
+            ["لحم خروف", "Lamb Meat"],
+            ["لحم غنم", "Lamb Meat"],
+            ["لحم مفروم", "Minced Meat"],
+            ["شقف لحم", "Meat Cubes (Shaqaf)"],
+            ["كباب لحم", "Meat Kebab"],
+            ["كباب دجاج", "Chicken Kebab"],
+            ["صدر دجاج", "Chicken Breast"],
+            ["صدور دجاج", "Chicken Breasts"],
+            ["فخذ دجاج", "Chicken Thigh"],
+            ["أفخاذ دجاج", "Chicken Thighs"],
+            ["أجنحة دجاج", "Chicken Wings"],
+            ["جوانح دجاج", "Chicken Wings"],
+            ["عرايس لحمة", "Meat Arayes"],
+            ["عرايس لحم", "Meat Arayes"],
+            ["صفيحة لحمة", "Meat Sfiha"],
+            ["كفتة بالطحينة", "Kofta with Tahini"],
+            ["كفتة بالبندورة", "Kofta with Tomato"],
+            ["زيت الزيتون", "Olive Oil"],
+            ["زيت زيتون", "Olive Oil"],
+            ["دبس الرمان", "Pomegranate Molasses"],
+            ["حسب الاختيار", "of Your Choice"],
+            ["على أصولها", "Authentic Style"],
+            ["على أصوله", "Authentic Style"],
+            ["على الطريقة البيتية", "Homestyle"],
+            ["تتبيلة التركي الخاصة", "Al-Turkey Special Marinade"],
+            ["تتبيلة مميزة", "Special Seasoning"]
+        ];
+
+        const AUTO_WORD_MAP = {
+            "الوجبات": "Meals", "وجبات": "Meals", "وجبة": "Meal", "وجبه": "Meal",
+            "المشاوي": "Grills", "مشاوي": "Grills", "مشوي": "Grilled", "مشوية": "Grilled", "مشويه": "Grilled",
+            "مشكل": "Mixed", "مشكلة": "Mixed", "مشكله": "Mixed",
+            "الدجاج": "Chicken", "دجاج": "Chicken", "دجاجة": "Chicken", "دجاجه": "Chicken",
+            "شواية": "Rotisserie", "شوايه": "Rotisserie", "تركي": "Al-Turkey", "التركي": "Al-Turkey",
+            "كباب": "Kebab", "شقف": "Shaqaf (Meat Cubes)", "شيش": "Shish", "طاووق": "Tawook",
+            "الأرز": "Rice", "رز": "Rice", "أرز": "Rice", "ساده": "Plain", "سادة": "Plain",
+            "بخاري": "Bukhari", "مندي": "Mandi", "زربيان": "Zurbian", "كبسة": "Kabsa", "كبسه": "Kabsa",
+            "محبوك": "Mahbook", "برياني": "Biryani", "التواصي": "Tawasi", "تواصي": "Tawasi", "توصية": "Tawasi",
+            "سدر": "Sadir", "صغير": "Small", "صغيرة": "Small", "صغيره": "Small",
+            "وسط": "Medium", "كبير": "Large", "كبيرة": "Large", "كبيره": "Large",
+            "السندويشات": "Sandwiches", "سندويشات": "Sandwiches", "ساندويش": "Sandwich", "سندويش": "Sandwich",
+            "دبل": "Double", "المقبلات": "Appetizers", "مقبلات": "Appetizers", "سلطة": "Salad", "سلطه": "Salad",
+            "حمص": "Hummus", "تبولة": "Tabbouleh", "تبوله": "Tabbouleh", "بطاطا": "Fries",
+            "مقلية": "Fried", "مقليه": "Fried", "مقلي": "Fried", "لبن": "Yogurt", "رايب": "Plain",
+            "علبة": "Cup", "علبه": "Cup", "صحن": "Plate", "سيخ": "Skewer", "رغيف": "Loaf", "ربطة": "Pack",
+            "خبز": "Bread", "بصل": "Onion", "فلفل": "Pepper", "بندورة": "Tomato", "بندوره": "Tomato", "طماطم": "Tomato",
+            "خيار": "Cucumber", "خضار": "Vegetables", "طازج": "Fresh", "طازجة": "Fresh", "طازجه": "Fresh",
+            "حار": "Spicy", "حارة": "Spicy", "حاره": "Spicy", "ساخنة": "Hot", "ساخن": "Hot",
+            "بارد": "Cold", "باردة": "Cold", "مبردة": "Chilled", "الشوربات": "Soups", "شوربة": "Soup", "شوربه": "Soup",
+            "إيدام": "Stew", "إيدامات": "Stews", "بازيلاء": "Green Peas", "باميا": "Okra", "فاصوليا": "White Beans",
+            "عدس": "Lentil", "باذنجان": "Eggplant", "جزر": "Carrots", "بقدونس": "Parsley", "بقدونسية": "Parsley Sauce",
+            "ثوم": "Garlic", "ثومية": "Garlic Sauce", "ثوميه": "Garlic Sauce", "مخلل": "Pickles", "مخللات": "Pickles",
+            "دقوس": "Daqoos Spicy Sauce", "طحينة": "Tahini", "طحينه": "Tahini", "صوص": "Sauce", "صلصة": "Sauce",
+            "نعناع": "Mint", "ليمون": "Lemon", "برغل": "Bulgur", "زعفران": "Saffron", "بهارات": "Spices", "توابل": "Spices",
+            "أعشاب": "Herbs", "متبل": "Seasoned", "متبلة": "Marinated", "متبله": "Marinated", "تتبيلة": "Marinade",
+            "مدخن": "Smoked", "محمر": "Roasted", "محمرة": "Roasted", "مطبوخ": "Cooked", "مطبوخة": "Cooked",
+            "مقرمش": "Crispy", "مقرمشة": "Crispy", "ذهبية": "Golden", "مفلفل": "Fluffy",
+            "لحم": "Meat", "لحمة": "Meat", "لحمه": "Meat", "لحوم": "Meats", "بلدي": "Local", "بلدية": "Local",
+            "عجل": "Veal", "خروف": "Lamb", "غنم": "Lamb", "مفروم": "Minced", "مفرومة": "Minced",
+            "كفتة": "Kofta", "كفته": "Kofta", "عرايس": "Arayes", "صفيحة": "Sfiha", "ريش": "Lamb Chops",
+            "معلاق": "Liver and Offal", "كبدة": "Liver", "كبده": "Liver", "سجق": "Sausage", "نقانق": "Sausages",
+            "صدر": "Breast", "صدور": "Breasts", "فخذ": "Thigh", "أفخاذ": "Thighs", "جناح": "Wing", "أجنحة": "Wings",
+            "جوانح": "Wings", "مسحب": "Boneless Chicken", "زنجر": "Zinger", "كرسبي": "Crispy Chicken",
+            "سكالوب": "Escalope", "شاورما": "Shawarma", "فاهيتا": "Fajita", "سمك": "Fish", "جمبري": "Shrimp",
+            "روبيان": "Shrimp", "جبن": "Cheese", "جبنة": "Cheese", "جبنه": "Cheese", "بيض": "Eggs", "فطر": "Mushroom",
+            "ذرة": "Corn", "زيتون": "Olives", "فلافل": "Falafel", "فول": "Fava Beans", "متبل باذنجان": "Moutabal",
+            "بابا غنوج": "Baba Ghanoush", "ورق عنب": "Stuffed Vine Leaves", "كبة": "Kibbeh", "كبه": "Kibbeh",
+            "سمبوسك": "Sambousek", "المشروبات": "Drinks", "مشروبات": "Drinks", "مشروب": "Drink",
+            "عصير": "Juice", "عصائر": "Juices", "مياه": "Water", "ماء": "Water", "غازي": "Carbonated",
+            "بيبسي": "Pepsi", "كولا": "Cola", "سفن": "7Up", "ميرندا": "Mirinda", "شاي": "Tea", "قهوة": "Coffee",
+            "قهوه": "Coffee", "حلويات": "Desserts", "حلى": "Dessert", "كنافة": "Kunafa", "كنافه": "Kunafa",
+            "بقلاوة": "Baklava", "بقلاوه": "Baklava", "قطايف": "Qatayef", "هريسة": "Harissa",
+            "كيلو": "Kg", "كغم": "Kg", "وقية": "Oqieh", "وقيه": "Oqieh", "نص": "Half", "نصف": "Half",
+            "ربع": "Quarter", "كاملة": "Full", "كامله": "Full", "كامل": "Full", "قطع": "Pieces",
+            "قطعة": "Piece", "قطعه": "Piece", "حبة": "Piece", "حبه": "Piece", "نفر": "Person",
+            "أشخاص": "Persons", "عائلي": "Family", "عائلية": "Family", "طالب": "Student",
+            "الأصدقاء": "Friends", "أصدقاء": "Friends", "مع": "with", "بدون": "Without", "و": "and",
+            "أو": "or", "على": "on", "من": "from", "في": "in", "فاخرة": "Deluxe", "فاخر": "Deluxe",
+            "طرية": "Tender", "طري": "Tender", "لذيذة": "Delicious", "لذيذ": "Delicious",
+            "غني": "Rich", "غنية": "Rich", "كمية": "Portion", "مضاعفة": "Double",
+            "إضافي": "Extra", "إضافية": "Extra", "جديد": "New", "جديدة": "New", "قسم": "Section",
+            "عرض": "Offer", "عروض": "Offers", "خاص": "Special", "خاصة": "Special", "مميز": "Special", "مميزة": "Special"
+        };
+
+        const ARABIC_TRANSLIT_MAP = {
+            "ا": "a", "أ": "a", "إ": "i", "آ": "a", "ب": "b", "ت": "t", "ث": "th",
+            "ج": "j", "ح": "h", "خ": "kh", "د": "d", "ذ": "dh", "ر": "r", "ز": "z",
+            "س": "s", "ش": "sh", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "a",
+            "غ": "gh", "ف": "f", "ق": "q", "ك": "k", "ل": "l", "م": "m", "ن": "n",
+            "ه": "h", "ة": "a", "و": "o", "ؤ": "o", "ي": "i", "ى": "a", "ئ": "e", "ء": ""
+        };
+
+        function lookupArabicWord(word) {
+            if (!word) return null;
+            if (AUTO_WORD_MAP[word]) return AUTO_WORD_MAP[word];
+            if (word.startsWith("ال") && word.length > 3 && AUTO_WORD_MAP[word.slice(2)]) {
+                return AUTO_WORD_MAP[word.slice(2)];
+            }
+            if (word.startsWith("بال") && word.length > 4 && AUTO_WORD_MAP[word.slice(3)]) {
+                return `with ${AUTO_WORD_MAP[word.slice(3)]}`;
+            }
+            if (word.startsWith("لل") && word.length > 3) {
+                const stem = word.slice(2);
+                if (AUTO_WORD_MAP[stem]) return `for ${AUTO_WORD_MAP[stem]}`;
+                if (AUTO_WORD_MAP["ال" + stem]) return `for ${AUTO_WORD_MAP["ال" + stem]}`;
+            }
+            if (word.startsWith("و") && word.length > 2) {
+                const sub = lookupArabicWord(word.slice(1));
+                if (sub) return `and ${sub}`;
+            }
+            if (word.startsWith("ب") && word.length > 2 && AUTO_WORD_MAP[word.slice(1)]) {
+                return `with ${AUTO_WORD_MAP[word.slice(1)]}`;
+            }
+            return null;
+        }
+
+        function transliterateArabicWord(word) {
+            if (!/[\u0600-\u06FF]/.test(word)) return word;
+            const clean = word.replace(/^ال/, "Al-");
+            let out = "";
+            for (let i = 0; i < clean.length; i++) {
+                const ch = clean[i];
+                out += ARABIC_TRANSLIT_MAP[ch] !== undefined ? ARABIC_TRANSLIT_MAP[ch] : ch;
+            }
+            return out ? out.charAt(0).toUpperCase() + out.slice(1) : word;
+        }
+
+        function autoTranslateArToEn(text) {
+            const raw = String(text || "").trim();
+            if (!raw || !/[\u0600-\u06FF]/.test(raw)) return raw;
+            let result = raw;
+            for (const [arPhrase, enPhrase] of AUTO_PHRASE_MAP) {
+                if (result.includes(arPhrase)) {
+                    result = result.split(arPhrase).join(` ${enPhrase} `);
+                }
+            }
+            const translatedTokens = result.split(/\s+/).filter(Boolean).map(tok => {
+                const stripped = tok.replace(/^[،.؛:()\[\]«»"-]+|[،.؛:()\[\]«»"-]+$/g, "");
+                if (!stripped) return tok;
+                const found = lookupArabicWord(stripped);
+                if (found) return tok.replace(stripped, found);
+                if (/[\u0600-\u06FF]/.test(stripped)) return tok.replace(stripped, transliterateArabicWord(stripped));
+                return tok;
+            });
+            return formatEnglishTitleCase(
+                translatedTokens.join(" ").replace(/\s+/g, " ").replace(/\s+([,.;:)])/g, "$1").trim()
+            );
+        }
+
         function trCat(cat) {
             if (!cat) return "";
             if (!isEn()) return cat.name;
-            return EN_DICTIONARY.categories[cat.id] || cat.name;
+            const defaultArName = DEFAULT_MENU_DATA.categories.find(c => c.id === cat.id)?.name;
+            if (defaultArName && cat.name === defaultArName && EN_DICTIONARY.categories[cat.id]) {
+                return EN_DICTIONARY.categories[cat.id];
+            }
+            return autoTranslateArToEn(cat.name);
         }
 
         function trItem(item) {
             if (!item) return { name: "", unit: "", desc: "" };
             if (!isEn()) return { name: item.name, unit: item.unit || "", desc: item.desc || "" };
-            const t = EN_DICTIONARY.items[item.id];
-            if (!t) return { name: item.name, unit: item.unit || "", desc: item.desc || "" };
-            return {
-                name: t.name || item.name,
-                unit: t.unit || item.unit || "",
-                desc: t.desc || item.desc || ""
-            };
+            const dictEntry = EN_DICTIONARY.items[item.id];
+            let origItem = null;
+            for (const c of DEFAULT_MENU_DATA.categories) {
+                const found = (c.items || []).find(it => it.id === item.id);
+                if (found) {
+                    origItem = found;
+                    break;
+                }
+            }
+            const name = (dictEntry && origItem && item.name === origItem.name) ? dictEntry.name : autoTranslateArToEn(item.name);
+            const unit = (dictEntry && origItem && (item.unit || "") === (origItem.unit || "")) ? dictEntry.unit : autoTranslateArToEn(item.unit || "");
+            const desc = (dictEntry && origItem && (item.desc || "") === (origItem.desc || "")) ? dictEntry.desc : autoTranslateArToEn(item.desc || "");
+            return { name, unit, desc };
         }
 
         function trRiceType(name) {
-            if (!isEn()) return name;
-            return EN_DICTIONARY.riceTypes[name] || name;
+            return !isEn() ? name : (EN_DICTIONARY.riceTypes[name] || autoTranslateArToEn(name));
         }
-
         function trSadirSize(name) {
-            if (!isEn()) return name;
-            return EN_DICTIONARY.sadirSizes[name] || name;
+            return !isEn() ? name : (EN_DICTIONARY.sadirSizes[name] || autoTranslateArToEn(name));
         }
-
         function trChickenType(name) {
-            if (!isEn()) return name;
-            return EN_DICTIONARY.chickenTypes[name] || name;
+            return !isEn() ? name : (EN_DICTIONARY.chickenTypes[name] || autoTranslateArToEn(name));
         }
-
         function trSadirOption(label) {
-            if (!isEn()) return label;
-            return EN_DICTIONARY.sadirOptions[label] || label;
+            return !isEn() ? label : (EN_DICTIONARY.sadirOptions[label] || autoTranslateArToEn(label));
         }
 
         function applyLanguageDirectionAndLabels() {
@@ -1975,26 +2271,22 @@
             document.documentElement.dir = en ? "ltr" : "rtl";
 
             const langBtn = document.getElementById("btnLangToggle");
-            if (langBtn) {
-                langBtn.textContent = en ? "عربي" : "EN";
-            }
+            if (langBtn) langBtn.textContent = en ? "عربي" : "EN";
 
             const heritageEl = document.querySelector(".heritage-pill");
-            if (heritageEl) {
-                heritageEl.textContent = en ? EN_DICTIONARY.heritageBadge : "✨ منذ عام 1994 - الأقدم في معان";
-            }
+            if (heritageEl) heritageEl.textContent = en ? EN_DICTIONARY.heritageBadge : "✨ منذ عام 1994 - الأقدم في معان";
 
-            const adminBtnLabel = document.getElementById("adminTopBtnLabel");
-            if (adminBtnLabel) {
-                adminBtnLabel.textContent = isAdminAuthenticated
-                    ? (en ? EN_DICTIONARY.adminPanelBtn : "لوحة الإدارة")
-                    : (en ? EN_DICTIONARY.adminBtn : "⚙️ إدارة المنيو");
+            const headerAdminBtn = document.getElementById("btnHeaderAdmin");
+            const adminTitleText = isAdminAuthenticated
+                ? (en ? EN_DICTIONARY.adminPanelBtn : "لوحة الإدارة")
+                : (en ? EN_DICTIONARY.adminBtn : "إدارة المنيو");
+            if (headerAdminBtn) {
+                headerAdminBtn.title = adminTitleText;
+                headerAdminBtn.setAttribute("aria-label", adminTitleText);
             }
 
             const footerAdminBtn = document.getElementById("btnFooterAdmin");
-            if (footerAdminBtn) {
-                footerAdminBtn.textContent = en ? EN_DICTIONARY.footerAdminBtn : "دخول إدارة المنيو";
-            }
+            if (footerAdminBtn) footerAdminBtn.textContent = en ? EN_DICTIONARY.footerAdminBtn : "دخول إدارة المنيو";
 
             const searchInput = document.getElementById("menuSearchInput");
             if (searchInput) {
@@ -2014,8 +2306,7 @@
 
             const floatBar = document.getElementById("floatingCartBar");
             if (floatBar) {
-                const countSpan = document.getElementById("floatCartCount");
-                const countVal = countSpan ? countSpan.textContent : "0";
+                const countVal = document.getElementById("floatCartCount")?.textContent || "0";
                 const infoDiv = floatBar.firstElementChild?.firstElementChild;
                 if (infoDiv) {
                     infoDiv.innerHTML = en
@@ -2025,14 +2316,10 @@
             }
 
             const floatOpenBtn = document.getElementById("btnFloatOpenCart");
-            if (floatOpenBtn) {
-                floatOpenBtn.textContent = en ? EN_DICTIONARY.floatCheckoutBtn : "إتمام الطلب عبر واتساب ←";
-            }
+            if (floatOpenBtn) floatOpenBtn.textContent = en ? EN_DICTIONARY.floatCheckoutBtn : "إتمام الطلب عبر واتساب ←";
 
             const cartTitle = document.querySelector("#cartModal .modal-title");
-            if (cartTitle) {
-                cartTitle.textContent = en ? EN_DICTIONARY.cartModalTitle : "🛒 سلة الطلبات وإرسال عبر واتساب";
-            }
+            if (cartTitle) cartTitle.textContent = en ? EN_DICTIONARY.cartModalTitle : "🛒 سلة الطلبات وإرسال عبر واتساب";
 
             const subLabel = document.getElementById("modalCartSubtotal")?.previousElementSibling;
             if (subLabel) subLabel.textContent = en ? EN_DICTIONARY.cartSubtotal : "مجموع الأصناف:";
@@ -2041,11 +2328,7 @@
             if (grandLabel) grandLabel.textContent = en ? EN_DICTIONARY.cartGrandTotal : "المجموع النهائي:";
 
             const delivNotice = document.getElementById("deliveryFeeNotice");
-            if (delivNotice) {
-                delivNotice.textContent = en
-                    ? EN_DICTIONARY.deliveryFeeNotice
-                    : "أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان";
-            }
+            if (delivNotice) delivNotice.textContent = en ? EN_DICTIONARY.deliveryFeeNotice : "أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان";
 
             const delivBtn = document.getElementById("btnOrderTypeDelivery");
             if (delivBtn) delivBtn.textContent = en ? EN_DICTIONARY.deliveryOption : "🛵 توصيل للمنزل";
@@ -2098,8 +2381,7 @@
         }
 
         function isValidJordanMobile07(raw) {
-            const digits = normalizeJordanPhone(raw);
-            return /^07\d{8,}$/.test(digits);
+            return /^07\d{8,}$/.test(normalizeJordanPhone(raw));
         }
 
         function getTaxRatePercent() {
@@ -2132,30 +2414,45 @@
             const rs = menuState.restaurantSettings || DEFAULT_MENU_DATA.restaurantSettings;
             const rate = getTaxRatePercent();
             const rateSuffix = rate > 0 ? ` (${rate}%)` : "";
-            return rs.taxMode === "exclusive"
-                ? `${rs.taxExclusiveLabel || "الأسعار غير شاملة الضريبة"}${rateSuffix}`
-                : `${rs.taxInclusiveLabel || "الأسعار شاملة الضريبة"}${rateSuffix}`;
+            const rawLabel = rs.taxMode === "exclusive"
+                ? (rs.taxExclusiveLabel || "الأسعار غير شاملة الضريبة")
+                : (rs.taxInclusiveLabel || "الأسعار شاملة الضريبة");
+            const finalLabel = isEn() ? autoTranslateArToEn(rawLabel) : rawLabel;
+            return `${finalLabel}${rateSuffix}`;
         }
 
         function showToast(message) {
             const box = document.getElementById("toastBox");
             if (!box) return;
-            box.textContent = String(message || "");
+            const rawMsg = String(message || "");
+            box.textContent = isEn() ? autoTranslateArToEn(rawMsg) : rawMsg;
             box.classList.remove("hidden");
             if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                box.classList.add("hidden");
-            }, 3400);
+            toastTimeout = setTimeout(() => box.classList.add("hidden"), 3400);
         }
 
-        function simpleHash(str) {
-            let hash = 2166136261;
+        // Standard cryptographic SHA-256 hash using Web Crypto API with fallback for non-HTTPS contexts
+        async function hashPasswordSha256(str) {
             const text = String(str || "");
-            for (let i = 0; i < text.length; i++) {
-                hash ^= text.charCodeAt(i);
-                hash = Math.imul(hash, 16777619);
+            if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
+                try {
+                    const encoded = new TextEncoder().encode(text);
+                    const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);
+                    return Array.from(new Uint8Array(hashBuffer))
+                        .map(b => b.toString(16).padStart(2, "0"))
+                        .join("");
+                } catch (_) {}
             }
-            return (hash >>> 0).toString(16);
+            let h1 = 0xdeadbeef ^ text.length;
+            let h2 = 0x41c6ce57 ^ text.length;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return ((h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0"));
         }
 
         function renderBrandLogo() {
@@ -2163,7 +2460,7 @@
             if (!logoSlot) return;
             const rs = menuState.restaurantSettings || DEFAULT_MENU_DATA.restaurantSettings;
             const altText = rs.nameAr || "المطعم التركي - معان";
-            if (menuState.customLogo) {
+            if (menuState.customLogo && isValidDataUrlImage(menuState.customLogo)) {
                 logoSlot.innerHTML = `<img src="${escapeHtml(menuState.customLogo)}" alt="${escapeHtml(altText)}" />`;
             } else {
                 logoSlot.innerHTML = BRAND_LOGO_SVG;
@@ -2173,17 +2470,23 @@
         function applyRestaurantBrandingAndTax() {
             const rs = { ...DEFAULT_MENU_DATA.restaurantSettings, ...(menuState.restaurantSettings || {}) };
             menuState.restaurantSettings = rs;
+            const en = isEn();
 
             const root = document.documentElement;
-            if (rs.primaryColor) root.style.setProperty("--maroon", rs.primaryColor);
-            if (rs.accentColor) root.style.setProperty("--gold", rs.accentColor);
+            if (/^#[0-9A-Fa-f]{6}$/.test(rs.primaryColor || "")) root.style.setProperty("--maroon", rs.primaryColor);
+            if (/^#[0-9A-Fa-f]{6}$/.test(rs.accentColor || "")) root.style.setProperty("--gold", rs.accentColor);
 
-            document.getElementById("heroBrandTitle").textContent = rs.nameAr || "المطعم التركي - معان";
-            document.getElementById("heroBrandSubtitle").textContent = rs.nameEn || "ALTURKEY RESTAURANT";
-            document.getElementById("heroAddressChip").textContent = `📍 ${rs.address}`;
-            document.getElementById("heroHoursChip").textContent = `🕙 ${rs.hours}`;
-            document.getElementById("footerBrandTitle").textContent = `${rs.nameAr} (ALTURKEY RESTAURANT)`;
-            document.getElementById("footerInfoLine").textContent = `${rs.address} • ${rs.hours}`;
+            const dispNameAr = en ? autoTranslateArToEn(rs.nameAr || "المطعم التركي - معان") : (rs.nameAr || "المطعم التركي - معان");
+            const dispNameEn = en ? autoTranslateArToEn(rs.nameEn || "ALTURKEY RESTAURANT") : (rs.nameEn || "ALTURKEY RESTAURANT");
+            const dispAddress = en ? autoTranslateArToEn(rs.address || "") : (rs.address || "");
+            const dispHours = en ? autoTranslateArToEn(rs.hours || "") : (rs.hours || "");
+
+            document.getElementById("heroBrandTitle").textContent = dispNameAr;
+            document.getElementById("heroBrandSubtitle").textContent = dispNameEn;
+            document.getElementById("heroAddressChip").textContent = `📍 ${dispAddress}`;
+            document.getElementById("heroHoursChip").textContent = `🕙 ${dispHours}`;
+            document.getElementById("footerBrandTitle").textContent = `${dispNameAr} (ALTURKEY RESTAURANT)`;
+            document.getElementById("footerInfoLine").textContent = `${dispAddress} • ${dispHours}`;
 
             const taxText = getActiveTaxText();
             const heroTaxEl = document.getElementById("heroTaxBadge");
@@ -2206,16 +2509,15 @@
             const waDigits = normalizeJordanPhone(rs.whatsappNumber || "962778460333");
             const mobileDigits = normalizeJordanPhone(rs.mobilePhone || "0778460333");
             const landDigits = normalizeJordanPhone(rs.landlinePhone || "032133033");
-            const igUrl = rs.instagramUrl || "https://www.instagram.com/alturkeyresturant";
-            const fbUrl = rs.facebookUrl || "https://www.facebook.com/AlTurkiRestuarant";
-            const en = isEn();
+            const igUrl = isSafeExternalUrl(rs.instagramUrl, "https://www.instagram.com/alturkeyresturant");
+            const fbUrl = isSafeExternalUrl(rs.facebookUrl, "https://www.facebook.com/AlTurkiRestuarant");
 
             const socialHtml = `
                 <a href="tel:${escapeHtml(landDigits)}" class="social-btn social-landline">${SOCIAL_BRAND_SVGS.phone}<span>${en ? EN_DICTIONARY.landlineLabel : "أرضي"}: ${escapeHtml(rs.landlinePhone)}</span></a>
                 <a href="tel:${escapeHtml(mobileDigits)}" class="social-btn social-call">${SOCIAL_BRAND_SVGS.phone}<span>${en ? EN_DICTIONARY.mobileLabel : "موبايل"}: ${escapeHtml(rs.mobilePhone)}</span></a>
-                <a href="${escapeHtml(fbUrl)}" target="_blank" rel="noopener" class="social-btn social-fb">${SOCIAL_BRAND_SVGS.facebook}<span>${en ? EN_DICTIONARY.fbLabel : "فيسبوك"}</span></a>
-                <a href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener" class="social-btn social-wa">${SOCIAL_BRAND_SVGS.whatsapp}<span>${en ? EN_DICTIONARY.waLabel : "واتساب"}</span></a>
-                <a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener" class="social-btn social-ig">${SOCIAL_BRAND_SVGS.instagram}<span>${en ? EN_DICTIONARY.igLabel : "إنستغرام"}</span></a>
+                <a href="${escapeHtml(fbUrl)}" target="_blank" rel="noopener noreferrer" class="social-btn social-fb">${SOCIAL_BRAND_SVGS.facebook}<span>${en ? EN_DICTIONARY.fbLabel : "فيسبوك"}</span></a>
+                <a href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener noreferrer" class="social-btn social-wa">${SOCIAL_BRAND_SVGS.whatsapp}<span>${en ? EN_DICTIONARY.waLabel : "واتساب"}</span></a>
+                <a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer" class="social-btn social-ig">${SOCIAL_BRAND_SVGS.instagram}<span>${en ? EN_DICTIONARY.igLabel : "إنستغرام"}</span></a>
             `;
 
             document.getElementById("heroSocialRow").innerHTML = socialHtml;
@@ -2227,67 +2529,40 @@
 
         function getCategoryItemsList(cat) {
             if (!cat) return [];
-            if (cat.type === "rice-builder") {
-                return Array.isArray(menuState.riceConfig?.items) ? menuState.riceConfig.items : [];
-            }
-            if (cat.type === "tawasi-builder") {
-                return Array.isArray(menuState.tawasiConfig?.items) ? menuState.tawasiConfig.items : [];
-            }
+            if (cat.type === "rice-builder") return Array.isArray(menuState.riceConfig?.items) ? menuState.riceConfig.items : [];
+            if (cat.type === "tawasi-builder") return Array.isArray(menuState.tawasiConfig?.items) ? menuState.tawasiConfig.items : [];
             return Array.isArray(cat.items) ? cat.items : [];
         }
 
         function ensureMenuStructureIntegrity() {
             const fallback = DEFAULT_MENU_DATA;
-            if (!menuState || typeof menuState !== "object") {
-                menuState = deepClone(fallback);
-            }
-
-            if (!Array.isArray(menuState.categories) || !menuState.categories.length) {
-                menuState.categories = deepClone(fallback.categories);
-            }
-
-            menuState.restaurantSettings = {
-                ...deepClone(fallback.restaurantSettings),
-                ...(menuState.restaurantSettings || {})
-            };
+            if (!menuState || typeof menuState !== "object") menuState = deepClone(fallback);
+            if (!Array.isArray(menuState.categories) || !menuState.categories.length) menuState.categories = deepClone(fallback.categories);
+            menuState.restaurantSettings = { ...deepClone(fallback.restaurantSettings), ...(menuState.restaurantSettings || {}) };
 
             if (!menuState.riceConfig || typeof menuState.riceConfig !== "object") {
                 menuState.riceConfig = deepClone(fallback.riceConfig);
             } else {
                 menuState.riceConfig.fullPrice = Number(menuState.riceConfig.fullPrice) || fallback.riceConfig.fullPrice;
                 menuState.riceConfig.halfPrice = Number(menuState.riceConfig.halfPrice) || fallback.riceConfig.halfPrice;
-                if (!Array.isArray(menuState.riceConfig.types) || !menuState.riceConfig.types.length) {
-                    menuState.riceConfig.types = deepClone(fallback.riceConfig.types);
-                }
-                if (!Array.isArray(menuState.riceConfig.items)) {
-                    menuState.riceConfig.items = deepClone(fallback.riceConfig.items);
-                }
+                if (!Array.isArray(menuState.riceConfig.types) || !menuState.riceConfig.types.length) menuState.riceConfig.types = deepClone(fallback.riceConfig.types);
+                if (!Array.isArray(menuState.riceConfig.items)) menuState.riceConfig.items = deepClone(fallback.riceConfig.items);
             }
 
             if (!menuState.tawasiConfig || typeof menuState.tawasiConfig !== "object") {
                 menuState.tawasiConfig = deepClone(fallback.tawasiConfig);
             } else {
-                if (!Array.isArray(menuState.tawasiConfig.chickenTypes) || !menuState.tawasiConfig.chickenTypes.length) {
-                    menuState.tawasiConfig.chickenTypes = deepClone(fallback.tawasiConfig.chickenTypes);
-                }
+                if (!Array.isArray(menuState.tawasiConfig.chickenTypes) || !menuState.tawasiConfig.chickenTypes.length) menuState.tawasiConfig.chickenTypes = deepClone(fallback.tawasiConfig.chickenTypes);
                 if (!Array.isArray(menuState.tawasiConfig.sizes) || !menuState.tawasiConfig.sizes.length) {
                     menuState.tawasiConfig.sizes = deepClone(fallback.tawasiConfig.sizes);
                 } else {
-                    menuState.tawasiConfig.sizes.forEach(sz => {
-                        if (!Array.isArray(sz.options)) sz.options = [];
-                    });
+                    menuState.tawasiConfig.sizes.forEach(sz => { if (!Array.isArray(sz.options)) sz.options = []; });
                 }
-                if (!Array.isArray(menuState.tawasiConfig.riceTypes)) {
-                    menuState.tawasiConfig.riceTypes = deepClone(fallback.tawasiConfig.riceTypes);
-                }
-                if (!Array.isArray(menuState.tawasiConfig.items)) {
-                    menuState.tawasiConfig.items = deepClone(fallback.tawasiConfig.items);
-                }
+                if (!Array.isArray(menuState.tawasiConfig.riceTypes)) menuState.tawasiConfig.riceTypes = deepClone(fallback.tawasiConfig.riceTypes);
+                if (!Array.isArray(menuState.tawasiConfig.items)) menuState.tawasiConfig.items = deepClone(fallback.tawasiConfig.items);
             }
 
-            if (currentPageIndex >= menuState.categories.length) {
-                currentPageIndex = 0;
-            }
+            if (currentPageIndex >= menuState.categories.length) currentPageIndex = 0;
         }
 
         function getTawasiOptionPrice(szId, opt, chickenTypeObj = null) {
@@ -2305,9 +2580,7 @@
 
         function setTawasiOptionPriceForChicken(chickenTypeObj, szId, optId, price) {
             if (!chickenTypeObj) return;
-            if (!chickenTypeObj.options || typeof chickenTypeObj.options !== "object") {
-                chickenTypeObj.options = {};
-            }
+            if (!chickenTypeObj.options || typeof chickenTypeObj.options !== "object") chickenTypeObj.options = {};
             chickenTypeObj.options[`${szId}:${optId}`] = Number(Number(price).toFixed(2));
         }
 
@@ -2316,13 +2589,8 @@
             const rcTypes = rc.types || [];
             const fullPrice = Number(rc.fullPrice) || 1.50;
             const halfPrice = Number(rc.halfPrice) || 0.75;
-
-            const availNames = rcTypes
-                .filter(r => r.available)
-                .map(r => r.name);
-            if (menuState.tawasiConfig) {
-                menuState.tawasiConfig.riceTypes = availNames;
-            }
+            const availNames = rcTypes.filter(r => r.available).map(r => r.name);
+            if (menuState.tawasiConfig) menuState.tawasiConfig.riceTypes = availNames;
 
             const existingItems = Array.isArray(rc.items) ? rc.items : [];
             const syncedItems = [];
@@ -2379,7 +2647,6 @@
 
             const extraCustomItems = existingItems.filter(it => !syncedItems.some(s => s.id === it.id));
             rc.items = [...syncedItems, ...extraCustomItems];
-
             if (availNames.length && !availNames.includes(selectedTawasiRice)) {
                 selectedTawasiRice = availNames[0];
             }
@@ -2428,9 +2695,7 @@
                 const rawMenu = localStorage.getItem(STORAGE_KEYS.MENU);
                 if (rawMenu) {
                     const parsed = JSON.parse(rawMenu);
-                    if (parsed && Array.isArray(parsed.categories) && parsed.categories.length) {
-                        menuState = parsed;
-                    }
+                    if (parsed && Array.isArray(parsed.categories) && parsed.categories.length) menuState = parsed;
                 }
             } catch (_) {}
 
@@ -2454,9 +2719,7 @@
         }
 
         function persistLocalMenu(markDirty = false) {
-            if (markDirty) {
-                hasUnsavedAdminChanges = true;
-            }
+            if (markDirty) hasUnsavedAdminChanges = true;
             try {
                 localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(menuState));
             } catch (_) {}
@@ -2475,7 +2738,7 @@
         }
 
         /* =====================================================================
-           5. CONNECTION LIGHT & DISCONNECT EMAIL ALERT SYSTEM
+           5. CONNECTION LIGHT & DISCONNECT ALERT SYSTEM (NON-INTRUSIVE)
         ===================================================================== */
         function buildDisconnectReportText(reason, code) {
             const nowStr = new Date().toLocaleString("ar-JO", {
@@ -2485,12 +2748,11 @@
             return [
                 "مرحباً إدارة المطعم التركي - معان،",
                 "",
-                "نود إشعاركم بحدوث انقطاع في الاتصال بين المنيو الإلكتروني وقاعدة البيانات السحابية (Firebase).",
+                "نود إشعاركم بحدوث انقطاع في الاتصال بين المنيو الإلكتروني وقاعدة البيانات السحابية.",
                 "",
                 `• وقت حدوث الانقطاع: ${nowStr}`,
                 `• سبب الانقطاع: ${reason}`,
                 code ? `• الرمز التقني: ${code}` : "",
-                `• رابط قاعدة البيانات: ${FIREBASE_DB_URL}`,
                 "",
                 "نظام المنيو الإلكتروني - المطعم التركي معان"
             ].filter(Boolean).join("\n");
@@ -2507,19 +2769,19 @@
                 return { reason: "انقطاع الاتصال بالإنترنت من الجهاز.", code: "OFFLINE_NETWORK" };
             }
             if (status === 401 || status === 403) {
-                return { reason: "انتهاء صلاحية قواعد الأمان (Rules) في Firebase أو رفض صلاحية الوصول.", code: `HTTP ${status}` };
+                return { reason: "تعذر الوصول إلى قاعدة البيانات بسبب صلاحيات الوصول.", code: `HTTP ${status}` };
             }
             if (status === 404) {
-                return { reason: "رابط قاعدة البيانات غير موجود أو تم حذف المسار.", code: "HTTP 404" };
+                return { reason: "مسار البيانات غير متاح حالياً.", code: "HTTP 404" };
             }
             if (status === 413) {
-                return { reason: "حجم البيانات أو الصورة المرفوعة كبير جداً يتجاوز الحد المسموح في Firebase.", code: "HTTP 413" };
+                return { reason: "حجم البيانات أو الصورة المرفوعة كبير جداً يتجاوز الحد المسموح.", code: "HTTP 413" };
             }
             if (status >= 500) {
-                return { reason: "عطل مؤقت في خوادم Firebase السحابية.", code: `HTTP ${status}` };
+                return { reason: "عطل مؤقت في الخادم السحابي.", code: `HTTP ${status}` };
             }
             return {
-                reason: "فشل الاتصال بالخادم / انقطاع الإنترنت أو انتهاء صلاحية قواعد الأمان في Firebase.",
+                reason: "تعذر الاتصال بالخادم السحابي أو انقطاع الاتصال بالشبكة.",
                 code: err && err.message ? String(err.message) : "NETWORK_ERROR"
             };
         }
@@ -2543,23 +2805,20 @@
                 return;
             }
 
-            lastDisconnectReason = reason || "فشل الاتصال بالخادم / انقطاع الإنترنت.";
+            lastDisconnectReason = reason || "تعذر الاتصال بالخادم السحابي.";
             lastDisconnectCode = code || "";
             led.className = "conn-led offline";
             btn.title = `منقطع: ${lastDisconnectReason}`;
-            reasonEl.textContent = `تنبيه انقطاع الاتصال: ${lastDisconnectReason}`;
+            reasonEl.textContent = isAdminAuthenticated
+                ? `تنبيه انقطاع الاتصال (${lastDisconnectCode}): ${lastDisconnectReason}`
+                : "تنبيه: تعذر الاتصال الفوري بالمنيو السحابي، يتم عرض النسخة المحفوظة حالياً.";
             mailBtn.href = buildDisconnectMailto(lastDisconnectReason, lastDisconnectCode);
             banner.classList.remove("hidden");
 
             const now = Date.now();
             if ((prev || autoNotify) && now - lastEmailTriggerAt > 60000) {
                 lastEmailTriggerAt = now;
-                showToast(`انقطاع الاتصال: ${lastDisconnectReason}`);
-                if (isAdminAuthenticated) {
-                    try {
-                        window.location.href = mailBtn.href;
-                    } catch (_) {}
-                }
+                showToast(isAdminAuthenticated ? `انقطاع الاتصال: ${lastDisconnectReason}` : "تعذر تحديث المنيو السحابي حالياً");
             }
         }
 
@@ -2579,13 +2838,8 @@
         }
 
         async function fetchMenuFromFirebase(isBackground = false) {
-            // إيقاف الاستبدال التلقائي أثناء فتح لوحة الإدارة أو وجود تعديلات لم تُحفظ بعد
-            if (isBackground && isAdminEditingActive()) {
-                return;
-            }
-            if (isFirebaseSyncInFlight) {
-                return;
-            }
+            if (isBackground && isAdminEditingActive()) return;
+            if (isFirebaseSyncInFlight) return;
 
             isFirebaseSyncInFlight = true;
             try {
@@ -2601,17 +2855,11 @@
                 const data = await res.json();
                 updateConnectionIndicator(true);
 
-                // إذا كانت قاعدة بيانات Firebase فارغة تماماً (أول تشغيل على الإطلاق) يتم تهيئتها بالبيانات الافتراضية
                 if (data === null || typeof data !== "object" || !Array.isArray(data.categories) || !data.categories.length) {
                     return;
                 }
+                if (isBackground && isAdminEditingActive()) return;
 
-                // إيقاف الاستبدال إذا فُتحت لوحة الإدارة أثناء انتظار رد الخادم
-                if (isBackground && isAdminEditingActive()) {
-                    return;
-                }
-
-                // إعطاء الأولوية دائماً لقاعدة بيانات Firebase السحابية (مصدر الحقيقة الوحيد عند الاستضافة على GitHub)
                 if (!hasUnsavedAdminChanges) {
                     menuState = data;
                     ensureMenuStructureIntegrity();
@@ -2644,7 +2892,6 @@
         }
 
         async function saveMenuToFirebase(showSuccess = true, isInitialSeed = false) {
-            // منع الرفع إلى Firebase إلا عند الضغط على حفظ التعديلات / من لوحة الإدارة أو عند التهيئة الأولى لقاعدة فارغة
             if (!isInitialSeed && !isAdminAuthenticated) {
                 if (showSuccess) showToast("⚠️ يجب تسجيل الدخول للإدارة لحفظ التعديلات على السحابة");
                 return false;
@@ -2655,10 +2902,10 @@
 
             const payload = JSON.stringify(menuState);
             const payloadBytes = new Blob([payload]).size;
-            if (payloadBytes > 2500000) {
-                const sizeMsg = "حجم البيانات أو الصور المرفوعة كبير جداً (" + (payloadBytes / (1024 * 1024)).toFixed(2) + " MB) — يرجى تقليل حجم الصورة أو استبدالها.";
+            if (payloadBytes > SECURITY_CONFIG.MAX_PAYLOAD_BYTES) {
+                const sizeMsg = "حجم البيانات أو الصور المرفوعة كبير جداً (" + (payloadBytes / (1024 * 1024)).toFixed(2) + " MB) — يرجى تقليل حجم الصورة أو إزالتها.";
                 updateConnectionIndicator(false, sizeMsg, "PAYLOAD_TOO_LARGE", true);
-                if (showSuccess) showToast(`❌ فشل الحفظ في Firebase: ${sizeMsg}`);
+                if (showSuccess) showToast(`❌ فشل الحفظ: ${sizeMsg}`);
                 return false;
             }
 
@@ -2673,28 +2920,28 @@
                     const info = classifyFirebaseError(null, res.status);
                     hasUnsavedAdminChanges = true;
                     updateConnectionIndicator(false, info.reason, info.code, true);
-                    if (showSuccess) showToast(`❌ فشل الحفظ في Firebase (${info.code}): ${info.reason}`);
+                    if (showSuccess) showToast(`❌ فشل الحفظ (${info.code}): ${info.reason}`);
                     return false;
                 }
                 const savedData = await res.json();
                 if (!savedData || !Array.isArray(savedData.categories)) {
                     hasUnsavedAdminChanges = true;
-                    updateConnectionIndicator(false, "لم يتم تأكيد تخزين البيانات في Firebase.", "INVALID_ACK", true);
-                    if (showSuccess) showToast("⚠️ تنبيه: لم يُؤكد Firebase استلام البيانات، حاول مرة أخرى");
+                    updateConnectionIndicator(false, "لم يتم تأكيد تخزين البيانات في قاعدة البيانات.", "INVALID_ACK", true);
+                    if (showSuccess) showToast("⚠️ تنبيه: لم يُؤكد استلام البيانات، حاول مرة أخرى");
                     return false;
                 }
 
                 hasUnsavedAdminChanges = false;
                 updateConnectionIndicator(true);
                 if (showSuccess) {
-                    showToast("✅ تم تأكيد الحفظ الفعلي في سحابة Firebase بنجاح وتحديث المنيو للجميع");
+                    showToast("✅ تم تأكيد الحفظ الفعلي في قاعدة البيانات وتحديث المنيو للجميع");
                 }
                 return true;
             } catch (err) {
                 const info = classifyFirebaseError(err, 0);
                 hasUnsavedAdminChanges = true;
                 updateConnectionIndicator(false, info.reason, info.code, true);
-                if (showSuccess) showToast(`❌ تعذر الاتصال بـ Firebase: ${info.reason}`);
+                if (showSuccess) showToast(`❌ تعذر الاتصال: ${info.reason}`);
                 return false;
             } finally {
                 isFirebaseSyncInFlight = false;
@@ -2717,17 +2964,13 @@
         ===================================================================== */
         function ensureValidBuilderSelections() {
             const availRice = (menuState.riceConfig.types || []).filter(r => r.available);
-            if (availRice.length && !availRice.some(r => r.id === selectedRiceTypeId)) {
-                selectedRiceTypeId = availRice[0].id;
-            }
+            if (availRice.length && !availRice.some(r => r.id === selectedRiceTypeId)) selectedRiceTypeId = availRice[0].id;
 
             const availChickenTypes = (menuState.tawasiConfig.chickenTypes || []).filter(c => c.available);
-            if (availChickenTypes.length && !availChickenTypes.some(c => c.id === selectedTawasiChickenTypeId)) {
-                selectedTawasiChickenTypeId = availChickenTypes[0].id;
-            }
+            if (availChickenTypes.length && !availChickenTypes.some(c => c.id === selectedTawasiChickenTypeId)) selectedTawasiChickenTypeId = availChickenTypes[0].id;
 
             const sizes = menuState.tawasiConfig.sizes || [];
-            let activeSize = sizes.find(s => s.id === selectedTawasiSizeId) || sizes[0];
+            const activeSize = sizes.find(s => s.id === selectedTawasiSizeId) || sizes[0];
             if (activeSize) {
                 selectedTawasiSizeId = activeSize.id;
                 const availOpt = activeSize.options.find(o => o.id === selectedTawasiOptionId && o.available)
@@ -2766,12 +3009,10 @@
             document.getElementById("pagerInfoTop").textContent = label;
             document.getElementById("pagerInfoBottom").textContent = label;
 
-            const isFirst = currentPageIndex <= 0;
-            const isLast = currentPageIndex >= total - 1;
-            document.getElementById("btnPrevTop").disabled = isFirst;
-            document.getElementById("btnPrevBottom").disabled = isFirst;
-            document.getElementById("btnNextTop").disabled = isLast;
-            document.getElementById("btnNextBottom").disabled = isLast;
+            document.getElementById("btnPrevTop").disabled = currentPageIndex <= 0;
+            document.getElementById("btnPrevBottom").disabled = currentPageIndex <= 0;
+            document.getElementById("btnNextTop").disabled = currentPageIndex >= total - 1;
+            document.getElementById("btnNextBottom").disabled = currentPageIndex >= total - 1;
         }
 
         function getCartQty(cartKey) {
@@ -2786,7 +3027,7 @@
             const en = isEn();
             const loc = trItem(item);
 
-            const thumbHtml = item.image
+            const thumbHtml = (item.image && isValidDataUrlImage(item.image))
                 ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(loc.name)}" class="item-thumb" />`
                 : "";
 
@@ -2833,19 +3074,15 @@
             if (!visibleTypes.length) {
                 return `<div class="builder-card"><p style="font-weight:800;color:var(--muted);">${en ? EN_DICTIONARY.riceUnavailableAll : "جميع أنواع الأرز غير متوفرة حالياً."}</p></div>`;
             }
-
-            if (!visibleTypes.some(r => r.id === selectedRiceTypeId)) {
-                selectedRiceTypeId = visibleTypes[0].id;
-            }
+            if (!visibleTypes.some(r => r.id === selectedRiceTypeId)) selectedRiceTypeId = visibleTypes[0].id;
 
             const activeType = visibleTypes.find(r => r.id === selectedRiceTypeId) || visibleTypes[0];
             const unitPrice = selectedRicePortion === "full" ? Number(rc.fullPrice) : Number(rc.halfPrice);
             const totalPrice = unitPrice * selectedRiceQty;
 
-            const typePills = visibleTypes.map(r => {
-                const sel = r.id === activeType.id ? "selected" : "";
-                return `<button type="button" class="choice-pill ${sel}" data-rice-type="${escapeHtml(r.id)}">${escapeHtml(trRiceType(r.name))}</button>`;
-            }).join("");
+            const typePills = visibleTypes.map(r =>
+                `<button type="button" class="choice-pill ${r.id === activeType.id ? "selected" : ""}" data-rice-type="${escapeHtml(r.id)}">${escapeHtml(trRiceType(r.name))}</button>`
+            ).join("");
 
             const portionLabel = selectedRicePortion === "full"
                 ? (en ? EN_DICTIONARY.fullMeal : "وجبة كاملة")
@@ -2857,7 +3094,6 @@
                     <div class="builder-step-title"><span class="step-badge">1</span> ${en ? EN_DICTIONARY.riceStep1 : "اختر نوع الأرز"}</div>
                     <div class="choice-grid">${typePills}</div>
                 </div>
-
                 <div>
                     <div class="builder-step-title"><span class="step-badge">2</span> ${en ? EN_DICTIONARY.riceStep2 : "اختر حجم الوجبة"}</div>
                     <div class="choice-grid">
@@ -2871,7 +3107,6 @@
                         </button>
                     </div>
                 </div>
-
                 <div>
                     <div class="builder-step-title"><span class="step-badge">3</span> ${en ? EN_DICTIONARY.riceStep3 : "حدد الكمية"}</div>
                     <div class="qty-stepper" style="padding:5px 10px;">
@@ -2880,12 +3115,9 @@
                         <button type="button" class="qty-btn" data-rice-qty="1">+</button>
                     </div>
                 </div>
-
                 <div class="builder-summary">
                     <div>
-                        <div style="font-size:0.82rem;font-weight:800;color:var(--maroon-dark);">
-                            ${escapeHtml(trRiceType(activeType.name))} (${escapeHtml(portionLabel)}) × ${selectedRiceQty}
-                        </div>
+                        <div style="font-size:0.82rem;font-weight:800;color:var(--maroon-dark);">${escapeHtml(trRiceType(activeType.name))} (${escapeHtml(portionLabel)}) × ${selectedRiceQty}</div>
                         <div style="font-size:1.12rem;font-weight:900;color:var(--maroon);">${formatPrice(totalPrice)}</div>
                     </div>
                     <button type="button" id="btnAddRiceToCart" class="btn-add-cart">${en ? EN_DICTIONARY.addRiceBtn : "+ أضف الأرز للسلة"}</button>
@@ -2905,54 +3137,35 @@
             }
             const activeChickenType = availChickenTypes.find(c => c.id === selectedTawasiChickenTypeId) || availChickenTypes[0] || tc.chickenTypes?.[0];
 
-            const sizePills = sizes.map(s => {
-                const sel = s.id === activeSize.id ? "selected" : "";
-                return `<button type="button" class="choice-pill ${sel}" data-tawasi-size="${escapeHtml(s.id)}">${escapeHtml(trSadirSize(s.name))}</button>`;
-            }).join("");
+            const sizePills = sizes.map(s =>
+                `<button type="button" class="choice-pill ${s.id === activeSize.id ? "selected" : ""}" data-tawasi-size="${escapeHtml(s.id)}">${escapeHtml(trSadirSize(s.name))}</button>`
+            ).join("");
 
             const availRiceList = (tc.riceTypes || []).filter(rName => {
                 const foundCfg = (menuState.riceConfig?.types || []).find(rt => rt.name === rName);
                 return foundCfg ? Boolean(foundCfg.available) : true;
             });
-            if (availRiceList.length && !availRiceList.includes(selectedTawasiRice)) {
-                selectedTawasiRice = availRiceList[0];
-            }
+            if (availRiceList.length && !availRiceList.includes(selectedTawasiRice)) selectedTawasiRice = availRiceList[0];
 
-            const ricePills = availRiceList.map(rName => {
-                const sel = rName === selectedTawasiRice ? "selected" : "";
-                return `<button type="button" class="choice-pill ${sel}" data-tawasi-rice="${escapeHtml(rName)}">${escapeHtml(trRiceType(rName))}</button>`;
-            }).join("");
+            const ricePills = availRiceList.map(rName =>
+                `<button type="button" class="choice-pill ${rName === selectedTawasiRice ? "selected" : ""}" data-tawasi-rice="${escapeHtml(rName)}">${escapeHtml(trRiceType(rName))}</button>`
+            ).join("");
 
             const chickenTypePills = (tc.chickenTypes || []).map(ct => {
                 if (!ct.available) {
-                    return `
-                    <button type="button" class="choice-pill disabled-opt" disabled>
-                        <span>${escapeHtml(trChickenType(ct.name))}</span>
-                        <span class="unavail-tag">${en ? EN_DICTIONARY.unavailable : "غير متوفر"}</span>
-                    </button>`;
+                    return `<button type="button" class="choice-pill disabled-opt" disabled><span>${escapeHtml(trChickenType(ct.name))}</span><span class="unavail-tag">${en ? EN_DICTIONARY.unavailable : "غير متوفر"}</span></button>`;
                 }
                 const sel = activeChickenType && ct.id === activeChickenType.id ? "selected" : "";
-                return `
-                <button type="button" class="choice-pill ${sel}" data-tawasi-chicken-type="${escapeHtml(ct.id)}">
-                    <span>${escapeHtml(trChickenType(ct.name))}</span>
-                </button>`;
+                return `<button type="button" class="choice-pill ${sel}" data-tawasi-chicken-type="${escapeHtml(ct.id)}"><span>${escapeHtml(trChickenType(ct.name))}</span></button>`;
             }).join("");
 
             const optPills = (activeSize.options || []).map(opt => {
                 if (!opt.available) {
-                    return `
-                    <button type="button" class="choice-pill disabled-opt" disabled>
-                        <span>${escapeHtml(trSadirOption(opt.label))}</span>
-                        <span class="unavail-tag">${en ? EN_DICTIONARY.unavailable : "غير متوفر"}</span>
-                    </button>`;
+                    return `<button type="button" class="choice-pill disabled-opt" disabled><span>${escapeHtml(trSadirOption(opt.label))}</span><span class="unavail-tag">${en ? EN_DICTIONARY.unavailable : "غير متوفر"}</span></button>`;
                 }
                 const sel = opt.id === selectedTawasiOptionId ? "selected" : "";
                 const calcPrice = getTawasiOptionPrice(activeSize.id, opt, activeChickenType);
-                return `
-                <button type="button" class="choice-pill ${sel}" data-tawasi-opt="${escapeHtml(opt.id)}">
-                    <span>${escapeHtml(trSadirOption(opt.label))}</span>
-                    <span style="font-size:0.82rem;font-weight:900;">${formatPrice(calcPrice)}</span>
-                </button>`;
+                return `<button type="button" class="choice-pill ${sel}" data-tawasi-opt="${escapeHtml(opt.id)}"><span>${escapeHtml(trSadirOption(opt.label))}</span><span style="font-size:0.82rem;font-weight:900;">${formatPrice(calcPrice)}</span></button>`;
             }).join("");
 
             const chosenOpt = activeSize.options.find(o => o.id === selectedTawasiOptionId && o.available);
@@ -2974,22 +3187,18 @@
                     <div class="builder-step-title"><span class="step-badge">1</span> ${en ? EN_DICTIONARY.tawasiStep1 : "اختر حجم السدر"}</div>
                     <div class="choice-grid">${sizePills}</div>
                 </div>
-
                 <div>
                     <div class="builder-step-title"><span class="step-badge">2</span> ${en ? EN_DICTIONARY.tawasiStep2 : "اختر نوع الأرز"}</div>
                     <div class="choice-grid">${ricePills || `<span style="font-size:0.8rem;color:var(--muted);">${en ? EN_DICTIONARY.noRiceAvail : "لا توجد أنواع أرز متوفرة حالياً"}</span>`}</div>
                 </div>
-
                 <div>
                     <div class="builder-step-title"><span class="step-badge">3</span> ${en ? EN_DICTIONARY.tawasiStep3 : "اختر نوع الدجاج"}</div>
                     <div class="choice-grid">${chickenTypePills}</div>
                 </div>
-
                 <div>
                     <div class="builder-step-title"><span class="step-badge">4</span> ${en ? EN_DICTIONARY.tawasiStep4 : "اختر كمية الدجاج والسعر"}</div>
                     <div class="choice-grid">${optPills}</div>
                 </div>
-
                 <div class="builder-summary">
                     <div>
                         <div style="font-size:0.84rem;font-weight:800;color:var(--maroon-dark);">${escapeHtml(summaryLabel)}</div>
@@ -3051,12 +3260,11 @@
                     ? `<button type="button" class="btn-mini btn-mini-gold" data-open-prod-add="${escapeHtml(cat.id)}">+ إضافة صنف جديد</button>`
                     : "";
                 const cards = (cat.items || []).map(item => renderStandardItemCard(cat, item)).join("");
-                bodyHtml = `
-                ${addBtn ? `<div style="margin-bottom:10px;">${addBtn}</div>` : ""}
-                <div class="items-grid">${cards}</div>`;
+                bodyHtml = `${addBtn ? `<div style="margin-bottom:10px;">${addBtn}</div>` : ""}<div class="items-grid">${cards}</div>`;
             }
 
-            const brandLabel = en ? EN_DICTIONARY.brandTitle : (menuState.restaurantSettings?.nameAr || "المطعم التركي - معان");
+            const rawBrandAr = menuState.restaurantSettings?.nameAr || "المطعم التركي - معان";
+            const brandLabel = en ? autoTranslateArToEn(rawBrandAr) : rawBrandAr;
             const subNote = menuState.restaurantSettings?.taxVisible !== false
                 ? escapeHtml(getActiveTaxText())
                 : (en ? EN_DICTIONARY.electronicMenu : "منيو إلكتروني");
@@ -3088,9 +3296,7 @@
             document.getElementById("modalCartSubtotal").textContent = formatPrice(totals.subtotal);
             document.getElementById("modalCartTotal").textContent = formatPrice(totals.grandTotal);
 
-            if (floatBar) {
-                floatBar.classList.toggle("hidden", totalQty === 0);
-            }
+            if (floatBar) floatBar.classList.toggle("hidden", totalQty === 0);
 
             const taxRow = document.getElementById("modalCartTaxRow");
             if (isCartTaxRateApplied()) {
@@ -3132,15 +3338,12 @@
         }
 
         /* =====================================================================
-           8. CART & WHATSAPP ORDER LOGIC (STRICT 07 + 10 DIGITS + LOCATION)
+           8. CART & WHATSAPP ORDER LOGIC (STRICT 07 + 10 DIGITS + MAPS URL CHECK)
         ===================================================================== */
         function addToCart(key, name, price, qty = 1) {
             const existing = cart.find(c => c.key === key);
-            if (existing) {
-                existing.qty += qty;
-            } else {
-                cart.push({ key, name, price: Number(price), qty });
-            }
+            if (existing) existing.qty += qty;
+            else cart.push({ key, name, price: Number(price), qty });
             persistCart();
             renderAll();
             showToast(EN_DICTIONARY.addedToast(name));
@@ -3150,9 +3353,7 @@
             const idx = cart.findIndex(c => c.key === key);
             if (idx === -1) return;
             cart[idx].qty += delta;
-            if (cart[idx].qty <= 0) {
-                cart.splice(idx, 1);
-            }
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
             persistCart();
             renderAll();
         }
@@ -3172,12 +3373,12 @@
 
             [nameEl, phoneEl, areaEl].forEach(el => el && el.classList.remove("field-invalid"));
 
-            const name = nameEl.value.trim();
+            const name = sanitizeTextField(nameEl.value, 100);
             const rawPhone = phoneEl.value.trim();
             const normalizedPhone = normalizeJordanPhone(rawPhone);
-            const area = areaEl.value.trim();
-            const mapLink = mapLinkEl.value.trim();
-            const notes = notesEl.value.trim();
+            const area = sanitizeTextField(areaEl.value, 220);
+            const rawMapInput = sanitizeTextField(mapLinkEl.value, 300);
+            const notes = sanitizeTextField(notesEl.value, 300);
 
             if (!name) {
                 nameEl.classList.add("field-invalid");
@@ -3223,8 +3424,14 @@
 
             if (orderType === "delivery") {
                 lines.push(en ? `• Address: ${area}` : `• العنوان: ${area}`);
-                if (mapLink) {
-                    lines.push(en ? `• Location / Google Maps: ${mapLink}` : `• الموقع / خرائط Google: ${mapLink}`);
+                if (rawMapInput) {
+                    if (isSafeMapsUrl(rawMapInput)) {
+                        lines.push(en ? `• Location / Google Maps: ${rawMapInput}` : `• الموقع / خرائط Google: ${rawMapInput}`);
+                    } else if (!/^https?:\/\//i.test(rawMapInput)) {
+                        lines.push(en ? `• Location Note: ${rawMapInput}` : `• وصف الموقع: ${rawMapInput}`);
+                    } else {
+                        showToast(en ? "Ignored non-Google Maps link for safety" : "تم تجاهل رابط غير تابع لخرائط Google لأسباب أمنية");
+                    }
                 }
             }
 
@@ -3241,9 +3448,7 @@
                 lines.push(en ? `• Tax (${totals.rate}%): ${formatPrice(totals.taxAmount)}` : `• الضريبة (${totals.rate}%): ${formatPrice(totals.taxAmount)}`);
             }
             lines.push(en ? `*Grand Total: ${formatPrice(totals.grandTotal)}*` : `*المجموع النهائي: ${formatPrice(totals.grandTotal)}*`);
-            if (rs.taxVisible !== false) {
-                lines.push(`*(${getActiveTaxText()})*`);
-            }
+            if (rs.taxVisible !== false) lines.push(`*(${getActiveTaxText()})*`);
             if (orderType === "delivery") {
                 lines.push(en ? "*(Delivery fee will be added to the invoice later based on address)*" : "*(أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان)*");
             }
@@ -3251,7 +3456,7 @@
 
             const waDigits = normalizeJordanPhone(rs.whatsappNumber || "962778460333");
             const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(lines.join("\n"))}`;
-            window.open(waUrl, "_blank");
+            window.open(waUrl, "_blank", "noopener,noreferrer");
         }
 
         function setCheckoutOrderType(type) {
@@ -3274,9 +3479,7 @@
             const applyCoords = (lat, lng, sourceLabel) => {
                 const gmapsUrl = `https://maps.google.com/?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`;
                 mapInput.value = gmapsUrl;
-                statusEl.textContent = en
-                    ? EN_DICTIONARY.geoFoundStatus(sourceLabel)
-                    : `✓ تم تحديد الموقع (${sourceLabel}) وإرفاق رابط خرائط Google`;
+                statusEl.textContent = en ? EN_DICTIONARY.geoFoundStatus(sourceLabel) : `✓ تم تحديد الموقع (${sourceLabel}) وإرفاق رابط خرائط Google`;
                 statusEl.classList.remove("hidden");
                 btn.disabled = false;
                 btn.textContent = en ? EN_DICTIONARY.geoUpdateBtn : "📍 تحديث موقعي عبر Google Maps";
@@ -3328,10 +3531,13 @@
         }
 
         /* =====================================================================
-           9. ADMIN AUTHENTICATION, PANEL & PRODUCT EDITOR WITH IMAGE COMPRESSION
+           9. ADMIN AUTHENTICATION (SHA-256), PANEL & PRODUCT EDITOR
         ===================================================================== */
         function openAdminEntry() {
             if (isAdminAuthenticated) {
+                hint.textContent = "أنت مسجّل الدخول حالياً في لوحة الإدارة.";
+                confirmGrp.classList.add("hidden");
+                document.getElementById("adminLoginModal").classList.remove("hidden");
                 openAdminPanelModal();
                 return;
             }
@@ -3352,7 +3558,14 @@
         }
 
         async function handleAdminLoginSubmit() {
-            const rawUser = document.getElementById("adminUserInput").value.trim();
+            const now = Date.now();
+            if (loginLockedUntil > now) {
+                const secsLeft = Math.ceil((loginLockedUntil - now) / 1000);
+                showToast(`تم قفل المحاولات مؤقتاً للحماية. يرجى الانتظار ${secsLeft} ثانية.`);
+                return;
+            }
+
+            const rawUser = sanitizeTextField(document.getElementById("adminUserInput").value, 80);
             const user = rawUser.toLowerCase();
             const pass = document.getElementById("adminPassInput").value;
             const confirmPass = document.getElementById("adminPassConfirmInput").value;
@@ -3363,23 +3576,36 @@
             const isFullAdminUser = user === "admin@alturkey.maan" || user === "admin";
 
             if (!isFullAdminUser && !isStaffUser) {
+                failedLoginAttempts++;
+                if (failedLoginAttempts >= SECURITY_CONFIG.MAX_LOGIN_ATTEMPTS) {
+                    loginLockedUntil = Date.now() + SECURITY_CONFIG.LOCKOUT_DURATION_MS;
+                    failedLoginAttempts = 0;
+                }
                 showToast("اسم المستخدم غير صحيح");
                 return;
             }
-            if (!pass || pass.length < 4) {
-                showToast("يرجى إدخال كلمة مرور لا تقل عن 4 خانات");
+            if (!pass || pass.length < 6) {
+                showToast("يرجى إدخال كلمة مرور لا تقل عن 6 خانات");
                 return;
             }
+
+            const passHash = await hashPasswordSha256(pass);
 
             if (isStaffUser) {
                 if (!adminAuth.staffPasswordHash) {
                     showToast("لم يتم تفعيل كلمة مرور مستخدم التوفر بعد. يرجى ضبطها من تبويب الأمان بحساب المدير.");
                     return;
                 }
-                if (simpleHash(pass) !== adminAuth.staffPasswordHash) {
+                if (passHash !== adminAuth.staffPasswordHash) {
+                    failedLoginAttempts++;
+                    if (failedLoginAttempts >= SECURITY_CONFIG.MAX_LOGIN_ATTEMPTS) {
+                        loginLockedUntil = Date.now() + SECURITY_CONFIG.LOCKOUT_DURATION_MS;
+                        failedLoginAttempts = 0;
+                    }
                     showToast("كلمة مرور مستخدم التوفر غير صحيحة");
                     return;
                 }
+                failedLoginAttempts = 0;
                 isAdminAuthenticated = true;
                 currentAdminRole = "availability";
                 currentAdminLabel = rawUser || adminAuth.staffUsername || "staff@alturkey.maan";
@@ -3390,28 +3616,34 @@
                         showToast("كلمتا المرور غير متطابقتين");
                         return;
                     }
-                    adminAuth.passwordHash = simpleHash(pass);
+                    adminAuth.passwordHash = passHash;
                     persistLocalAuth();
                     await saveAuthToFirebase();
                     showToast("تم اعتماد كلمة مرور الإدارة بنجاح");
                 } else {
-                    if (simpleHash(pass) !== adminAuth.passwordHash) {
+                    if (passHash !== adminAuth.passwordHash) {
+                        failedLoginAttempts++;
+                        if (failedLoginAttempts >= SECURITY_CONFIG.MAX_LOGIN_ATTEMPTS) {
+                            loginLockedUntil = Date.now() + SECURITY_CONFIG.LOCKOUT_DURATION_MS;
+                            failedLoginAttempts = 0;
+                        }
                         showToast("كلمة المرور غير صحيحة");
                         return;
                     }
                 }
+                failedLoginAttempts = 0;
                 isAdminAuthenticated = true;
                 currentAdminRole = "full";
                 currentAdminLabel = rawUser || "admin@alturkey.maan";
             }
 
+            touchAdminActivity();
             document.getElementById("adminAccountLabel").textContent =
                 currentAdminRole === "availability"
                     ? `${currentAdminLabel} (صلاحية: توفر المنتجات فقط)`
                     : currentAdminLabel;
             document.getElementById("adminLoginModal").classList.add("hidden");
             document.getElementById("adminLiveBanner").classList.remove("hidden");
-            document.getElementById("adminTopBtnLabel").textContent = "لوحة الإدارة";
             renderAll();
             openAdminPanelModal();
         }
@@ -3423,7 +3655,6 @@
             currentAdminLabel = "admin@alturkey.maan";
             document.getElementById("adminLiveBanner").classList.add("hidden");
             document.getElementById("adminPanelModal").classList.add("hidden");
-            document.getElementById("adminTopBtnLabel").textContent = "⚙️ إدارة المنيو";
             renderAll();
             showToast("تم تسجيل الخروج من وضع الإدارة");
         }
@@ -3452,9 +3683,7 @@
                     activeAdminTab = "items";
                 } else {
                     const cats = menuState.categories || [];
-                    if (!cats.some(c => c.id === adminSelectedCatId)) {
-                        adminSelectedCatId = cats[0]?.id || "grills";
-                    }
+                    if (!cats.some(c => c.id === adminSelectedCatId)) adminSelectedCatId = cats[0]?.id || "grills";
                     const cat = cats.find(c => c.id === adminSelectedCatId) || cats[0];
                     const catIdx = cats.findIndex(c => c.id === cat.id);
 
@@ -3500,9 +3729,7 @@
                 ensureMenuStructureIntegrity();
                 syncRiceTypesToTawasi();
                 const cats = menuState.categories || [];
-                if (!cats.some(c => c.id === adminSelectedCatId)) {
-                    adminSelectedCatId = cats[0]?.id || "grills";
-                }
+                if (!cats.some(c => c.id === adminSelectedCatId)) adminSelectedCatId = cats[0]?.id || "grills";
                 const cat = cats.find(c => c.id === adminSelectedCatId) || cats[0];
                 const catIdx = cats.findIndex(c => c.id === cat.id);
                 const catItems = getCategoryItemsList(cat);
@@ -3515,7 +3742,7 @@
                 const rows = catItems.map((item, idx) => `
                     <div class="admin-row">
                         <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
-                            ${item.image ? `<img src="${escapeHtml(item.image)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--gold);" />` : ""}
+                            ${(item.image && isValidDataUrlImage(item.image)) ? `<img src="${escapeHtml(item.image)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--gold);" />` : ""}
                             <div>
                                 <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">${escapeHtml(item.name)}</div>
                                 <div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(item.unit || "")} • ${formatPrice(item.price)}</div>
@@ -3586,14 +3813,11 @@
             if (activeAdminTab === "tawasi") {
                 const tc = menuState.tawasiConfig;
                 const sizes = tc.sizes || [];
-                if (!sizes.some(s => s.id === adminTawasiSizeFilter)) {
-                    adminTawasiSizeFilter = sizes[0]?.id || "small";
-                }
+                if (!sizes.some(s => s.id === adminTawasiSizeFilter)) adminTawasiSizeFilter = sizes[0]?.id || "small";
                 const activeSz = sizes.find(s => s.id === adminTawasiSizeFilter) || sizes[0];
 
                 const availChicken = (tc.chickenTypes || []).filter(c => c.available);
-                const activePricingChicken = availChicken.find(c => c.id === selectedTawasiChickenTypeId)
-                    || (tc.chickenTypes || [])[0];
+                const activePricingChicken = availChicken.find(c => c.id === selectedTawasiChickenTypeId) || (tc.chickenTypes || [])[0];
 
                 const chickenTypeRows = (tc.chickenTypes || []).map(ct => `
                 <div class="admin-row">
@@ -3729,7 +3953,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="form-row-2">
                     <div class="form-group">
                         <label class="form-label" for="adminRestNameAr">اسم المطعم بالعربية</label>
@@ -3740,7 +3963,6 @@
                         <input type="text" id="adminRestNameEn" class="form-control" value="${escapeHtml(rs.nameEn)}" />
                     </div>
                 </div>
-
                 <div class="form-row-2">
                     <div class="form-group">
                         <label class="form-label" for="adminRestAddress">العنوان</label>
@@ -3751,7 +3973,6 @@
                         <input type="text" id="adminRestHours" class="form-control" value="${escapeHtml(rs.hours)}" />
                     </div>
                 </div>
-
                 <div class="form-row-2">
                     <div class="form-group">
                         <label class="form-label" for="adminRestWa">رقم واتساب (مع رمز الدولة مثل 962778460333)</label>
@@ -3762,7 +3983,6 @@
                         <input type="text" id="adminRestMobile" class="form-control" dir="ltr" value="${escapeHtml(rs.mobilePhone)}" />
                     </div>
                 </div>
-
                 <div class="form-row-2">
                     <div class="form-group">
                         <label class="form-label" for="adminRestLandline">رقم الهاتف الأرضي</label>
@@ -3773,7 +3993,6 @@
                         <input type="text" id="adminRestFb" class="form-control" dir="ltr" value="${escapeHtml(rs.facebookUrl)}" />
                     </div>
                 </div>
-
                 <div class="form-row-2">
                     <div class="form-group">
                         <label class="form-label" for="adminRestIg">رابط حساب إنستغرام</label>
@@ -3790,7 +4009,6 @@
                         </div>
                     </div>
                 </div>
-
                 <button type="button" id="btnApplyRestaurantSettings" class="btn-primary-maroon">تطبيق إعدادات المطعم والضريبة والألوان</button>`;
                 return;
             }
@@ -3798,14 +4016,14 @@
             if (activeAdminTab === "branding") {
                 container.innerHTML = `
                 <div class="form-group">
-                    <label class="form-label" for="adminCustomLogoInput">رفع شعار مخصص للمطعم (اختياري - يتم ضغطه تلقائياً لحفظه في Firebase)</label>
+                    <label class="form-label" for="adminCustomLogoInput">رفع شعار مخصص للمطعم (اختياري - يتم ضغطه تلقائياً حتى 220 ك.ب)</label>
                     <input type="file" id="adminCustomLogoInput" accept="image/*" class="form-control" />
                 </div>
                 <div style="display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap;">
                     <div style="width:74px;height:74px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:var(--maroon-dark);display:flex;align-items:center;justify-content:center;">
-                        ${menuState.customLogo ? `<img src="${escapeHtml(menuState.customLogo)}" style="width:100%;height:100%;object-fit:cover;" />` : BRAND_LOGO_SVG}
+                        ${(menuState.customLogo && isValidDataUrlImage(menuState.customLogo)) ? `<img src="${escapeHtml(menuState.customLogo)}" style="width:100%;height:100%;object-fit:cover;" />` : BRAND_LOGO_SVG}
                     </div>
-                    <button type="button" id="btnSaveLogoCloudNow" class="btn-primary-maroon">☁️ حفظ الشعار في Firebase الآن</button>
+                    <button type="button" id="btnSaveLogoCloudNow" class="btn-primary-maroon">☁️ حفظ الشعار الآن</button>
                     <button type="button" id="btnResetDefaultLogo" class="btn-sm-action btn-delete">استعادة الشعار الرسمي المدمج (SVG)</button>
                 </div>`;
                 return;
@@ -3825,7 +4043,7 @@
                 container.innerHTML = `
                 <div class="form-group">
                     <label class="form-label" for="adminNewPassField">تغيير كلمة مرور المدير الرئيسي</label>
-                    <input type="password" id="adminNewPassField" class="form-control" placeholder="أدخل كلمة المرور الجديدة (4 خانات على الأقل)" />
+                    <input type="password" id="adminNewPassField" class="form-control" placeholder="أدخل كلمة المرور الجديدة (6 خانات على الأقل)" />
                 </div>
                 <button type="button" id="btnChangeAdminPass" class="btn-primary-maroon" style="margin-top:8px;">تحديث كلمة مرور المدير</button>
 
@@ -3840,7 +4058,7 @@
                             <input type="text" id="staffUsernameInput" class="form-control" dir="ltr" value="${escapeHtml(staffUserVal)}" />
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="staffNewPassField">كلمة مرور حساب التوفر (4 خانات فأكثر)</label>
+                            <label class="form-label" for="staffNewPassField">كلمة مرور حساب التوفر (6 خانات فأكثر)</label>
                             <input type="password" id="staffNewPassField" class="form-control" placeholder="أدخل أو غيّر كلمة مرور مستخدم التوفر" />
                         </div>
                     </div>
@@ -3868,8 +4086,7 @@
 
             if (itemId) {
                 const cat = allCats.find(c => c.id === catId);
-                const list = getCategoryItemsList(cat);
-                const item = list.find(i => i.id === itemId);
+                const item = getCategoryItemsList(cat).find(i => i.id === itemId);
                 if (!item) return;
                 document.getElementById("productEditorTitle").textContent = "تعديل المنتج";
                 document.getElementById("editProdName").value = item.name;
@@ -3877,7 +4094,7 @@
                 document.getElementById("editProdPrice").value = item.price;
                 document.getElementById("editProdDesc").value = item.desc || "";
                 document.getElementById("editProdAvailable").value = item.available ? "true" : "false";
-                pendingEditorImageBase64 = item.image || "";
+                pendingEditorImageBase64 = isValidDataUrlImage(item.image) ? item.image : "";
             } else {
                 document.getElementById("productEditorTitle").textContent = "إضافة صنف جديد";
                 document.getElementById("editProdName").value = "";
@@ -3899,8 +4116,12 @@
             document.getElementById("productEditorModal").classList.remove("hidden");
         }
 
-        function compressImageFile(file, maxDim = 420, quality = 0.72) {
+        function compressImageFile(file, maxDim = 360, quality = 0.68) {
             return new Promise((resolve, reject) => {
+                if (!file || !/^image\/(jpeg|jpg|png|webp)$/i.test(file.type || "")) {
+                    reject(new Error("UNSUPPORTED_IMAGE_TYPE"));
+                    return;
+                }
                 const reader = new FileReader();
                 reader.onload = e => {
                     const img = new Image();
@@ -3921,7 +4142,18 @@
                         canvas.height = h;
                         const ctx = canvas.getContext("2d");
                         ctx.drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL("image/jpeg", quality));
+
+                        let q = quality;
+                        let out = canvas.toDataURL("image/jpeg", q);
+                        while (out.length > SECURITY_CONFIG.MAX_IMAGE_BYTES && q > 0.35) {
+                            q = Number((q - 0.1).toFixed(2));
+                            out = canvas.toDataURL("image/jpeg", q);
+                        }
+                        if (out.length > SECURITY_CONFIG.MAX_IMAGE_BYTES) {
+                            reject(new Error("IMAGE_TOO_LARGE"));
+                            return;
+                        }
+                        resolve(out);
                     };
                     img.onerror = reject;
                     img.src = e.target.result;
@@ -3932,16 +4164,21 @@
         }
 
         function saveProductFromEditor() {
+            if (!isAdminAuthenticated || currentAdminRole !== "full") {
+                showToast("⚠️ غير مصرح بهذا الإجراء");
+                return;
+            }
+            touchAdminActivity();
             const origCatId = document.getElementById("editProdCatId").value;
             const targetCatId = document.getElementById("editProdCategorySelect").value;
             const itemId = document.getElementById("editProdItemId").value;
-            const name = document.getElementById("editProdName").value.trim();
-            const unit = document.getElementById("editProdUnit").value.trim();
+            const name = sanitizeTextField(document.getElementById("editProdName").value, 120);
+            const unit = sanitizeTextField(document.getElementById("editProdUnit").value, 60);
             const price = parseFloat(document.getElementById("editProdPrice").value);
-            const desc = document.getElementById("editProdDesc").value.trim();
+            const desc = sanitizeTextField(document.getElementById("editProdDesc").value, 280);
             const available = document.getElementById("editProdAvailable").value === "true";
 
-            if (!name || isNaN(price) || price < 0) {
+            if (!name || isNaN(price) || price < 0 || price > 10000) {
                 showToast("يرجى إدخال اسم المنتج وسعر صحيح");
                 return;
             }
@@ -3949,6 +4186,7 @@
             const targetCat = menuState.categories.find(c => c.id === targetCatId);
             if (!targetCat) return;
             const targetList = getCategoryItemsList(targetCat);
+            const safeImg = isValidDataUrlImage(pendingEditorImageBase64) ? pendingEditorImageBase64 : "";
 
             if (itemId) {
                 const origCat = menuState.categories.find(c => c.id === origCatId);
@@ -3956,15 +4194,7 @@
                 const idx = origList.findIndex(i => i.id === itemId);
                 if (idx !== -1) {
                     const cleanPrice = Number(price.toFixed(2));
-                    const updated = {
-                        ...origList[idx],
-                        name,
-                        unit,
-                        price: cleanPrice,
-                        desc,
-                        available,
-                        image: pendingEditorImageBase64
-                    };
+                    const updated = { ...origList[idx], name, unit, price: cleanPrice, desc, available, image: safeImg };
 
                     if (origCat?.type === "rice-builder" || targetCat.type === "rice-builder") {
                         updated.customPrice = cleanPrice;
@@ -3996,9 +4226,8 @@
                         }
                     }
 
-                    if (origCatId === targetCatId) {
-                        origList[idx] = updated;
-                    } else {
+                    if (origCatId === targetCatId) origList[idx] = updated;
+                    else {
                         origList.splice(idx, 1);
                         targetList.push(updated);
                     }
@@ -4009,7 +4238,7 @@
                 const newItem = {
                     id: "item_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
                     name, unit, price: Number(price.toFixed(2)), desc, available,
-                    image: pendingEditorImageBase64
+                    image: safeImg
                 };
                 if (targetCat.type === "rice-builder") {
                     newItem.customPrice = Number(price.toFixed(2));
@@ -4035,10 +4264,8 @@
             persistLocalMenu(true);
             document.getElementById("productEditorModal").classList.add("hidden");
             renderAll();
-            if (!document.getElementById("adminPanelModal").classList.contains("hidden")) {
-                renderAdminTabBody();
-            }
-            showToast(itemId ? "تم تحديث المنتج — اضغط «حفظ التعديلات» لنشره على Firebase" : "تمت إضافة الصنف الجديد — اضغط «حفظ التعديلات» لنشره على Firebase");
+            if (!document.getElementById("adminPanelModal").classList.contains("hidden")) renderAdminTabBody();
+            showToast(itemId ? "تم تحديث المنتج — اضغط «حفظ التعديلات» لنشره" : "تمت إضافة الصنف الجديد — اضغط «حفظ التعديلات» لنشره");
         }
 
         /* =====================================================================
@@ -4049,7 +4276,6 @@
             cleanMenuState.updatedAt = Date.now();
 
             let sourceHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-
             sourceHtml = sourceHtml
                 .replace(/id="disconnectAlertBanner" class="disconnect-alert-banner([^"]*)"/g, 'id="disconnectAlertBanner" class="disconnect-alert-banner hidden"')
                 .replace(/id="adminLiveBanner" class="admin-live-bar([^"]*)"/g, 'id="adminLiveBanner" class="admin-live-bar hidden"')
@@ -4102,11 +4328,11 @@
 
             document.getElementById("cloudSyncLightBtn").addEventListener("click", () => {
                 if (isCloudConnected) {
-                    showToast("متصل بقاعدة البيانات السحابية");
+                    showToast("متصل بالمنيو السحابي");
                     fetchMenuFromFirebase(false);
                 } else {
                     document.getElementById("disconnectAlertBanner").classList.remove("hidden");
-                    showToast(`منقطع: ${lastDisconnectReason}`);
+                    showToast(isAdminAuthenticated ? `منقطع: ${lastDisconnectReason}` : "تعذر الاتصال الفوري بالمنيو السحابي");
                 }
             });
 
@@ -4117,12 +4343,9 @@
 
             document.getElementById("btnCopyDisconnectReport").addEventListener("click", () => {
                 const report = buildDisconnectReportText(lastDisconnectReason, lastDisconnectCode);
-                const ta = document.createElement("textarea");
-                ta.value = report;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand("copy");
-                document.body.removeChild(ta);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(report).catch(() => {});
+                }
                 showToast("تم نسخ تقرير الانقطاع");
             });
 
@@ -4183,11 +4406,17 @@
                 const file = e.target.files?.[0];
                 if (!file) return;
                 try {
-                    pendingEditorImageBase64 = await compressImageFile(file, 420, 0.72);
+                    pendingEditorImageBase64 = await compressImageFile(file, 360, 0.68);
                     document.getElementById("editProdImgPreview").src = pendingEditorImageBase64;
                     document.getElementById("editProdImgPreviewWrap").classList.remove("hidden");
-                } catch (_) {
-                    showToast("تعذر معالجة الصورة");
+                } catch (err) {
+                    if (err?.message === "UNSUPPORTED_IMAGE_TYPE") {
+                        showToast("يرجى اختيار صورة بصيغة JPG أو PNG أو WebP فقط");
+                    } else if (err?.message === "IMAGE_TOO_LARGE") {
+                        showToast("حجم الصورة كبير جداً حتى بعد الضغط — اختر صورة أصغر");
+                    } else {
+                        showToast("تعذر معالجة الصورة");
+                    }
                 }
             });
 
@@ -4233,9 +4462,7 @@
 
                 const deltaBtn = target.closest("[data-cart-delta]");
                 if (deltaBtn) {
-                    const key = deltaBtn.getAttribute("data-cart-key");
-                    const delta = Number(deltaBtn.getAttribute("data-cart-delta"));
-                    updateCartDelta(key, delta);
+                    updateCartDelta(deltaBtn.getAttribute("data-cart-key"), Number(deltaBtn.getAttribute("data-cart-delta")));
                     return;
                 }
 
@@ -4255,8 +4482,7 @@
 
                 const riceQtyBtn = target.closest("[data-rice-qty]");
                 if (riceQtyBtn) {
-                    const d = Number(riceQtyBtn.getAttribute("data-rice-qty"));
-                    selectedRiceQty = Math.max(1, selectedRiceQty + d);
+                    selectedRiceQty = Math.max(1, selectedRiceQty + Number(riceQtyBtn.getAttribute("data-rice-qty")));
                     renderMenuContent();
                     return;
                 }
@@ -4269,8 +4495,7 @@
                     const portionLabel = selectedRicePortion === "full"
                         ? (isEn() ? EN_DICTIONARY.fullMeal : "وجبة كاملة")
                         : (isEn() ? EN_DICTIONARY.halfMeal : "نص وجبة");
-                    const riceName = trRiceType(rObj.name);
-                    addToCart(`rice:${rObj.id}:${selectedRicePortion}`, `${riceName} (${portionLabel})`, price, selectedRiceQty);
+                    addToCart(`rice:${rObj.id}:${selectedRicePortion}`, `${trRiceType(rObj.name)} (${portionLabel})`, price, selectedRiceQty);
                     selectedRiceQty = 1;
                     renderMenuContent();
                     return;
@@ -4315,12 +4540,7 @@
                     const cartLabel = isEn()
                         ? `${EN_DICTIONARY.tawasiOrderPrefix} ${trSadirSize(sz.name)} • ${trRiceType(selectedTawasiRice)} Rice • ${trChickenType(ct.name)} (${trSadirOption(opt.label)})`
                         : `توصية ${sz.name} • أرز ${selectedTawasiRice} • ${ct.name} (${opt.label})`;
-                    addToCart(
-                        `tawasi:${sz.id}:${opt.id}:${ct.id}:${selectedTawasiRice}`,
-                        cartLabel,
-                        finalPrice,
-                        1
-                    );
+                    addToCart(`tawasi:${sz.id}:${opt.id}:${ct.id}:${selectedTawasiRice}`, cartLabel, finalPrice, 1);
                     return;
                 }
 
@@ -4371,13 +4591,8 @@
                             menuState.riceConfig.items = filtered;
                             if (deletedItem && !deletedItem.isHalfRice) {
                                 const typesList = menuState.riceConfig.types || [];
-                                const matchedType = typesList.find(rt =>
-                                    rt.id === deletedItem.riceTypeId ||
-                                    String(deletedItem.name || "").includes(rt.name)
-                                );
-                                if (matchedType && typesList.length > 1) {
-                                    menuState.riceConfig.types = typesList.filter(rt => rt.id !== matchedType.id);
-                                }
+                                const matchedType = typesList.find(rt => rt.id === deletedItem.riceTypeId || String(deletedItem.name || "").includes(rt.name));
+                                if (matchedType && typesList.length > 1) menuState.riceConfig.types = typesList.filter(rt => rt.id !== matchedType.id);
                             }
                             syncRiceTypesToTawasi();
                         } else if (cat.type === "tawasi-builder") {
@@ -4445,7 +4660,7 @@
                 }
 
                 if (target.closest("#btnRenameCurrentCat")) {
-                    const newName = document.getElementById("adminRenameCatInput")?.value.trim();
+                    const newName = sanitizeTextField(document.getElementById("adminRenameCatInput")?.value, 100);
                     const cat = menuState.categories.find(c => c.id === adminSelectedCatId);
                     if (cat && newName) {
                         cat.name = newName;
@@ -4458,7 +4673,7 @@
                 }
 
                 if (target.closest("#btnAddNewCategory")) {
-                    const newName = document.getElementById("adminRenameCatInput")?.value.trim() || "قسم جديد";
+                    const newName = sanitizeTextField(document.getElementById("adminRenameCatInput")?.value, 100) || "قسم جديد";
                     const newId = "cat_" + Date.now();
                     if (!Array.isArray(menuState.categories)) menuState.categories = [];
                     menuState.categories.push({ id: newId, name: newName, type: "standard", items: [] });
@@ -4471,7 +4686,7 @@
                 }
 
                 if (target.closest("#btnAddNewRiceType")) {
-                    const riceName = document.getElementById("adminNewRiceName")?.value.trim();
+                    const riceName = sanitizeTextField(document.getElementById("adminNewRiceName")?.value, 80);
                     if (!riceName) {
                         showToast("يرجى إدخال اسم نوع الأرز أولاً");
                         return;
@@ -4500,9 +4715,7 @@
                         persistLocalMenu(true);
                         ensureValidBuilderSelections();
                         renderAll();
-                        if (!document.getElementById("adminPanelModal").classList.contains("hidden")) {
-                            renderAdminTabBody();
-                        }
+                        if (!document.getElementById("adminPanelModal").classList.contains("hidden")) renderAdminTabBody();
                         showToast(rObj.available ? `تم تفعيل «${rObj.name}» في الأرز والتواصي` : `تم إخفاء «${rObj.name}» من الأرز والتواصي`);
                     }
                     return;
@@ -4543,51 +4756,42 @@
                 if (target.closest("#btnApplyRestaurantSettings")) {
                     menuState.restaurantSettings = {
                         ...(menuState.restaurantSettings || DEFAULT_MENU_DATA.restaurantSettings),
-                        nameAr: document.getElementById("adminRestNameAr").value.trim() || "المطعم التركي - معان",
-                        nameEn: document.getElementById("adminRestNameEn").value.trim() || "ALTURKEY RESTAURANT",
-                        address: document.getElementById("adminRestAddress").value.trim() || "معان - شارع الملك حسين - بجانب بنك الإسكان",
-                        hours: document.getElementById("adminRestHours").value.trim() || "نستقبلكم من الساعة 10 صباحاً وحتى 12 منتصف الليل",
-                        whatsappNumber: document.getElementById("adminRestWa").value.trim() || "962778460333",
-                        mobilePhone: document.getElementById("adminRestMobile").value.trim() || "0778460333",
-                        landlinePhone: document.getElementById("adminRestLandline").value.trim() || "032133033",
-                        facebookUrl: document.getElementById("adminRestFb").value.trim() || "https://www.facebook.com/AlTurkiRestuarant",
-                        instagramUrl: document.getElementById("adminRestIg").value.trim() || "https://www.instagram.com/alturkeyresturant",
-                        primaryColor: document.getElementById("adminColorPrimary").value || "#5B0A0A",
-                        accentColor: document.getElementById("adminColorAccent").value || "#D4AF37",
+                        nameAr: sanitizeTextField(document.getElementById("adminRestNameAr").value, 100) || "المطعم التركي - معان",
+                        nameEn: sanitizeTextField(document.getElementById("adminRestNameEn").value, 120) || "ALTURKEY RESTAURANT",
+                        address: sanitizeTextField(document.getElementById("adminRestAddress").value, 160) || "معان - شارع الملك حسين - بجانب بنك الإسكان",
+                        hours: sanitizeTextField(document.getElementById("adminRestHours").value, 160) || "نستقبلكم من الساعة 10 صباحاً وحتى 12 منتصف الليل",
+                        whatsappNumber: normalizeJordanPhone(document.getElementById("adminRestWa").value) || "962778460333",
+                        mobilePhone: normalizeJordanPhone(document.getElementById("adminRestMobile").value) || "0778460333",
+                        landlinePhone: normalizeJordanPhone(document.getElementById("adminRestLandline").value) || "032133033",
+                        facebookUrl: isSafeExternalUrl(document.getElementById("adminRestFb").value, "https://www.facebook.com/AlTurkiRestuarant"),
+                        instagramUrl: isSafeExternalUrl(document.getElementById("adminRestIg").value, "https://www.instagram.com/alturkeyresturant"),
+                        primaryColor: /^#[0-9A-Fa-f]{6}$/.test(document.getElementById("adminColorPrimary").value) ? document.getElementById("adminColorPrimary").value : "#5B0A0A",
+                        accentColor: /^#[0-9A-Fa-f]{6}$/.test(document.getElementById("adminColorAccent").value) ? document.getElementById("adminColorAccent").value : "#D4AF37",
                         taxMode: document.getElementById("adminTaxModeSelect").value === "exclusive" ? "exclusive" : "inclusive",
                         taxVisible: document.getElementById("adminTaxVisibleSelect").value === "true",
                         taxPercent: Math.max(0, Math.min(100, parseFloat(document.getElementById("adminTaxPercentInput")?.value) || 0)),
                         applyTaxToCart: document.getElementById("adminApplyTaxToCartSelect")?.value === "true",
-                        taxInclusiveLabel: document.getElementById("adminTaxIncLabel").value.trim() || "الأسعار شاملة الضريبة",
-                        taxExclusiveLabel: document.getElementById("adminTaxExcLabel").value.trim() || "الأسعار غير شاملة الضريبة"
+                        taxInclusiveLabel: sanitizeTextField(document.getElementById("adminTaxIncLabel").value, 100) || "الأسعار شاملة الضريبة",
+                        taxExclusiveLabel: sanitizeTextField(document.getElementById("adminTaxExcLabel").value, 100) || "الأسعار غير شاملة الضريبة"
                     };
                     persistLocalMenu(true);
                     applyRestaurantBrandingAndTax();
                     renderAll();
-                    showToast("تم تطبيق إعدادات المطعم والضريبة والألوان — اضغط «حفظ التعديلات» لتثبيتها في Firebase");
+                    showToast("تم تطبيق إعدادات المطعم والضريبة والألوان — اضغط «حفظ التعديلات» لتثبيتها");
                     return;
                 }
 
                 if (target.closest("#btnAddTwChicken")) {
-                    const name = document.getElementById("adminNewTwChickenName")?.value.trim();
+                    const name = sanitizeTextField(document.getElementById("adminNewTwChickenName")?.value, 80);
                     if (name) {
                         if (!menuState.tawasiConfig) menuState.tawasiConfig = {};
-                        if (!Array.isArray(menuState.tawasiConfig.chickenTypes)) {
-                            menuState.tawasiConfig.chickenTypes = [];
-                        }
+                        if (!Array.isArray(menuState.tawasiConfig.chickenTypes)) menuState.tawasiConfig.chickenTypes = [];
                         const newChickenId = "twc_" + Date.now();
                         const priceMap = {};
                         (menuState.tawasiConfig.sizes || []).forEach(sz => {
-                            (sz.options || []).forEach(opt => {
-                                priceMap[`${sz.id}:${opt.id}`] = Number(opt.price) || 0;
-                            });
+                            (sz.options || []).forEach(opt => { priceMap[`${sz.id}:${opt.id}`] = Number(opt.price) || 0; });
                         });
-                        menuState.tawasiConfig.chickenTypes.push({
-                            id: newChickenId,
-                            name,
-                            options: priceMap,
-                            available: true
-                        });
+                        menuState.tawasiConfig.chickenTypes.push({ id: newChickenId, name, options: priceMap, available: true });
                         selectedTawasiChickenTypeId = newChickenId;
                         persistLocalMenu(true);
                         ensureValidBuilderSelections();
@@ -4602,8 +4806,7 @@
 
                 const toggleTwChickenBtn = target.closest("[data-toggle-tw-chicken]");
                 if (toggleTwChickenBtn) {
-                    const cId = toggleTwChickenBtn.getAttribute("data-toggle-tw-chicken");
-                    const ct = (menuState.tawasiConfig.chickenTypes || []).find(x => x.id === cId);
+                    const ct = (menuState.tawasiConfig.chickenTypes || []).find(x => x.id === toggleTwChickenBtn.getAttribute("data-toggle-tw-chicken"));
                     if (ct) {
                         ct.available = !ct.available;
                         persistLocalMenu(true);
@@ -4636,19 +4839,16 @@
 
                 if (target.closest("#btnAddTawasiOpt")) {
                     const szId = target.closest("#btnAddTawasiOpt").getAttribute("data-active-tw-size");
-                    const label = document.getElementById("adminNewTwLabel")?.value.trim();
+                    const label = sanitizeTextField(document.getElementById("adminNewTwLabel")?.value, 80);
                     const price = parseFloat(document.getElementById("adminNewTwPrice")?.value);
-                    const sizes = Array.isArray(menuState.tawasiConfig?.sizes) ? menuState.tawasiConfig.sizes : [];
-                    const sz = sizes.find(s => s.id === szId);
+                    const sz = (menuState.tawasiConfig?.sizes || []).find(s => s.id === szId);
                     if (sz && label && !isNaN(price) && price >= 0) {
                         if (!Array.isArray(sz.options)) sz.options = [];
                         const newOpt = { id: "tw_" + Date.now(), label, price: Number(price.toFixed(2)), available: true };
                         sz.options.push(newOpt);
                         const activePricingId = document.getElementById("adminTwPricingChickenSelect")?.value || selectedTawasiChickenTypeId;
                         const targetCt = (menuState.tawasiConfig.chickenTypes || []).find(c => c.id === activePricingId);
-                        if (targetCt) {
-                            setTawasiOptionPriceForChicken(targetCt, sz.id, newOpt.id, price);
-                        }
+                        if (targetCt) setTawasiOptionPriceForChicken(targetCt, sz.id, newOpt.id, price);
                         syncTawasiOptionToItem(sz, newOpt);
                         persistLocalMenu(true);
                         ensureValidBuilderSelections();
@@ -4709,11 +4909,11 @@
 
                 if (target.closest("#btnChangeAdminPass")) {
                     const newP = document.getElementById("adminNewPassField")?.value || "";
-                    if (newP.length < 4) {
-                        showToast("كلمة المرور يجب أن تكون 4 خانات على الأقل");
+                    if (newP.length < 6) {
+                        showToast("كلمة المرور يجب أن تكون 6 خانات على الأقل");
                         return;
                     }
-                    adminAuth.passwordHash = simpleHash(newP);
+                    adminAuth.passwordHash = await hashPasswordSha256(newP);
                     persistLocalAuth();
                     await saveAuthToFirebase();
                     document.getElementById("adminNewPassField").value = "";
@@ -4722,24 +4922,22 @@
                 }
 
                 if (target.closest("#btnSaveStaffUser")) {
-                    const sUser = (document.getElementById("staffUsernameInput")?.value || "").trim();
+                    const sUser = sanitizeTextField(document.getElementById("staffUsernameInput")?.value, 80);
                     const sPass = document.getElementById("staffNewPassField")?.value || "";
                     if (!sUser) {
                         showToast("يرجى إدخال اسم مستخدم لحساب التوفر");
                         return;
                     }
-                    if (!adminAuth.staffPasswordHash && sPass.length < 4) {
-                        showToast("يرجى إدخال كلمة مرور لا تقل عن 4 خانات لتفعيل مستخدم التوفر");
+                    if (!adminAuth.staffPasswordHash && sPass.length < 6) {
+                        showToast("يرجى إدخال كلمة مرور لا تقل عن 6 خانات لتفعيل مستخدم التوفر");
                         return;
                     }
-                    if (sPass && sPass.length < 4) {
-                        showToast("كلمة المرور الجديدة يجب أن تكون 4 خانات على الأقل");
+                    if (sPass && sPass.length < 6) {
+                        showToast("كلمة المرور الجديدة يجب أن تكون 6 خانات على الأقل");
                         return;
                     }
                     adminAuth.staffUsername = sUser;
-                    if (sPass.length >= 4) {
-                        adminAuth.staffPasswordHash = simpleHash(sPass);
-                    }
+                    if (sPass.length >= 6) adminAuth.staffPasswordHash = await hashPasswordSha256(sPass);
                     persistLocalAuth();
                     await saveAuthToFirebase();
                     renderAdminTabBody();
@@ -4789,10 +4987,10 @@
                     persistLocalMenu(true);
                     renderAll();
                 } else if (t.hasAttribute("data-rename-rice")) {
-                    const rId = t.getAttribute("data-rename-rice");
-                    const rObj = menuState.riceConfig.types.find(x => x.id === rId);
-                    if (rObj && t.value.trim()) {
-                        rObj.name = t.value.trim();
+                    const rObj = menuState.riceConfig.types.find(x => x.id === t.getAttribute("data-rename-rice"));
+                    const cleaned = sanitizeTextField(t.value, 80);
+                    if (rObj && cleaned) {
+                        rObj.name = cleaned;
                         syncRiceTypesToTawasi();
                         persistLocalMenu(true);
                         renderMenuContent();
@@ -4801,8 +4999,9 @@
                     const [szId, optId] = t.getAttribute("data-rename-tw-opt").split("|");
                     const sz = menuState.tawasiConfig.sizes.find(s => s.id === szId);
                     const opt = sz?.options.find(o => o.id === optId);
-                    if (opt && t.value.trim()) {
-                        opt.label = t.value.trim();
+                    const cleaned = sanitizeTextField(t.value, 80);
+                    if (opt && cleaned) {
+                        opt.label = cleaned;
                         syncTawasiOptionToItem(sz, opt);
                         persistLocalMenu(true);
                         renderMenuContent();
@@ -4813,10 +5012,10 @@
                     renderMenuContent();
                     renderAdminTabBody();
                 } else if (t.hasAttribute("data-rename-tw-chicken")) {
-                    const cId = t.getAttribute("data-rename-tw-chicken");
-                    const ct = (menuState.tawasiConfig.chickenTypes || []).find(x => x.id === cId);
-                    if (ct && t.value.trim()) {
-                        ct.name = t.value.trim();
+                    const ct = (menuState.tawasiConfig.chickenTypes || []).find(x => x.id === t.getAttribute("data-rename-tw-chicken"));
+                    const cleaned = sanitizeTextField(t.value, 80);
+                    if (ct && cleaned) {
+                        ct.name = cleaned;
                         persistLocalMenu(true);
                         renderMenuContent();
                     }
@@ -4829,11 +5028,8 @@
                         if (!isNaN(newPrice) && newPrice >= 0) {
                             const activePricingId = document.getElementById("adminTwPricingChickenSelect")?.value || selectedTawasiChickenTypeId;
                             const targetCt = (menuState.tawasiConfig.chickenTypes || []).find(c => c.id === activePricingId);
-                            if (targetCt) {
-                                setTawasiOptionPriceForChicken(targetCt, sz.id, opt.id, newPrice);
-                            } else {
-                                opt.price = Number(newPrice.toFixed(2));
-                            }
+                            if (targetCt) setTawasiOptionPriceForChicken(targetCt, sz.id, opt.id, newPrice);
+                            else opt.price = Number(newPrice.toFixed(2));
                             syncTawasiOptionToItem(sz, opt);
                             persistLocalMenu(true);
                             renderMenuContent();
@@ -4844,13 +5040,19 @@
                     const file = t.files?.[0];
                     if (!file) return;
                     try {
-                        menuState.customLogo = await compressImageFile(file, 300, 0.78);
+                        menuState.customLogo = await compressImageFile(file, 260, 0.72);
                         persistLocalMenu(true);
                         renderBrandLogo();
                         renderAdminTabBody();
-                        showToast("تم تحديث شعار المطعم — اضغط «حفظ التعديلات» لتثبيته في Firebase");
-                    } catch (_) {
-                        showToast("تعذر معالجة صورة الشعار");
+                        showToast("تم تحديث شعار المطعم — اضغط «حفظ التعديلات» لتثبيته");
+                    } catch (err) {
+                        if (err?.message === "UNSUPPORTED_IMAGE_TYPE") {
+                            showToast("يرجى اختيار شعار بصيغة JPG أو PNG أو WebP فقط");
+                        } else if (err?.message === "IMAGE_TOO_LARGE") {
+                            showToast("حجم الشعار كبير جداً حتى بعد الضغط");
+                        } else {
+                            showToast("تعذر معالجة صورة الشعار");
+                        }
                     }
                 }
             });
@@ -4866,15 +5068,20 @@
             bindEvents();
             renderAll();
 
-            // إعطاء الأولوية لقاعدة بيانات Firebase عند التحميل: قراءة أحدث نسخة أولاً دون الكتابة فوقها
+            ["click", "keydown", "input", "touchstart"].forEach(evtName => {
+                document.addEventListener(evtName, touchAdminActivity, { passive: true });
+            });
+
             await fetchMenuFromFirebase(false);
 
-            // التحديث الخلفي يتوقف مؤقتاً أثناء فتح لوحة الإدارة أو وجود تعديلات لم تُحفظ بعد
             setInterval(() => {
-                if (!isAdminEditingActive()) {
-                    fetchMenuFromFirebase(true);
+                if (isAdminAuthenticated && (Date.now() - lastAdminActivityAt > SECURITY_CONFIG.SESSION_IDLE_TIMEOUT_MS)) {
+                    logoutAdmin();
+                    showToast("تم تسجيل الخروج تلقائياً لانتهاء مدة الجلسة وحماية الحساب");
+                    return;
                 }
-            }, 25000);
+                if (!isAdminEditingActive()) fetchMenuFromFirebase(true);
+            }, 15000);
         });
     </script>
 </body>
