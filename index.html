@@ -1503,8 +1503,8 @@
             </div>
             <div class="modal-body">
                 <div class="admin-tabs">
-                    <button type="button" class="admin-tab-btn active" data-admin-tab="categories">الأقسام</button>
-                    <button type="button" class="admin-tab-btn" data-admin-tab="items">المنتجات</button>
+                    <button type="button" class="admin-tab-btn" data-admin-tab="categories">الأقسام</button>
+                    <button type="button" class="admin-tab-btn active" data-admin-tab="items">المنتجات</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="rice">إدارة الأرز</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="tawasi">إدارة التواصي</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="addons">إدارة الإضافات</button>
@@ -1513,145 +1513,376 @@
                     <button type="button" class="admin-tab-btn" data-admin-tab="security">الأمان</button>
                 </div>
                 <div id="adminTabContent">
-                    <div class="admin-row" style="margin-bottom:10px;background:#FFFDF9;flex-direction:column;align-items:stretch;gap:8px;">
-                        <div style="font-weight:900;color:var(--maroon-dark);font-size:0.88rem;">إضافة قسم جديد أو إعادة تسمية / حذف القسم المحدد (#2)</div>
-                        <div style="display:flex;gap:6px;flex:1;min-width:180px;flex-wrap:wrap;">
-                            <input type="text" id="adminRenameCatInput" class="form-control" style="flex:1;min-width:160px;" value="المشاوي" placeholder="اسم القسم أو اسم القسم الجديد">
-                            <button type="button" id="btnRenameCurrentCat" class="btn-primary-maroon">تسمية القسم</button>
-                            <button type="button" id="btnAddNewCategory" class="btn-sm-action btn-toggle-on">+ قسم جديد</button>
-                            <button type="button" id="btnDeleteCurrentCat" class="btn-sm-action btn-delete">حذف القسم</button>
+                
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px;">
+                    <div style="flex:1;min-width:180px;">
+                        <label class="form-label">اختر القسم لعرض وإدارة منتجاته</label>
+                        <select id="adminCatPicker" class="form-control"><option value="meals">1. الوجبات (أصناف)</option><option value="grills" selected="">2. المشاوي (أصناف)</option><option value="chicken">3. الدجاج (أصناف)</option><option value="rice">4. الأرز ساده (أرز)</option><option value="tawasi">5. التواصي (تواصي)</option><option value="sandwiches">6. السندويشات (أصناف)</option><option value="appetizers">7. المقبلات (أصناف)</option><option value="soups">8. الشوربات (أصناف)</option><option value="drinks">9. المشروبات (أصناف)</option></select>
+                    </div>
+                    <button type="button" class="btn-primary-maroon" data-open-prod-add="grills">+ إضافة صنف جديد</button>
+                </div>
+                <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:8px;">منتجات قسم «المشاوي» (ترتيب القسم: #2 • العدد: 20):</div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">كيلو مشاوي مشكل</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1 كيلو • 15.00 د.أ</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g1|-1" disabled="">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g1|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g1">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g1">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g1">حذف</button>
                         </div>
                     </div>
-                    <div style="background:#FFFDF9;border:1.5px solid var(--border);border-radius:12px;padding:10px;">
-                        <div style="font-weight:900;color:var(--maroon-dark);font-size:0.88rem;margin-bottom:8px;">↕️ ترتيب الأقسام وإدارتها (9 أقسام)</div>
-                        <div style="display:flex;flex-direction:column;gap:6px;">
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">1</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="meals">الوجبات</button>
-                                <span class="item-unit" style="margin-bottom:0;">6 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="meals|-1" disabled="" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="meals|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="meals" title="نقل إلى ترتيب محدد">
-                                    <option value="0" selected="">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option>
-                                </select>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">نص كيلو مشاوي مشكل</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1/2 كيلو • 7.50 د.أ</div>
                             </div>
                         </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFBEB;border-color:var(--gold);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">2</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="grills">المشاوي</button>
-                                <span class="item-unit" style="margin-bottom:0;">17 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="grills|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="grills|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="grills" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1" selected="">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option>
-                                </select>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g2|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g2|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g2">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g2">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g2">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">ربع كيلو مشاوي مشكل</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1/4 كيلو • 3.75 د.أ</div>
                             </div>
                         </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">3</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="chicken">الدجاج</button>
-                                <span class="item-unit" style="margin-bottom:0;">6 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="chicken|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="chicken|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="chicken" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2" selected="">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option>
-                                </select>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g3|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g3|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g3">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g3">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g3">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">ربع ونص مشاوي مشكل</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">وقية ونصف • 5.50 د.أ</div>
                             </div>
                         </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">4</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="rice">الأرز ساده</button>
-                                <span class="item-unit" style="margin-bottom:0;">أرز</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="rice|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="rice|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="rice" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3" selected="">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option>
-                                </select>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g4|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g4|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g4">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g4">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g4">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">كيلو كباب</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1 كيلو • 14.00 د.أ</div>
                             </div>
                         </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">5</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="tawasi">التواصي</button>
-                                <span class="item-unit" style="margin-bottom:0;">تواصي</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="tawasi|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="tawasi|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="tawasi" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4" selected="">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option>
-                                </select>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g5|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g5|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g5">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g5">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g5">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">نص كيلو كباب</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1/2 كيلو • 7.00 د.أ</div>
                             </div>
                         </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">6</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="sandwiches">السندويشات</button>
-                                <span class="item-unit" style="margin-bottom:0;">7 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="sandwiches|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="sandwiches|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="sandwiches" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5" selected="">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8">#9</option>
-                                </select>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g6|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g6|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g6">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g6">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g6">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">ربع كيلو كباب</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1/4 كيلو • 3.50 د.أ</div>
                             </div>
                         </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">7</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="appetizers">المقبلات</button>
-                                <span class="item-unit" style="margin-bottom:0;">9 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="appetizers|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="appetizers|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="appetizers" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6" selected="">#7</option><option value="7">#8</option><option value="8">#9</option>
-                                </select>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g7|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g7|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g7">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g7">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g7">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">ربع ونص كباب</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">وقية ونصف • 5.00 د.أ</div>
                             </div>
                         </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">8</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="soups">الشوربات</button>
-                                <span class="item-unit" style="margin-bottom:0;">7 منتج</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="soups|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="soups|1" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="soups" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7" selected="">#8</option><option value="8">#9</option>
-                                </select>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g8|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g8|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g8">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g8">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g8">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">كيلو شيش طاووق</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1 كيلو • 14.00 د.أ</div>
                             </div>
                         </div>
-                        <div class="admin-row" style="padding:8px 11px;background:#FFFFFF;border-color:var(--border);">
-                            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-                                <span class="step-badge" style="width:22px;height:22px;font-size:0.74rem;">9</span>
-                                <button type="button" style="font-weight:900;font-size:0.86rem;color:var(--maroon-dark);text-align:right;" data-pick-admin-cat="drinks">المشروبات</button>
-                                <span class="item-unit" style="margin-bottom:0;">4 منتج</span>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g9|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g9|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g9">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g9">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g9">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">نص كيلو شيش طاووق</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1/2 كيلو • 7.00 د.أ</div>
                             </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="drinks|-1" title="نقل لأعلى">↑</button>
-                                <button type="button" class="btn-sm-action btn-edit" data-move-cat="drinks|1" disabled="" title="نقل لأسفل">↓</button>
-                                <select class="form-control" style="width:auto;padding:4px 8px;font-size:0.76rem;" data-set-cat-pos="drinks" title="نقل إلى ترتيب محدد">
-                                    <option value="0">#1</option><option value="1">#2</option><option value="2">#3</option><option value="3">#4</option><option value="4">#5</option><option value="5">#6</option><option value="6">#7</option><option value="7">#8</option><option value="8" selected="">#9</option>
-                                </select>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g10|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g10|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g10">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g10">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g10">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">ربع كيلو شيش طاووق</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1/4 كيلو • 3.50 د.أ</div>
                             </div>
-                        </div></div>
-                    </div></div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g11|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g11|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g11">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g11">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g11">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">ربع ونص شيش طاووق</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">وقية ونصف • 5.00 د.أ</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g12|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g12|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g12">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g12">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g12">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">كيلو شقف</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1 كيلو • 16.00 د.أ</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g13|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g13|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g13">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g13">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g13">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">نص كيلو شقف</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1/2 كيلو • 8.00 د.أ</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g14|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g14|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g14">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g14">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g14">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">ربع كيلو شقف</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">1/4 كيلو • 4.00 د.أ</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g15|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g15|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g15">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g15">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g15">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">ربع ونص شقف</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">وقيه ونص • 5.50 د.أ</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g16|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|g16|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|g16">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|g16">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|g16">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">بصل</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">سيخ • 0.35 د.أ</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|item_1796630882938_973|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|item_1796630882938_973|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|item_1796630882938_973">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|item_1796630882938_973">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|item_1796630882938_973">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">بندوره</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">سيخ • 0.35 د.أ</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|item_1796631178827_837|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|item_1796631178827_837|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|item_1796631178827_837">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|item_1796631178827_837">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|item_1796631178827_837">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">فلفل</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">سيخ • 0.35 د.أ</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|item_1796631463427_791|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|item_1796631463427_791|1">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|item_1796631463427_791">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|item_1796631463427_791">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|item_1796631463427_791">حذف</button>
+                        </div>
+                    </div>
+                    <div class="admin-row">
+                        <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
+                            
+                            <div>
+                                <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">بطاطا مقليه</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">صحن • 0.70 د.أ</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|item_1796631640378_528|-1">↑</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-move-item="grills|item_1796631640378_528|1" disabled="">↓</button>
+                                <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="grills|item_1796631640378_528">تعديل</button>
+                            
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-toggle-item-avail="grills|item_1796631640378_528">متوفر</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-item="grills|item_1796631640378_528">حذف</button>
+                        </div>
+                    </div></div></div>
             </div>
         </div>
     </div>
@@ -1834,30 +2065,6 @@
             "type": "standard"
         },
         {
-            "addons": [
-                {
-                    "available": true,
-                    "id": "onion",
-                    "nameAr": "بصل مشوي",
-                    "nameEn": "Grilled Onion",
-                    "price": 0.35
-                },
-                {
-                    "available": true,
-                    "id": "tomato",
-                    "nameAr": "بندورة مشوية",
-                    "nameEn": "Grilled Tomato",
-                    "price": 0.35
-                },
-                {
-                    "available": true,
-                    "id": "pepper",
-                    "nameAr": "فلفل مشوي",
-                    "nameEn": "Grilled Pepper",
-                    "price": 0.35
-                }
-            ],
-            "addonsMigrated": true,
             "id": "grills",
             "items": [
                 {
@@ -2006,6 +2213,33 @@
                 },
                 {
                     "available": true,
+                    "desc": "سيخ خضار مشوي",
+                    "id": "item_1796630882938_973",
+                    "image": "",
+                    "name": "بصل",
+                    "price": 0.35,
+                    "unit": "سيخ"
+                },
+                {
+                    "available": true,
+                    "desc": "خضار مشوية على الفحم",
+                    "id": "item_1796631178827_837",
+                    "image": "",
+                    "name": "بندوره",
+                    "price": 0.35,
+                    "unit": "سيخ"
+                },
+                {
+                    "available": true,
+                    "desc": "خضار مشوية على الفحم",
+                    "id": "item_1796631463427_791",
+                    "image": "",
+                    "name": "فلفل",
+                    "price": 0.35,
+                    "unit": "سيخ"
+                },
+                {
+                    "available": true,
                     "desc": "بطاطا طازجة مقليه",
                     "id": "item_1796631640378_528",
                     "image": "",
@@ -2018,30 +2252,6 @@
             "type": "standard"
         },
         {
-            "addons": [
-                {
-                    "available": true,
-                    "id": "onion",
-                    "nameAr": "بصل مشوي",
-                    "nameEn": "Grilled Onion",
-                    "price": 0.35
-                },
-                {
-                    "available": true,
-                    "id": "tomato",
-                    "nameAr": "بندورة مشوية",
-                    "nameEn": "Grilled Tomato",
-                    "price": 0.35
-                },
-                {
-                    "available": true,
-                    "id": "pepper",
-                    "nameAr": "فلفل مشوي",
-                    "nameEn": "Grilled Pepper",
-                    "price": 0.35
-                }
-            ],
-            "addonsMigrated": true,
             "id": "chicken",
             "items": [
                 {
@@ -2091,11 +2301,37 @@
                 },
                 {
                     "available": true,
+                    "desc": "خضار مشوية على الفحم",
+                    "id": "item_1796631519426_299",
+                    "image": "",
+                    "name": "بصل",
+                    "price": 0.35,
+                    "unit": "سيخ مشوي"
+                },
+                {
+                    "available": true,
+                    "desc": "خضار مشوية على الفحم",
+                    "id": "item_1796631535506_861",
+                    "image": "",
+                    "name": "بندوره",
+                    "price": 0.35,
+                    "unit": "سيخ مشوي"
+                },
+                {
+                    "available": true,
+                    "desc": "خضار مشوية على الفحم",
+                    "id": "item_1796631555042_465",
+                    "image": "",
+                    "name": "فلفل",
+                    "price": 0.35,
+                    "unit": "سيخ مشوي"
+                },
+                {
+                    "available": true,
                     "desc": "بطاطا طازجه مقليه",
                     "id": "item_1796631598226_428",
                     "image": "",
                     "name": "بطاطا مقليه",
-                    "noAddons": true,
                     "price": 0.7,
                     "unit": "صحن"
                 }
@@ -2817,8 +3053,23 @@
             }
         ]
     },
-    "updatedAt": 1796638339462
+    "updatedAt": 1796631738427
 };
+
+        /* =====================================================================
+           4. APPLICATION STATE & HELPERS
+        ===================================================================== */
+        function deepClone(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        let menuState = deepClone(DEFAULT_MENU_DATA);
+        let adminAuth = {
+            passwordHash: null,
+            staffUsername: "staff@alturkey.maan",
+            staffAltUsername: "staff",
+            staffPasswordHash: null
+        };
         let cart = [];
         let currentPageIndex = 0;
         let searchQuery = "";
@@ -5628,15 +5879,15 @@
 
             let sourceHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
             sourceHtml = sourceHtml
-                .replace(/id="disconnectAlertBanner" class="disconnect-alert-banner hidden"]*"/g, 'id="disconnectAlertBanner" class="disconnect-alert-banner hidden"')
-                .replace(/id="adminLiveBanner" class="admin-live-bar hidden"]*"/g, 'id="adminLiveBanner" class="admin-live-bar hidden"')
-                .replace(/id="floatingCartBar" class="floating-cart-bar hidden"]*"/g, 'id="floatingCartBar" class="floating-cart-bar hidden"')
-                .replace(/id="addonsModal" class="modal-backdrop hidden"]*"/g, 'id="addonsModal" class="modal-backdrop hidden"')
-                .replace(/id="cartModal" class="modal-backdrop hidden"]*"/g, 'id="cartModal" class="modal-backdrop hidden"')
-                .replace(/id="adminLoginModal" class="modal-backdrop hidden"]*"/g, 'id="adminLoginModal" class="modal-backdrop hidden"')
-                .replace(/id="adminPanelModal" class="modal-backdrop hidden"]*"/g, 'id="adminPanelModal" class="modal-backdrop hidden"')
-                .replace(/id="productEditorModal" class="modal-backdrop elevated hidden"]*"/g, 'id="productEditorModal" class="modal-backdrop elevated hidden"')
-                .replace(/id="toastBox" class="toast hidden"]*"/g, 'id="toastBox" class="toast hidden"');
+                .replace(/id="disconnectAlertBanner" class="disconnect-alert-banner[^"]*"/g, 'id="disconnectAlertBanner" class="disconnect-alert-banner hidden"')
+                .replace(/id="adminLiveBanner" class="admin-live-bar[^"]*"/g, 'id="adminLiveBanner" class="admin-live-bar hidden"')
+                .replace(/id="floatingCartBar" class="floating-cart-bar[^"]*"/g, 'id="floatingCartBar" class="floating-cart-bar hidden"')
+                .replace(/id="addonsModal" class="modal-backdrop[^"]*"/g, 'id="addonsModal" class="modal-backdrop hidden"')
+                .replace(/id="cartModal" class="modal-backdrop[^"]*"/g, 'id="cartModal" class="modal-backdrop hidden"')
+                .replace(/id="adminLoginModal" class="modal-backdrop[^"]*"/g, 'id="adminLoginModal" class="modal-backdrop hidden"')
+                .replace(/id="adminPanelModal" class="modal-backdrop[^"]*"/g, 'id="adminPanelModal" class="modal-backdrop hidden"')
+                .replace(/id="productEditorModal" class="modal-backdrop elevated[^"]*"/g, 'id="productEditorModal" class="modal-backdrop elevated hidden"')
+                .replace(/id="toastBox" class="toast[^"]*"/g, 'id="toastBox" class="toast hidden"');
 
             const serializedMenu = JSON.stringify(cleanMenuState, null, 4).replace(/<\//g, "<\\/");
             const replaced = sourceHtml.replace(
@@ -6553,4 +6804,4 @@
         });
     </script>
 
-<div id="aiFabShadowRoot" data-fab-type="react" style="opacity: 1;"></div></body></html>
+</body><div id="aiFabShadowRoot" data-fab-type="react" style="opacity: 1;"></div></html>
