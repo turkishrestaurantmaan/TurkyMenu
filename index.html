@@ -1474,8 +1474,8 @@
             <div class="modal-body">
                 <p id="adminLoginHint" style="font-size:0.83rem;color:var(--muted);font-weight:700;">أدخل اسم المستخدم وكلمة المرور (حساب المدير أو حساب توفر المنتجات: staff@alturkey.maan).</p>
                 <div class="form-group">
-                    <label class="form-label" for="adminUserInput">اسم المستخدم</label>
-                    <input type="text" id="adminUserInput" class="form-control" value="admin@alturkey.maan">
+                    <label class="form-label" for="adminUserInput">البريد الإلكتروني</label>
+                    <input type="email" id="adminUserInput" class="form-control" dir="ltr" style="text-align:right;" autocomplete="username" placeholder="example@email.com">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="adminPassInput">كلمة المرور</label>
@@ -4336,18 +4336,6 @@
                 isFirebaseSyncInFlight = false;
             }
 
-            if (!isBackground && !adminAuth.passwordHash) {
-                try {
-                    const aRes = await fetch(`${FIREBASE_AUTH_ENDPOINT}?t=${Date.now()}`, { cache: "no-store" });
-                    if (aRes.ok) {
-                        const aData = await aRes.json();
-                        if (aData && aData.passwordHash) {
-                            adminAuth = { ...adminAuth, ...aData };
-                            persistLocalAuth();
-                        }
-                    }
-                } catch (_) {}
-            }
         }
 
         async function saveMenuToFirebase(showSuccess = true, isInitialSeed = false) {
@@ -4368,9 +4356,19 @@
                 return false;
             }
 
+            let authQuery = "";
+            const idToken = await getFirebaseIdToken();
+            if (idToken) {
+                authQuery = `&auth=${encodeURIComponent(idToken)}`;
+            } else if (!isInitialSeed) {
+                hasUnsavedAdminChanges = true;
+                if (showSuccess) showToast("⚠️ انتهت جلسة الدخول. سجّل الدخول للإدارة من جديد ثم اضغط حفظ التعديلات.");
+                return false;
+            }
+
             isFirebaseSyncInFlight = true;
             try {
-                const res = await fetch(`${FIREBASE_MENU_ENDPOINT}?t=${Date.now()}`, {
+                const res = await fetch(`${FIREBASE_MENU_ENDPOINT}?t=${Date.now()}${authQuery}`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: payload
@@ -4407,26 +4405,79 @@
             }
         }
 
-        async function fetchCloudAuth() {
+        /* =====================================================================
+           FIREBASE AUTHENTICATION (REST) — تسجيل دخول الإدارة بحساب Firebase
+        ===================================================================== */
+        const FIREBASE_API_KEY = "AIzaSyAJhgN2LvKJTzCLbEBr5w5v7eL2MZFP-Zw";
+        const FIREBASE_ADMIN_UID = "T2F8DAurG0cM9aQIhG06DpcmumO2";
+        // معرّفات (UID) حسابات "توفر المنتجات فقط" (اختياري): أنشئ المستخدم في Firebase ثم ضع الـ UID هنا وفي قواعد قاعدة البيانات
+        const FIREBASE_STAFF_UIDS = [];
+
+        let fbIdToken = null;
+        let fbRefreshToken = null;
+        let fbTokenExpiresAt = 0;
+
+        async function firebaseSignIn(email, password) {
+            let res;
             try {
-                const aRes = await fetch(`${FIREBASE_AUTH_ENDPOINT}?t=${Date.now()}`, { cache: "no-store" });
-                if (!aRes.ok) return null;
-                const aData = await aRes.json();
-                return (aData && typeof aData === "object") ? aData : null;
+                res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password, returnSecureToken: true })
+                });
+            } catch (_) {
+                const netErr = new Error("NETWORK");
+                netErr.code = "NETWORK";
+                throw netErr;
+            }
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const err = new Error(data?.error?.message || "AUTH_ERROR");
+                err.code = data?.error?.message || "AUTH_ERROR";
+                throw err;
+            }
+            fbIdToken = data.idToken;
+            fbRefreshToken = data.refreshToken;
+            fbTokenExpiresAt = Date.now() + ((Number(data.expiresIn) || 3600) * 1000) - 60000;
+            return data;
+        }
+
+        async function getFirebaseIdToken() {
+            if (!fbIdToken) return null;
+            if (Date.now() < fbTokenExpiresAt) return fbIdToken;
+            if (!fbRefreshToken) return null;
+            try {
+                const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(fbRefreshToken)}`
+                });
+                const d = await res.json();
+                if (!res.ok || !d.id_token) return null;
+                fbIdToken = d.id_token;
+                fbRefreshToken = d.refresh_token || fbRefreshToken;
+                fbTokenExpiresAt = Date.now() + ((Number(d.expires_in) || 3600) * 1000) - 60000;
+                return fbIdToken;
             } catch (_) {
                 return null;
             }
         }
 
-        async function saveAuthToFirebase() {
-            if (!adminAuth.passwordHash) return;
-            try {
-                await fetch(`${FIREBASE_AUTH_ENDPOINT}?t=${Date.now()}`, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(adminAuth)
-                });
-            } catch (_) {}
+        function firebaseSignOut() {
+            fbIdToken = null;
+            fbRefreshToken = null;
+            fbTokenExpiresAt = 0;
+        }
+
+        function mapFirebaseAuthError(code) {
+            const c = String(code || "");
+            if (c === "NETWORK") return "تعذر الاتصال بخدمة تسجيل الدخول. تأكد من الإنترنت وحاول مجدداً.";
+            if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL|MISSING_PASSWORD/.test(c)) return "البريد الإلكتروني أو كلمة المرور غير صحيحة";
+            if (/TOO_MANY_ATTEMPTS/.test(c)) return "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً (حماية Firebase).";
+            if (/USER_DISABLED/.test(c)) return "هذا الحساب معطّل في Firebase";
+            if (/OPERATION_NOT_ALLOWED/.test(c)) return "تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase";
+            if (/API.?KEY/i.test(c)) return "مفتاح Firebase غير صالح أو عليه قيود تمنع هذا الموقع";
+            return "تعذر تسجيل الدخول: " + c;
         }
 
         /* =====================================================================
@@ -5037,17 +5088,13 @@
             }
             const hint = document.getElementById("adminLoginHint");
             const confirmGrp = document.getElementById("adminConfirmPassGroup");
-            document.getElementById("adminUserInput").value = "admin@alturkey.maan";
+            let lastEmail = "";
+            try { lastEmail = localStorage.getItem("alturkey_maan_admin_email") || ""; } catch (_) {}
+            document.getElementById("adminUserInput").value = lastEmail;
             document.getElementById("adminPassInput").value = "";
             document.getElementById("adminPassConfirmInput").value = "";
-
-            if (!adminAuth.passwordHash) {
-                hint.textContent = "أهلاً بك! لم يتم تعيين كلمة مرور للإدارة بعد. أدخل كلمة المرور التي تريد اعتمادها الآن.";
-                confirmGrp.classList.remove("hidden");
-            } else {
-                hint.textContent = `أدخل اسم المستخدم وكلمة المرور (حساب المدير أو حساب توفر المنتجات: ${adminAuth.staffUsername || "staff@alturkey.maan"}).`;
-                confirmGrp.classList.add("hidden");
-            }
+            confirmGrp.classList.add("hidden");
+            hint.textContent = "سجّل الدخول بحساب الإدارة (البريد الإلكتروني وكلمة المرور).";
             document.getElementById("adminLoginModal").classList.remove("hidden");
         }
 
@@ -5059,93 +5106,50 @@
                 return;
             }
 
-            const rawUser = sanitizeTextField(document.getElementById("adminUserInput").value, 80);
-            const user = rawUser.toLowerCase();
+            const email = sanitizeTextField(document.getElementById("adminUserInput").value, 120).trim().toLowerCase();
             const pass = document.getElementById("adminPassInput").value;
-            const confirmPass = document.getElementById("adminPassConfirmInput").value;
-
-            const staffUser = String(adminAuth.staffUsername || "staff@alturkey.maan").trim().toLowerCase();
-            const staffAlt = String(adminAuth.staffAltUsername || "staff").trim().toLowerCase();
-            const isStaffUser = user === staffUser || (staffAlt && user === staffAlt);
-            const isFullAdminUser = user === "admin@alturkey.maan" || user === "admin";
-
-            if (!isFullAdminUser && !isStaffUser) {
-                failedLoginAttempts++;
-                if (failedLoginAttempts >= SECURITY_CONFIG.MAX_LOGIN_ATTEMPTS) {
-                    loginLockedUntil = Date.now() + SECURITY_CONFIG.LOCKOUT_DURATION_MS;
-                    failedLoginAttempts = 0;
-                }
-                showToast("اسم المستخدم غير صحيح");
-                return;
-            }
-            if (!pass || pass.length < 6) {
-                showToast("يرجى إدخال كلمة مرور لا تقل عن 6 خانات");
+            if (!email || !pass) {
+                showToast("يرجى إدخال البريد الإلكتروني وكلمة المرور");
                 return;
             }
 
-            const passHash = await hashPasswordSha256(pass);
-
-            if (isStaffUser) {
-                if (!adminAuth.staffPasswordHash) {
-                    showToast("لم يتم تفعيل كلمة مرور مستخدم التوفر بعد. يرجى ضبطها من تبويب الأمان بحساب المدير.");
-                    return;
-                }
-                if (passHash !== adminAuth.staffPasswordHash) {
-                    // قد تكون النسخة المحلية قديمة: نتحقق من السحابة قبل الرفض
-                    const cloudStaff = await fetchCloudAuth();
-                    if (cloudStaff && cloudStaff.staffPasswordHash && cloudStaff.staffPasswordHash === passHash) {
-                        adminAuth = { ...adminAuth, ...cloudStaff };
-                        persistLocalAuth();
-                    }
-                }
-                if (passHash !== adminAuth.staffPasswordHash) {
+            const submitBtn = document.getElementById("btnSubmitAdminLogin");
+            submitBtn.disabled = true;
+            let data;
+            try {
+                data = await firebaseSignIn(email, pass);
+            } catch (err) {
+                if (err.code !== "NETWORK") {
                     failedLoginAttempts++;
                     if (failedLoginAttempts >= SECURITY_CONFIG.MAX_LOGIN_ATTEMPTS) {
                         loginLockedUntil = Date.now() + SECURITY_CONFIG.LOCKOUT_DURATION_MS;
                         failedLoginAttempts = 0;
                     }
-                    showToast("كلمة مرور مستخدم التوفر غير صحيحة");
-                    return;
                 }
-                failedLoginAttempts = 0;
-                isAdminAuthenticated = true;
-                currentAdminRole = "availability";
-                currentAdminLabel = rawUser || adminAuth.staffUsername || "staff@alturkey.maan";
-                activeAdminTab = "items";
-            } else {
-                if (!adminAuth.passwordHash) {
-                    if (pass !== confirmPass) {
-                        showToast("كلمتا المرور غير متطابقتين");
-                        return;
-                    }
-                    adminAuth.passwordHash = passHash;
-                    persistLocalAuth();
-                    await saveAuthToFirebase();
-                    showToast("تم اعتماد كلمة مرور الإدارة بنجاح");
-                } else {
-                    if (passHash !== adminAuth.passwordHash) {
-                        // قد تكون النسخة المحلية قديمة: نتحقق من السحابة قبل الرفض
-                        const cloudAdmin = await fetchCloudAuth();
-                        if (cloudAdmin && cloudAdmin.passwordHash && cloudAdmin.passwordHash === passHash) {
-                            adminAuth = { ...adminAuth, ...cloudAdmin };
-                            persistLocalAuth();
-                        }
-                    }
-                    if (passHash !== adminAuth.passwordHash) {
-                        failedLoginAttempts++;
-                        if (failedLoginAttempts >= SECURITY_CONFIG.MAX_LOGIN_ATTEMPTS) {
-                            loginLockedUntil = Date.now() + SECURITY_CONFIG.LOCKOUT_DURATION_MS;
-                            failedLoginAttempts = 0;
-                        }
-                        showToast("كلمة المرور غير صحيحة");
-                        return;
-                    }
-                }
-                failedLoginAttempts = 0;
-                isAdminAuthenticated = true;
-                currentAdminRole = "full";
-                currentAdminLabel = rawUser || "admin@alturkey.maan";
+                showToast(mapFirebaseAuthError(err.code));
+                return;
+            } finally {
+                submitBtn.disabled = false;
             }
+
+            const uid = data.localId;
+            let role = null;
+            if (uid === FIREBASE_ADMIN_UID) role = "full";
+            else if (FIREBASE_STAFF_UIDS.includes(uid)) role = "availability";
+
+            if (!role) {
+                firebaseSignOut();
+                showToast("هذا الحساب غير مصرّح له بالدخول إلى لوحة الإدارة");
+                return;
+            }
+
+            failedLoginAttempts = 0;
+            isAdminAuthenticated = true;
+            currentAdminRole = role;
+            currentAdminLabel = email;
+            if (role === "availability") activeAdminTab = "items";
+            try { localStorage.setItem("alturkey_maan_admin_email", email); } catch (_) {}
+            document.getElementById("adminPassInput").value = "";
 
             touchAdminActivity();
             document.getElementById("adminAccountLabel").textContent =
@@ -5159,10 +5163,11 @@
         }
 
         function logoutAdmin() {
+            firebaseSignOut();
             isAdminAuthenticated = false;
             hasUnsavedAdminChanges = false;
             currentAdminRole = "full";
-            currentAdminLabel = "admin@alturkey.maan";
+            currentAdminLabel = "";
             document.getElementById("adminLiveBanner").classList.add("hidden");
             document.getElementById("adminPanelModal").classList.add("hidden");
             renderAll();
@@ -5170,7 +5175,7 @@
         }
 
         function openAdminPanelModal() {
-            if (currentAdminRole === "availability" && !["items", "rice", "tawasi"].includes(activeAdminTab)) {
+            if (currentAdminRole === "availability" && !["items", "rice", "tawasi", "addons"].includes(activeAdminTab)) {
                 activeAdminTab = "items";
             }
             document.getElementById("adminPanelModal").classList.remove("hidden");
@@ -5605,36 +5610,16 @@
                     renderAdminTabBody();
                     return;
                 }
-                const staffUserVal = adminAuth.staffUsername || "staff@alturkey.maan";
-                const staffStatusText = adminAuth.staffPasswordHash
-                    ? "مفعّل (صلاحية إخفاء/إظهار توفر المنتجات فقط)"
-                    : "غير مفعّل بعد — أدخل كلمة مرور لتفعيل حساب التوفر";
-
                 container.innerHTML = `
-                <div class="form-group">
-                    <label class="form-label" for="adminNewPassField">تغيير كلمة مرور المدير الرئيسي</label>
-                    <input type="password" id="adminNewPassField" class="form-control" placeholder="أدخل كلمة المرور الجديدة (6 خانات على الأقل)" />
-                </div>
-                <button type="button" id="btnChangeAdminPass" class="btn-primary-maroon" style="margin-top:8px;">تحديث كلمة مرور المدير</button>
-
-                <div class="admin-row" style="margin-top:14px;background:#FFFDF9;flex-direction:column;align-items:stretch;gap:10px;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-                        <span style="font-weight:900;color:var(--maroon-dark);">مستخدم صلاحية توفر المنتجات فقط (إخفاء / متوفر)</span>
-                        <span class="unavail-tag" style="background:${adminAuth.staffPasswordHash ? "#DCFCE7" : "#FEF3C7"};color:${adminAuth.staffPasswordHash ? "#166534" : "#92400E"};">${escapeHtml(staffStatusText)}</span>
+                <div class="admin-row" style="flex-direction:column;align-items:stretch;gap:10px;background:#FFFDF9;">
+                    <div style="font-weight:900;color:var(--maroon-dark);">🔐 الدخول عبر حساب Firebase</div>
+                    <div style="font-size:0.84rem;color:var(--muted);font-weight:700;line-height:1.8;">
+                        الحساب الحالي: <b dir="ltr">${escapeHtml(currentAdminLabel)}</b><br>
+                        حفظ التعديلات على السحابة يتطلب هذه الجلسة، وتنتهي الجلسة تلقائياً بعد 30 دقيقة من عدم النشاط.<br>
+                        لتغيير كلمة المرور: أرسل رابط إعادة التعيين إلى بريد الحساب ثم افتح الرابط من البريد.
                     </div>
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label class="form-label" for="staffUsernameInput">اسم مستخدم حساب التوفر</label>
-                            <input type="text" id="staffUsernameInput" class="form-control" dir="ltr" value="${escapeHtml(staffUserVal)}" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="staffNewPassField">كلمة مرور حساب التوفر (6 خانات فأكثر)</label>
-                            <input type="password" id="staffNewPassField" class="form-control" placeholder="أدخل أو غيّر كلمة مرور مستخدم التوفر" />
-                        </div>
-                    </div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <button type="button" id="btnSaveStaffUser" class="btn-primary-maroon">حفظ وتفعيل مستخدم التوفر</button>
-                        ${adminAuth.staffPasswordHash ? `<button type="button" id="btnDisableStaffUser" class="btn-sm-action btn-delete">تعطيل مستخدم التوفر</button>` : ""}
+                    <div>
+                        <button type="button" id="btnSendPassReset" class="btn-primary-maroon">إرسال رابط إعادة تعيين كلمة المرور</button>
                     </div>
                 </div>`;
             }
@@ -6560,50 +6545,19 @@
                     return;
                 }
 
-                if (target.closest("#btnChangeAdminPass")) {
-                    const newP = document.getElementById("adminNewPassField")?.value || "";
-                    if (newP.length < 6) {
-                        showToast("كلمة المرور يجب أن تكون 6 خانات على الأقل");
-                        return;
+                if (target.closest("#btnSendPassReset")) {
+                    if (currentAdminRole !== "full" || !currentAdminLabel) return;
+                    try {
+                        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ requestType: "PASSWORD_RESET", email: currentAdminLabel })
+                        });
+                        showToast(res.ok ? "تم إرسال رابط إعادة التعيين إلى بريد الحساب" : "تعذر إرسال الرابط، حاول لاحقاً");
+                    } catch (_) {
+                        showToast("تعذر الاتصال بالخدمة");
                     }
-                    adminAuth.passwordHash = await hashPasswordSha256(newP);
-                    persistLocalAuth();
-                    await saveAuthToFirebase();
-                    document.getElementById("adminNewPassField").value = "";
-                    showToast("تم تحديث كلمة مرور الإدارة بنجاح");
                     return;
-                }
-
-                if (target.closest("#btnSaveStaffUser")) {
-                    const sUser = sanitizeTextField(document.getElementById("staffUsernameInput")?.value, 80);
-                    const sPass = document.getElementById("staffNewPassField")?.value || "";
-                    if (!sUser) {
-                        showToast("يرجى إدخال اسم مستخدم لحساب التوفر");
-                        return;
-                    }
-                    if (!adminAuth.staffPasswordHash && sPass.length < 6) {
-                        showToast("يرجى إدخال كلمة مرور لا تقل عن 6 خانات لتفعيل مستخدم التوفر");
-                        return;
-                    }
-                    if (sPass && sPass.length < 6) {
-                        showToast("كلمة المرور الجديدة يجب أن تكون 6 خانات على الأقل");
-                        return;
-                    }
-                    adminAuth.staffUsername = sUser;
-                    if (sPass.length >= 6) adminAuth.staffPasswordHash = await hashPasswordSha256(sPass);
-                    persistLocalAuth();
-                    await saveAuthToFirebase();
-                    renderAdminTabBody();
-                    showToast(`تم حفظ وتفعيل مستخدم التوفر «${sUser}»`);
-                    return;
-                }
-
-                if (target.closest("#btnDisableStaffUser")) {
-                    adminAuth.staffPasswordHash = null;
-                    persistLocalAuth();
-                    await saveAuthToFirebase();
-                    renderAdminTabBody();
-                    showToast("تم تعطيل مستخدم صلاحية التوفر");
                 }
             });
 
