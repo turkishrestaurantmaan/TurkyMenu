@@ -3,6 +3,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>المطعم التركي - معان | ALTURKEY RESTAURANT</title>
+<meta name="description" content="المطعم التركي - معان: مطعم مأكولات شرقية ومشاوي بجميع أنواعها">
+<meta name="theme-color" content="#5b0a0a">
+<meta property="og:type" content="restaurant.restaurant">
+<meta property="og:locale" content="ar_JO">
+<meta property="og:site_name" content="المطعم التركي - معان">
+<meta property="og:title" content="المطعم التركي - معان | ALTURKEY RESTAURANT">
+<meta property="og:description" content="المطعم التركي - معان: مطعم مأكولات شرقية ومشاوي بجميع أنواعها">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="المطعم التركي - معان | ALTURKEY RESTAURANT">
+<meta name="twitter:description" content="المطعم التركي - معان: مطعم مأكولات شرقية ومشاوي بجميع أنواعها">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"المطعم التركي - معان","alternateName":"ALTURKEY RESTAURANT","description":"مطعم مأكولات شرقية ومشاوي بجميع أنواعها","servesCuisine":["مأكولات شرقية","مشاوي"],"address":{"@type":"PostalAddress","streetAddress":"شارع الملك حسين - بجانب بنك الإسكان","addressLocality":"معان","addressCountry":"JO"},"telephone":"+96232133033","openingHours":"Mo-Su 10:00-24:00","sameAs":["https://www.facebook.com/AlTurkiRestuarant","https://www.instagram.com/alturkeyresturant"]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
            1. BRAND DESIGN TOKENS & SYSTEM FONTS (SELF-CONTAINED, ZERO CDN)
@@ -332,11 +348,31 @@
             letter-spacing: -0.3px;
         }
 
+        /* خط اسم المطعم بالعربية (للتغيير: استبدل Aref Ruqaa باسم خط آخر هنا وفي رابط الخط بالأعلى) */
+        html[lang="ar"] .brand-title {
+            font-family: "Aref Ruqaa", "Amiri", "Traditional Arabic", serif;
+            font-weight: 700;
+            font-size: clamp(2rem, 6.5vw, 3rem);
+            letter-spacing: 0;
+            line-height: 1.5;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
         .brand-subtitle {
             font-size: 0.88rem;
             font-weight: 700;
             color: #F8E8C8;
         }
+
+        .open-status {
+            margin-top: 8px;
+            padding: 5px 18px;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 0.86rem;
+        }
+        .open-status.is-open { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+        .open-status.is-closed { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
 
         .info-grid {
             display: grid;
@@ -1197,6 +1233,8 @@
                     <div class="info-chip" id="heroHoursChip">🕙 نستقبلكم من الساعة 10 صباحاً وحتى 12 منتصف الليل</div>
                 </div>
 
+                <div id="heroOpenStatus" class="open-status hidden"></div>
+
                 <div class="social-action-row" id="heroSocialRow">
                 <a href="tel:032133033" class="social-btn social-landline"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"></path></svg><span>أرضي: 032133033</span></a>
                 <a href="tel:0778460333" class="social-btn social-call"><svg class="brand-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"></path></svg><span>موبايل: 0778460333</span></a>
@@ -1411,6 +1449,10 @@
                         <span id="modalCartTaxPercentLabel" style="font-weight:800;color:var(--maroon);">قيمة الضريبة:</span>
                         <span id="modalCartTaxAmount" style="font-size:0.95rem;font-weight:900;color:var(--maroon);">0.00 د.أ</span>
                     </div>
+                    <div id="modalCartDeliveryRow" class="hidden" style="display:flex;align-items:center;justify-content:space-between;">
+                        <span id="modalCartDeliveryLabel" style="font-weight:800;color:var(--maroon);">أجرة التوصيل:</span>
+                        <span id="modalCartDeliveryAmount" style="font-size:0.95rem;font-weight:900;color:var(--maroon);">0.00 د.أ</span>
+                    </div>
                     <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px dashed var(--gold);padding-top:6px;">
                         <span style="font-weight:900;color:var(--maroon-dark);">المجموع النهائي:</span>
                         <span id="modalCartTotal" style="font-size:1.18rem;font-weight:900;color:var(--maroon);">0.00 د.أ</span>
@@ -1438,7 +1480,16 @@
                     </div>
                 </div>
 
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:800;color:var(--muted);cursor:pointer;margin-bottom:8px;">
+                    <input type="checkbox" id="custRemember" checked>
+                    <span id="custRememberLabel">احفظ اسمي ورقمي على هذا الجهاز للطلب القادم</span>
+                </label>
+
                 <div id="deliveryAddressSection" style="display:flex;flex-direction:column;gap:10px;">
+                    <div id="zoneGroup" class="form-group hidden">
+                        <label class="form-label" for="custZone" id="custZoneLabel">منطقة التوصيل <span class="req-star">*</span></label>
+                        <select id="custZone" class="form-control"></select>
+                    </div>
                     <div class="form-group">
                         <label class="form-label" for="custArea">العنوان التفصيلي في معان <span class="req-star">*</span></label>
                         <input type="text" id="custArea" class="form-control" placeholder="مثال: وسط البلد، حي الطور، الشامية، قرب..." required="">
@@ -1459,6 +1510,7 @@
                     <textarea id="custNotes" rows="2" class="form-control" placeholder="أي ملاحظات خاصة بالتحضير أو التوصيل..."></textarea>
                 </div>
 
+                <div id="closedOrderNotice" class="delivery-notice-box hidden" style="background:#FEE2E2;color:#991B1B;border-color:#FCA5A5;margin-bottom:8px;"></div>
                 <button type="button" id="btnSubmitWhatsapp" class="btn-whatsapp-submit">📲 إرسال الطلب الآن عبر واتساب (0778460333)</button>
             </div>
         </div>
@@ -4440,6 +4492,7 @@
                     (cat.items || []).forEach(it => { m["i|" + cat.id + "|" + it.id] = !!it.available; });
                 }
             });
+            ((menu.riceConfig && menu.riceConfig.types) || []).forEach(rt => { m["r|" + rt.id] = !!rt.available; });
             return m;
         }
 
@@ -4496,6 +4549,13 @@
                 const verifiedCats = {};
                 for (const [key, value] of changes) {
                     const parts = key.split("|");
+                    if (parts[0] === "r") {
+                        const ti = (menuState.riceConfig.types || []).findIndex(t => t.id === parts[1]);
+                        if (ti < 0 || (await getJson(`riceConfig/types/${ti}/id`)) !== parts[1]) { mismatch = true; break; }
+                        await putJson(`riceConfig/types/${ti}/available`, !!value);
+                        cloudAvailabilitySnapshot[key] = value;
+                        continue;
+                    }
                     const catId = parts[1];
                     const ci = menuState.categories.findIndex(c => c.id === catId);
                     if (ci < 0) { mismatch = true; break; }
@@ -4539,6 +4599,230 @@
                     saveAvailabilityAsStaff(false);
                 }
             }
+        }
+
+        /* =====================================================================
+           الدوام (مفتوح/مغلق) + أجرة التوصيل حسب المنطقة + حفظ بيانات الزبون + سجل الطلبات
+        ===================================================================== */
+        function getOpsSettings() {
+            const rs = menuState.restaurantSettings || {};
+            const zones = (Array.isArray(rs.deliveryZones) ? rs.deliveryZones : [])
+                .filter(z => z && z.id && z.name)
+                .map(z => ({
+                    id: String(z.id),
+                    name: String(z.name),
+                    fee: Math.max(0, Number(z.fee) || 0),
+                    minOrder: (z.minOrder === undefined || z.minOrder === null || z.minOrder === "") ? null : Math.max(0, Number(z.minOrder) || 0)
+                }));
+            return {
+                openTime: /^\d{2}:\d{2}$/.test(rs.openTime || "") ? rs.openTime : "10:00",
+                closeTime: /^\d{2}:\d{2}$/.test(rs.closeTime || "") ? rs.closeTime : "00:00",
+                manualClosed: !!rs.manualClosed,
+                blockOrdersWhenClosed: rs.blockOrdersWhenClosed !== false,
+                minDeliveryOrder: Math.max(0, Number(rs.minDeliveryOrder) || 0),
+                deliveryZones: zones
+            };
+        }
+
+        function ammanParts(ts) {
+            const d = ts === undefined ? new Date() : new Date(ts);
+            try {
+                const parts = new Intl.DateTimeFormat("en-GB", {
+                    timeZone: "Asia/Amman", year: "numeric", month: "2-digit", day: "2-digit",
+                    hour: "2-digit", minute: "2-digit", hour12: false
+                }).formatToParts(d);
+                const get = t => parts.find(x => x.type === t).value;
+                return { y: get("year"), mo: get("month"), d: get("day"), h: Number(get("hour")) % 24, mi: Number(get("minute")) };
+            } catch (_) {
+                return { y: String(d.getFullYear()), mo: String(d.getMonth() + 1).padStart(2, "0"), d: String(d.getDate()).padStart(2, "0"), h: d.getHours(), mi: d.getMinutes() };
+            }
+        }
+
+        function timeToMin(t) {
+            const [h, m] = String(t).split(":").map(Number);
+            return (h || 0) * 60 + (m || 0);
+        }
+
+        function getOpenStatus(nowMin) {
+            const ops = getOpsSettings();
+            if (nowMin === undefined) { const a = ammanParts(); nowMin = a.h * 60 + a.mi; }
+            if (ops.manualClosed) return { open: false, reason: "manual", ops };
+            const o = timeToMin(ops.openTime), c = timeToMin(ops.closeTime);
+            let open;
+            if (o === c) open = true;
+            else if (o < c) open = nowMin >= o && nowMin < c;
+            else open = nowMin >= o || nowMin < c;
+            return { open, reason: open ? "" : "hours", ops };
+        }
+
+        function formatClock(t, en) {
+            if (t === "00:00") return en ? "midnight" : "منتصف الليل";
+            const [h, m] = String(t).split(":").map(Number);
+            const h12 = (h % 12) || 12;
+            const mm = String(m || 0).padStart(2, "0");
+            return en ? `${h12}:${mm} ${h < 12 ? "AM" : "PM"}` : `${h12}:${mm} ${h < 12 ? "ص" : "م"}`;
+        }
+
+        function isOrderingBlockedNow() {
+            const st = getOpenStatus();
+            return !st.open && st.ops.blockOrdersWhenClosed;
+        }
+
+        function renderOpenStatus() {
+            const st = getOpenStatus();
+            const ops = st.ops;
+            const en = isEn();
+            const el = document.getElementById("heroOpenStatus");
+            if (el) {
+                el.classList.remove("hidden");
+                el.classList.toggle("is-open", st.open);
+                el.classList.toggle("is-closed", !st.open);
+                el.textContent = st.open
+                    ? (en ? `🟢 Open now — until ${formatClock(ops.closeTime, true)}` : `🟢 مفتوح الآن — حتى ${formatClock(ops.closeTime, false)}`)
+                    : st.reason === "manual"
+                        ? (en ? "🔴 Temporarily closed" : "🔴 مغلق مؤقتاً")
+                        : (en ? `🔴 Closed now — opens at ${formatClock(ops.openTime, true)}` : `🔴 مغلق الآن — نفتح الساعة ${formatClock(ops.openTime, false)}`);
+            }
+            const blocked = !st.open && ops.blockOrdersWhenClosed;
+            const notice = document.getElementById("closedOrderNotice");
+            if (notice) {
+                notice.classList.toggle("hidden", !blocked);
+                notice.textContent = en
+                    ? "The restaurant is closed now — orders cannot be sent until we open."
+                    : "المطعم مغلق حالياً، لا يمكن إرسال الطلبات حتى موعد الافتتاح.";
+            }
+            const btn = document.getElementById("btnSubmitWhatsapp");
+            if (btn) btn.disabled = blocked;
+        }
+
+        function getSelectedZone() {
+            const sel = document.getElementById("custZone");
+            if (!sel || orderType !== "delivery") return null;
+            return getOpsSettings().deliveryZones.find(z => z.id === sel.value) || null;
+        }
+
+        function computeCheckout(subtotalAmt) {
+            const totals = calculateCartTotals(subtotalAmt);
+            const ops = getOpsSettings();
+            const zonesOn = ops.deliveryZones.length > 0;
+            const zone = (orderType === "delivery" && zonesOn) ? getSelectedZone() : null;
+            const deliveryFee = zone ? zone.fee : 0;
+            const minOrder = orderType === "delivery"
+                ? ((zone && zone.minOrder !== null) ? zone.minOrder : ops.minDeliveryOrder)
+                : 0;
+            const belowMin = orderType === "delivery" && minOrder > 0 && totals.subtotal < minOrder - 0.0001;
+            return {
+                totals, zonesOn, zone, deliveryFee, minOrder, belowMin,
+                remaining: belowMin ? Number((minOrder - totals.subtotal).toFixed(2)) : 0,
+                finalTotal: Number((totals.grandTotal + deliveryFee).toFixed(2))
+            };
+        }
+
+        function renderCheckoutExtras(co) {
+            const en = isEn();
+            const ops = getOpsSettings();
+
+            const sel = document.getElementById("custZone");
+            const grp = document.getElementById("zoneGroup");
+            if (sel && grp) {
+                grp.classList.toggle("hidden", !co.zonesOn);
+                const sig = JSON.stringify([ops.deliveryZones, en]);
+                if (sel.dataset.sig !== sig) {
+                    const prev = sel.value;
+                    sel.innerHTML = `<option value="">${en ? "Select delivery zone" : "اختر منطقة التوصيل"}</option>` +
+                        ops.deliveryZones.map(z => `<option value="${escapeHtml(z.id)}">${escapeHtml(en ? autoTranslateArToEn(z.name) : z.name)} — ${formatPrice(z.fee)}</option>`).join("");
+                    sel.dataset.sig = sig;
+                    if (ops.deliveryZones.some(z => z.id === prev)) sel.value = prev;
+                }
+                const zl = document.getElementById("custZoneLabel");
+                if (zl) zl.innerHTML = `${en ? "Delivery zone" : "منطقة التوصيل"} <span class="req-star">*</span>`;
+            }
+
+            const rl = document.getElementById("custRememberLabel");
+            if (rl) rl.textContent = en ? "Remember my name and phone on this device for next time" : "احفظ اسمي ورقمي على هذا الجهاز للطلب القادم";
+
+            const row = document.getElementById("modalCartDeliveryRow");
+            if (row) {
+                const show = orderType === "delivery" && !!co.zone;
+                row.classList.toggle("hidden", !show);
+                if (show) {
+                    document.getElementById("modalCartDeliveryLabel").textContent = en ? "Delivery fee:" : "أجرة التوصيل:";
+                    document.getElementById("modalCartDeliveryAmount").textContent = formatPrice(co.deliveryFee);
+                }
+            }
+
+            const dn = document.getElementById("deliveryFeeNotice");
+            if (dn && orderType === "delivery") {
+                if (co.zonesOn) {
+                    let txt;
+                    if (!co.zone) {
+                        txt = en ? "Select your delivery zone to see the delivery fee." : "اختر منطقة التوصيل لمعرفة أجرة التوصيل.";
+                        if (co.minOrder > 0) txt += en ? ` Minimum delivery order: ${formatPrice(co.minOrder)}.` : ` الحد الأدنى لطلبات التوصيل: ${formatPrice(co.minOrder)}.`;
+                    } else {
+                        txt = en ? `Delivery fee: ${formatPrice(co.deliveryFee)}` : `أجرة التوصيل: ${formatPrice(co.deliveryFee)}`;
+                        if (co.minOrder > 0) txt += en ? ` • Minimum order: ${formatPrice(co.minOrder)}` : ` • الحد الأدنى للطلب: ${formatPrice(co.minOrder)}`;
+                    }
+                    if (co.belowMin && cart.length) txt += en ? ` ⚠️ Add ${formatPrice(co.remaining)} more to reach the minimum.` : ` ⚠️ أضف ${formatPrice(co.remaining)} للوصول للحد الأدنى.`;
+                    dn.textContent = txt;
+                } else if (co.minOrder > 0) {
+                    dn.textContent = (en ? EN_DICTIONARY.deliveryFeeNotice : "أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان") +
+                        (en ? ` • Minimum delivery order: ${formatPrice(co.minOrder)}` : ` • الحد الأدنى لطلبات التوصيل: ${formatPrice(co.minOrder)}`);
+                }
+            }
+        }
+
+        const CUSTOMER_STORAGE_KEY = "alturkey_maan_customer_v1";
+
+        function prefillSavedCustomer() {
+            try {
+                const raw = localStorage.getItem(CUSTOMER_STORAGE_KEY);
+                if (!raw) return;
+                const c = JSON.parse(raw);
+                const nameEl = document.getElementById("custName");
+                const phoneEl = document.getElementById("custPhone");
+                if (c && typeof c.name === "string" && nameEl && !nameEl.value) nameEl.value = c.name.slice(0, 100);
+                if (c && typeof c.phone === "string" && phoneEl && !phoneEl.value) phoneEl.value = c.phone.slice(0, 20);
+            } catch (_) {}
+        }
+
+        function saveCustomerIfRequested(name, phone) {
+            try {
+                const cb = document.getElementById("custRemember");
+                if (cb && !cb.checked) { localStorage.removeItem(CUSTOMER_STORAGE_KEY); return; }
+                localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify({ name, phone }));
+            } catch (_) {}
+        }
+
+        function resolveArabicLineName(c) {
+            const m = /^([^:|]+):([^~]+)(?:~(.*))?$/.exec(String(c.key || ""));
+            if (m) {
+                const cat = (menuState.categories || []).find(x => x.id === m[1]);
+                const item = cat && getCategoryItemsList(cat).find(i => i.id === m[2]);
+                if (item && item.name) {
+                    let nm = item.name;
+                    if (m[3]) {
+                        const parts = m[3].split(",").map(pr => {
+                            const [aid, q] = pr.split("-");
+                            const a = (cat.addons || []).find(x => x.id === aid);
+                            return a ? (Number(q) > 1 ? `${a.nameAr} ×${q}` : a.nameAr) : null;
+                        }).filter(Boolean);
+                        if (parts.length) nm += " + " + parts.join("، ");
+                    }
+                    return nm;
+                }
+            }
+            return c.name;
+        }
+
+        function logOrderToFirebase(record) {
+            try {
+                fetch(`${FIREBASE_DB_URL}/orders.json`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(record),
+                    keepalive: true
+                }).catch(() => {});
+            } catch (_) {}
         }
 
         /* =====================================================================
@@ -4960,13 +5244,15 @@
             const totalQty = cart.reduce((sum, c) => sum + c.qty, 0);
             const subtotalAmt = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
             const totals = calculateCartTotals(subtotalAmt);
+            const co = computeCheckout(subtotalAmt);
 
             document.getElementById("headerCartBadge").textContent = totalQty;
             document.getElementById("headerCartTotal").textContent = formatPrice(totals.grandTotal);
             document.getElementById("floatCartCount").textContent = totalQty;
             document.getElementById("floatCartTotal").textContent = formatPrice(totals.grandTotal);
             document.getElementById("modalCartSubtotal").textContent = formatPrice(totals.subtotal);
-            document.getElementById("modalCartTotal").textContent = formatPrice(totals.grandTotal);
+            document.getElementById("modalCartTotal").textContent = formatPrice(co.finalTotal);
+            renderCheckoutExtras(co);
 
             if (floatBar) floatBar.classList.toggle("hidden", totalQty === 0);
 
@@ -5007,6 +5293,7 @@
             updatePagerBars();
             renderMenuContent();
             renderCartUI();
+            renderOpenStatus();
         }
 
         /* =====================================================================
@@ -5034,6 +5321,11 @@
             const en = isEn();
             if (!cart.length) {
                 showToast(EN_DICTIONARY.emptyCartToast());
+                return;
+            }
+
+            if (isOrderingBlockedNow()) {
+                showToast(en ? "The restaurant is closed now — orders cannot be sent until we open." : "المطعم مغلق حالياً، لا يمكن إرسال الطلبات حتى موعد الافتتاح.");
                 return;
             }
 
@@ -5075,6 +5367,20 @@
 
             const totalAmt = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
             const totals = calculateCartTotals(totalAmt);
+            const co = computeCheckout(totalAmt);
+
+            if (orderType === "delivery" && co.zonesOn && !co.zone) {
+                const zoneEl = document.getElementById("custZone");
+                if (zoneEl) { zoneEl.classList.add("field-invalid"); zoneEl.focus(); }
+                showToast(en ? "Please select your delivery zone" : "يرجى اختيار منطقة التوصيل");
+                return;
+            }
+            if (co.belowMin) {
+                showToast(en
+                    ? `Minimum order for delivery is ${formatPrice(co.minOrder)} (add ${formatPrice(co.remaining)} more)`
+                    : `الحد الأدنى لطلبات التوصيل ${formatPrice(co.minOrder)} (يلزمك إضافة ${formatPrice(co.remaining)})`);
+                return;
+            }
             const orderTypeText = en
                 ? (orderType === "delivery" ? "Home Delivery" : "Restaurant Pickup")
                 : (orderType === "delivery" ? "توصيل للمنزل" : "استلام من المطعم (سفري)");
@@ -5095,6 +5401,7 @@
                 ];
 
             if (orderType === "delivery") {
+                if (co.zone) lines.push(en ? `• Delivery Zone: ${autoTranslateArToEn(co.zone.name)}` : `• منطقة التوصيل: ${co.zone.name}`);
                 lines.push(en ? `• Address: ${area}` : `• العنوان: ${area}`);
                 if (rawMapInput) {
                     if (isSafeMapsUrl(rawMapInput)) {
@@ -5115,19 +5422,47 @@
             });
 
             lines.push("------------------------");
-            if (isCartTaxRateApplied()) {
+            if (isCartTaxRateApplied() || co.zone) {
                 lines.push(en ? `• Subtotal: ${formatPrice(totals.subtotal)}` : `• مجموع الأصناف: ${formatPrice(totals.subtotal)}`);
+            }
+            if (isCartTaxRateApplied()) {
                 lines.push(en ? `• Tax (${totals.rate}%): ${formatPrice(totals.taxAmount)}` : `• الضريبة (${totals.rate}%): ${formatPrice(totals.taxAmount)}`);
             }
-            lines.push(en ? `*Grand Total: ${formatPrice(totals.grandTotal)}*` : `*المجموع النهائي: ${formatPrice(totals.grandTotal)}*`);
+            if (co.zone) {
+                lines.push(en ? `• Delivery Fee: ${formatPrice(co.deliveryFee)}` : `• أجرة التوصيل: ${formatPrice(co.deliveryFee)}`);
+            }
+            lines.push(en ? `*Grand Total: ${formatPrice(co.finalTotal)}*` : `*المجموع النهائي: ${formatPrice(co.finalTotal)}*`);
             if (rs.taxVisible !== false) lines.push(`*(${getActiveTaxText()})*`);
-            if (orderType === "delivery") {
+            if (orderType === "delivery" && !co.zone) {
                 lines.push(en ? "*(Delivery fee will be added to the invoice later based on address)*" : "*(أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان)*");
             }
             if (notes) lines.push(en ? `• Notes: ${notes}` : `• ملاحظات: ${notes}`);
 
             const waDigits = normalizeJordanPhone(rs.whatsappNumber || "962778460333");
             const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(lines.join("\n"))}`;
+            const safeMap = rawMapInput && (isSafeMapsUrl(rawMapInput) || !/^https?:\/\//i.test(rawMapInput)) ? rawMapInput : "";
+            logOrderToFirebase({
+                createdAt: Date.now(),
+                type: orderType === "delivery" ? "delivery" : "pickup",
+                lang: en ? "en" : "ar",
+                name,
+                phone: normalizedPhone,
+                zone: co.zone ? String(co.zone.name).slice(0, 100) : "",
+                area: orderType === "delivery" ? area : "",
+                mapLink: orderType === "delivery" ? safeMap : "",
+                notes,
+                items: cart.map(c => ({
+                    name: String(resolveArabicLineName(c) || c.name).slice(0, 300),
+                    qty: Number(c.qty) || 1,
+                    price: Number(Number(c.price).toFixed(2))
+                })),
+                subtotal: totals.subtotal,
+                tax: totals.taxAmount,
+                deliveryFee: co.deliveryFee,
+                total: co.finalTotal
+            });
+            saveCustomerIfRequested(name, normalizedPhone);
+
             window.open(waUrl, "_blank", "noopener,noreferrer");
 
             // تصفير السلة بعد إرسال الطلب
@@ -5156,6 +5491,7 @@
             document.getElementById("btnOrderTypePickup").classList.toggle("selected", orderType === "pickup");
             document.getElementById("deliveryAddressSection").classList.toggle("hidden", orderType !== "delivery");
             document.getElementById("deliveryFeeNotice").classList.toggle("hidden", orderType !== "delivery");
+            renderAll();
         }
 
         async function detectCustomerGoogleLocation() {
@@ -5177,48 +5513,38 @@
                 showToast(en ? EN_DICTIONARY.geoFoundToast : "تم تحديد الموقع وإرفاق رابط خرائط Google");
             };
 
-            const fallbackByNetworkIp = async () => {
-                try {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 4500);
-                    const res = await fetch("https://ipapi.co/json/", { signal: controller.signal });
-                    clearTimeout(timer);
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data && typeof data.latitude === "number" && typeof data.longitude === "number") {
-                            applyCoords(data.latitude, data.longitude, en ? "Approximate via Network" : "تقريبي عبر الشبكة - مناسب للكمبيوتر");
-                            return true;
-                        }
-                    }
-                } catch (_) {}
-                return false;
-            };
-
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    pos => applyCoords(pos.coords.latitude, pos.coords.longitude, en ? "GPS / Browser" : "GPS / المتصفح"),
-                    async () => {
-                        const ipOk = await fallbackByNetworkIp();
-                        btn.disabled = false;
-                        btn.textContent = en ? EN_DICTIONARY.autoGeoBtn : "📍 تحديد موقعي تلقائياً / عبر خرائط Google";
-                        if (!ipOk) {
-                            statusEl.textContent = en ? EN_DICTIONARY.geoNoGpsStatus : "ملاحظة: على أجهزة الكمبيوتر بدون GPS يمكنك كتابة العنوان أو لصق رابط خرائط Google يدوياً.";
-                            statusEl.classList.remove("hidden");
-                            showToast(en ? EN_DICTIONARY.geoNoGpsToast : "لا يوجد GPS على هذا الجهاز؛ يمكنك كتابة الموقع أو لصق رابط Google Maps يدوياً");
-                        }
-                    },
-                    { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
-                );
-            } else {
-                const ipOk = await fallbackByNetworkIp();
+            const resetBtn = () => {
                 btn.disabled = false;
                 btn.textContent = en ? EN_DICTIONARY.autoGeoBtn : "📍 تحديد موقعي تلقائياً / عبر خرائط Google";
-                if (!ipOk) {
-                    statusEl.textContent = en ? EN_DICTIONARY.geoNoGpsStatus : "يمكنك كتابة وصف موقعك أو لصق رابط خرائط Google يدوياً.";
-                    statusEl.classList.remove("hidden");
-                    showToast(en ? EN_DICTIONARY.geoNoGpsToast : "يمكنك كتابة العنوان أو لصق رابط موقع Google Maps يدوياً");
-                }
+            };
+            const showGeoError = msg => {
+                resetBtn();
+                statusEl.textContent = msg;
+                statusEl.style.color = "var(--maroon)";
+                statusEl.classList.remove("hidden");
+                showToast(msg);
+            };
+
+            if (!navigator.geolocation || window.isSecureContext === false) {
+                showGeoError(en
+                    ? "Location (GPS) is not available on this device or connection. Please type your address or paste a Google Maps link."
+                    : "خدمة تحديد الموقع (GPS) غير متاحة على هذا الجهاز أو الاتصال. اكتب العنوان أو الصق رابط خرائط Google.");
+                return;
             }
+
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    statusEl.style.color = "";
+                    applyCoords(pos.coords.latitude, pos.coords.longitude, "GPS");
+                },
+                err => {
+                    const denied = err && err.code === 1;
+                    showGeoError(denied
+                        ? (en ? "Location permission was denied. Allow location access in your browser settings, or type your address." : "تم رفض إذن الموقع. اسمح للمتصفح باستخدام الموقع من الإعدادات، أو اكتب عنوانك يدوياً.")
+                        : (en ? "Could not get your location. Make sure GPS is turned on and try again, or type your address." : "تعذر تحديد موقعك. تأكد من تشغيل GPS وحاول مجدداً، أو اكتب عنوانك يدوياً."));
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+            );
         }
 
         /* =====================================================================
@@ -5318,7 +5644,7 @@
         }
 
         function openAdminPanelModal() {
-            if (currentAdminRole === "availability" && !["items"].includes(activeAdminTab)) {
+            if (currentAdminRole === "availability" && !["items", "rice"].includes(activeAdminTab)) {
                 activeAdminTab = "items";
             }
             document.getElementById("adminPanelModal").classList.remove("hidden");
@@ -5329,7 +5655,7 @@
             const isAvailabilityOnly = currentAdminRole === "availability";
             document.querySelectorAll(".admin-tab-btn").forEach(btn => {
                 const tabName = btn.dataset.adminTab;
-                const hiddenForStaff = isAvailabilityOnly && !["items"].includes(tabName);
+                const hiddenForStaff = isAvailabilityOnly && !["items", "rice"].includes(tabName);
                 btn.classList.toggle("hidden", hiddenForStaff);
                 btn.classList.toggle("active", !hiddenForStaff && tabName === activeAdminTab);
             });
@@ -5421,7 +5747,7 @@
                     </div>`).join("");
 
                 container.innerHTML = `
-                ${isAvailabilityOnly ? `<div class="delivery-notice-box" style="margin-bottom:10px;">صلاحية الموظف: يمكنك فقط إخفاء أو إظهار المنتجات، وإخفاء قسم كامل أو إظهاره. تُحفظ التغييرات تلقائياً وتظهر للزبائن خلال لحظات.</div>` : ""}
+                ${isAvailabilityOnly ? `<div class="delivery-notice-box" style="margin-bottom:10px;">صلاحية الموظف: يمكنك فقط إخفاء أو إظهار المنتجات وأنواع الأرز، وإخفاء قسم كامل أو إظهاره. تُحفظ التغييرات تلقائياً وتظهر للزبائن خلال لحظات.</div>` : ""}
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px;">
                     <div style="flex:1;min-width:180px;">
                         <label class="form-label">اختر القسم لعرض وإدارة منتجاته</label>
@@ -6071,6 +6397,9 @@
             ["custName", "custPhone", "custArea"].forEach(id => {
                 document.getElementById(id).addEventListener("input", e => e.target.classList.remove("field-invalid"));
             });
+            prefillSavedCustomer();
+            renderOpenStatus();
+            setInterval(renderOpenStatus, 60000);
 
             const searchInput = document.getElementById("menuSearchInput");
             const clearSearchBtn = document.getElementById("btnClearSearch");
@@ -6522,6 +6851,7 @@
                         renderAll();
                         if (!document.getElementById("adminPanelModal").classList.contains("hidden")) renderAdminTabBody();
                         showToast(rObj.available ? `تم تفعيل «${rObj.name}» في الأرز والتواصي` : `تم إخفاء «${rObj.name}» من الأرز والتواصي`);
+                        if (currentAdminRole === "availability") await saveMenuToFirebase(true);
                     }
                     return;
                 }
@@ -6750,6 +7080,9 @@
                         renderAdminTabBody();
                         showToast(`تم نقل «${moved.name}» إلى الترتيب #${targetIdx + 1}`);
                     }
+                } else if (t.id === "custZone") {
+                    t.classList.remove("field-invalid");
+                    renderCartUI();
                 } else if (t.id === "adminAddonsCatPicker") {
                     adminAddonsCatId = t.value;
                     renderAdminTabBody();
