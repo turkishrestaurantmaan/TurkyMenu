@@ -4327,6 +4327,7 @@
                     ensureValidBuilderSelections();
                     applyRestaurantBrandingAndTax();
                     renderBrandLogo();
+                    captureAvailabilitySnapshot();
                     renderAll();
                 }
             } catch (err) {
@@ -4342,6 +4343,10 @@
             if (!isInitialSeed && !isAdminAuthenticated) {
                 if (showSuccess) showToast("⚠️ يجب تسجيل الدخول للإدارة لحفظ التعديلات على السحابة");
                 return false;
+            }
+
+            if (!isInitialSeed && currentAdminRole === "availability") {
+                return await saveAvailabilityAsStaff(showSuccess);
             }
 
             menuState.updatedAt = Date.now();
@@ -4406,12 +4411,143 @@
         }
 
         /* =====================================================================
+           إخفاء الأقسام + حفظ صلاحية الموظف (توفر المنتجات / إخفاء الأقسام فقط)
+        ===================================================================== */
+        function isCatVisibleToViewer(cat) {
+            return !!cat && (!cat.hidden || isAdminAuthenticated);
+        }
+
+        function getVisibleCategoryIndexes() {
+            const cats = menuState.categories || [];
+            const vis = [];
+            cats.forEach((c, i) => { if (isCatVisibleToViewer(c)) vis.push(i); });
+            return vis.length ? vis : cats.map((_, i) => i);
+        }
+
+        function normalizeCurrentPage() {
+            const vis = getVisibleCategoryIndexes();
+            if (!vis.includes(currentPageIndex)) currentPageIndex = vis.length ? vis[0] : 0;
+        }
+
+        let cloudAvailabilitySnapshot = null;
+        let staffSavePending = false;
+
+        function buildAvailabilityMap(menu) {
+            const m = {};
+            (menu.categories || []).forEach(cat => {
+                m["c|" + cat.id] = !!cat.hidden;
+                if (cat.type === "standard") {
+                    (cat.items || []).forEach(it => { m["i|" + cat.id + "|" + it.id] = !!it.available; });
+                }
+            });
+            return m;
+        }
+
+        function captureAvailabilitySnapshot() {
+            cloudAvailabilitySnapshot = buildAvailabilityMap(menuState);
+        }
+
+        // الموظف لا يرسل المنيو كاملاً: يرسل فقط حقول (available / hidden) المتغيرة، وقواعد Firebase تقيّده بها
+        async function saveAvailabilityAsStaff(showSuccess = true) {
+            const token = await getFirebaseIdToken();
+            if (!token) {
+                hasUnsavedAdminChanges = true;
+                if (showSuccess) showToast("⚠️ انتهت جلسة الدخول. سجّل الدخول من جديد ثم أعد المحاولة.");
+                return false;
+            }
+            if (!cloudAvailabilitySnapshot) {
+                if (showSuccess) showToast("⚠️ تعذر قراءة آخر نسخة من السحابة. حدّث الصفحة ثم أعد المحاولة.");
+                return false;
+            }
+            if (isFirebaseSyncInFlight) {
+                staffSavePending = true;
+                return false;
+            }
+
+            const current = buildAvailabilityMap(menuState);
+            const changes = Object.keys(current)
+                .filter(k => k in cloudAvailabilitySnapshot && cloudAvailabilitySnapshot[k] !== current[k])
+                .map(k => [k, current[k]]);
+
+            if (!changes.length) {
+                hasUnsavedAdminChanges = false;
+                if (showSuccess) showToast("لا توجد تغييرات لحفظها");
+                return true;
+            }
+
+            const base = `${FIREBASE_DB_URL}/menuData`;
+            const getJson = async path => {
+                const r = await fetch(`${base}/${path}.json?t=${Date.now()}`, { cache: "no-store" });
+                if (!r.ok) throw new Error("HTTP " + r.status);
+                return r.json();
+            };
+            const putJson = async (path, value) => {
+                const r = await fetch(`${base}/${path}.json?auth=${encodeURIComponent(token)}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(value)
+                });
+                if (!r.ok) throw new Error("HTTP " + r.status);
+            };
+
+            isFirebaseSyncInFlight = true;
+            let mismatch = false;
+            try {
+                const verifiedCats = {};
+                for (const [key, value] of changes) {
+                    const parts = key.split("|");
+                    const catId = parts[1];
+                    const ci = menuState.categories.findIndex(c => c.id === catId);
+                    if (ci < 0) { mismatch = true; break; }
+                    if (verifiedCats[ci] === undefined) verifiedCats[ci] = (await getJson(`categories/${ci}/id`)) === catId;
+                    if (!verifiedCats[ci]) { mismatch = true; break; }
+
+                    if (parts[0] === "c") {
+                        await putJson(`categories/${ci}/hidden`, !!value);
+                    } else {
+                        const itemId = parts[2];
+                        const ii = (menuState.categories[ci].items || []).findIndex(i => i.id === itemId);
+                        if (ii < 0 || (await getJson(`categories/${ci}/items/${ii}/id`)) !== itemId) { mismatch = true; break; }
+                        await putJson(`categories/${ci}/items/${ii}/available`, !!value);
+                    }
+                    cloudAvailabilitySnapshot[key] = value;
+                }
+                if (mismatch) {
+                    hasUnsavedAdminChanges = false;
+                    showToast("⚠️ تم تعديل المنيو من الإدارة أثناء عملك. جارٍ تحديث الصفحة، أعد التعديل ثم احفظ.");
+                    isFirebaseSyncInFlight = false;
+                    await fetchMenuFromFirebase(false);
+                    return false;
+                }
+                await putJson("updatedAt", Date.now());
+                persistLocalMenu(false);
+                hasUnsavedAdminChanges = false;
+                updateConnectionIndicator(true);
+                if (showSuccess) showToast("✅ تم حفظ التغييرات وتحديث المنيو للجميع");
+                return true;
+            } catch (err) {
+                hasUnsavedAdminChanges = true;
+                const denied = /HTTP (401|403)/.test(String(err && err.message));
+                if (showSuccess) showToast(denied
+                    ? "❌ حسابك لا يملك صلاحية حفظ هذا التغيير (تحقق من قواعد Firebase ومن معرّف حساب الموظف)"
+                    : "❌ تعذر الحفظ. تحقق من الاتصال وحاول مجدداً.");
+                return false;
+            } finally {
+                isFirebaseSyncInFlight = false;
+                if (staffSavePending) {
+                    staffSavePending = false;
+                    saveAvailabilityAsStaff(false);
+                }
+            }
+        }
+
+        /* =====================================================================
            FIREBASE AUTHENTICATION (REST) — تسجيل دخول الإدارة بحساب Firebase
         ===================================================================== */
         const FIREBASE_API_KEY = "AIzaSyAJhgN2LvKJTzCLbEBr5w5v7eL2MZFP-Zw";
         const FIREBASE_ADMIN_UID = "T2F8DAurG0cM9aQIhG06DpcmumO2";
         // معرّفات (UID) حسابات "توفر المنتجات فقط" (اختياري): أنشئ المستخدم في Firebase ثم ضع الـ UID هنا وفي قواعد قاعدة البيانات
-        const FIREBASE_STAFF_UIDS = [];
+        const FIREBASE_STAFF_UIDS = ["BeD79TQZsibOokazL5iuSBrQ1hX2"];
 
         let fbIdToken = null;
         let fbRefreshToken = null;
@@ -4503,14 +4639,20 @@
 
         function renderCategoryTabs() {
             const wrap = document.getElementById("categoryTabs");
+            normalizeCurrentPage();
             wrap.innerHTML = menuState.categories.map((cat, idx) => {
+                if (!isCatVisibleToViewer(cat)) return "";
                 const active = !searchQuery && idx === currentPageIndex ? "active" : "";
-                return `<button type="button" class="cat-tab ${active}" data-select-cat-idx="${idx}">${escapeHtml(trCat(cat))}</button>`;
+                const hiddenMark = cat.hidden ? ` style="opacity:0.55;" title="مخفي عن الزبائن"` : "";
+                return `<button type="button" class="cat-tab ${active}" data-select-cat-idx="${idx}"${hiddenMark}>${escapeHtml(trCat(cat))}${cat.hidden ? " 🚫" : ""}</button>`;
             }).join("");
         }
 
         function updatePagerBars() {
-            const total = menuState.categories.length;
+            normalizeCurrentPage();
+            const visIdx = getVisibleCategoryIndexes();
+            const total = visIdx.length;
+            const pos = Math.max(0, visIdx.indexOf(currentPageIndex));
             const topBar = document.getElementById("topPagerBar");
             const botBar = document.getElementById("bottomPagerBar");
 
@@ -4525,15 +4667,15 @@
 
             const catName = trCat(menuState.categories[currentPageIndex]) || "";
             const label = isEn()
-                ? EN_DICTIONARY.pageOf(currentPageIndex + 1, total, catName)
-                : `صفحة ${currentPageIndex + 1} من ${total} • ${catName}`;
+                ? EN_DICTIONARY.pageOf(pos + 1, total, catName)
+                : `صفحة ${pos + 1} من ${total} • ${catName}`;
             document.getElementById("pagerInfoTop").textContent = label;
             document.getElementById("pagerInfoBottom").textContent = label;
 
-            document.getElementById("btnPrevTop").disabled = currentPageIndex <= 0;
-            document.getElementById("btnPrevBottom").disabled = currentPageIndex <= 0;
-            document.getElementById("btnNextTop").disabled = currentPageIndex >= total - 1;
-            document.getElementById("btnNextBottom").disabled = currentPageIndex >= total - 1;
+            document.getElementById("btnPrevTop").disabled = pos <= 0;
+            document.getElementById("btnPrevBottom").disabled = pos <= 0;
+            document.getElementById("btnNextTop").disabled = pos >= total - 1;
+            document.getElementById("btnNextBottom").disabled = pos >= total - 1;
         }
 
         function getCartQty(cartKey) {
@@ -4746,7 +4888,7 @@
             if (q) {
                 const matchedCards = [];
                 menuState.categories.forEach(cat => {
-                    if (cat.type === "standard") {
+                    if (cat.type === "standard" && isCatVisibleToViewer(cat)) {
                         (cat.items || []).forEach(item => {
                             const loc = trItem(item);
                             const catLabel = trCat(cat);
@@ -4777,6 +4919,7 @@
                 return;
             }
 
+            normalizeCurrentPage();
             const cat = menuState.categories[currentPageIndex] || menuState.categories[0];
             let bodyHtml = "";
 
@@ -5175,7 +5318,7 @@
         }
 
         function openAdminPanelModal() {
-            if (currentAdminRole === "availability" && !["items", "rice", "tawasi", "addons"].includes(activeAdminTab)) {
+            if (currentAdminRole === "availability" && !["items"].includes(activeAdminTab)) {
                 activeAdminTab = "items";
             }
             document.getElementById("adminPanelModal").classList.remove("hidden");
@@ -5186,7 +5329,7 @@
             const isAvailabilityOnly = currentAdminRole === "availability";
             document.querySelectorAll(".admin-tab-btn").forEach(btn => {
                 const tabName = btn.dataset.adminTab;
-                const hiddenForStaff = isAvailabilityOnly && !["items", "rice", "tawasi", "addons"].includes(tabName);
+                const hiddenForStaff = isAvailabilityOnly && !["items"].includes(tabName);
                 btn.classList.toggle("hidden", hiddenForStaff);
                 btn.classList.toggle("active", !hiddenForStaff && tabName === activeAdminTab);
             });
@@ -5254,7 +5397,10 @@
                     `<option value="${escapeHtml(c.id)}" ${c.id === cat.id ? "selected" : ""}>${i + 1}. ${escapeHtml(c.name)} (${c.type === "rice-builder" ? "أرز" : c.type === "tawasi-builder" ? "تواصي" : "أصناف"})</option>`
                 ).join("");
 
-                const rows = catItems.map((item, idx) => `
+                const staffNonStandard = isAvailabilityOnly && cat.type !== "standard";
+                const rows = staffNonStandard
+                    ? `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">هذا قسم خاص (أرز / تواصي): يمكنك إخفاؤه أو إظهاره بالكامل فقط.</span></div>`
+                    : catItems.map((item, idx) => `
                     <div class="admin-row">
                         <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
                             ${(item.image && isValidDataUrlImage(item.image)) ? `<img src="${escapeHtml(item.image)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--gold);" />` : ""}
@@ -5275,12 +5421,13 @@
                     </div>`).join("");
 
                 container.innerHTML = `
-                ${isAvailabilityOnly ? `<div class="delivery-notice-box" style="margin-bottom:10px;">حساب صلاحية توفر المنتجات: يمكنك إخفاء أو إظهار توفر المنتجات فقط ثم الضغط على «حفظ التعديلات».</div>` : ""}
+                ${isAvailabilityOnly ? `<div class="delivery-notice-box" style="margin-bottom:10px;">صلاحية الموظف: يمكنك فقط إخفاء أو إظهار المنتجات، وإخفاء قسم كامل أو إظهاره. تُحفظ التغييرات تلقائياً وتظهر للزبائن خلال لحظات.</div>` : ""}
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px;">
                     <div style="flex:1;min-width:180px;">
                         <label class="form-label">اختر القسم لعرض وإدارة منتجاته</label>
                         <select id="adminCatPicker" class="form-control">${options}</select>
                     </div>
+                    <button type="button" class="btn-sm-action ${cat.hidden ? "btn-toggle-off" : "btn-toggle-on"}" data-toggle-cat-hidden="${escapeHtml(cat.id)}">${cat.hidden ? "القسم مخفي عن الزبائن — اضغط لإظهاره" : "إخفاء القسم كاملاً"}</button>
                     ${isAvailabilityOnly ? "" : `<button type="button" class="btn-primary-maroon" data-open-prod-add="${escapeHtml(cat.id)}">+ إضافة صنف جديد</button>`}
                 </div>
                 <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:8px;">منتجات قسم «${escapeHtml(cat.name)}» (ترتيب القسم: #${catIdx + 1} • العدد: ${catItems.length}):</div>
@@ -5940,15 +6087,19 @@
             });
 
             function goPrev() {
-                if (currentPageIndex > 0) {
-                    currentPageIndex--;
+                const vis = getVisibleCategoryIndexes();
+                const pos = vis.indexOf(currentPageIndex);
+                if (pos > 0) {
+                    currentPageIndex = vis[pos - 1];
                     renderAll();
                     window.scrollTo({ top: 0, behavior: "smooth" });
                 }
             }
             function goNext() {
-                if (currentPageIndex < menuState.categories.length - 1) {
-                    currentPageIndex++;
+                const vis = getVisibleCategoryIndexes();
+                const pos = vis.indexOf(currentPageIndex);
+                if (pos > -1 && pos < vis.length - 1) {
+                    currentPageIndex = vis[pos + 1];
                     renderAll();
                     window.scrollTo({ top: 0, behavior: "smooth" });
                 }
@@ -6152,6 +6303,7 @@
                         persistLocalMenu(true);
                         renderAll();
                         if (!document.getElementById("adminPanelModal").classList.contains("hidden")) renderAdminTabBody();
+                        if (currentAdminRole === "availability") await saveMenuToFirebase(true);
                     }
                     return;
                 }
@@ -6259,6 +6411,21 @@
                     renderAll();
                     renderAdminTabBody();
                     showToast("تمت إضافة قسم جديد");
+                    return;
+                }
+
+                const toggleCatHiddenBtn = target.closest("[data-toggle-cat-hidden]");
+                if (toggleCatHiddenBtn) {
+                    const hc = menuState.categories.find(c => c.id === toggleCatHiddenBtn.getAttribute("data-toggle-cat-hidden"));
+                    if (hc) {
+                        if (hc.hidden) delete hc.hidden; else hc.hidden = true;
+                        persistLocalMenu(true);
+                        normalizeCurrentPage();
+                        renderAll();
+                        renderAdminTabBody();
+                        if (currentAdminRole === "availability") await saveMenuToFirebase(true);
+                        else showToast(hc.hidden ? `تم إخفاء قسم «${hc.name}» — اضغط «حفظ التعديلات» للنشر` : `تم إظهار قسم «${hc.name}» — اضغط «حفظ التعديلات» للنشر`);
+                    }
                     return;
                 }
 
