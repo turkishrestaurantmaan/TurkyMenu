@@ -1560,6 +1560,8 @@
                     <button type="button" class="admin-tab-btn" data-admin-tab="rice">إدارة الأرز</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="tawasi">إدارة التواصي</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="addons">إدارة الإضافات</button>
+                    <button type="button" class="admin-tab-btn" data-admin-tab="ops">الدوام والتوصيل</button>
+                    <button type="button" class="admin-tab-btn" data-admin-tab="orders">الطلبات والتقارير</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="settings">المطعم والضريبة والألوان</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="branding">الشعار</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="security">الأمان</button>
@@ -3142,6 +3144,10 @@
         let activeAdminTab = "categories";
         let adminSelectedCatId = "grills";
         let adminAddonsCatId = "grills";
+        let adminOrdersPeriod = "7d";
+        let adminOrdersData = null;
+        let adminOrdersLoading = false;
+        let adminOrdersError = "";
         let adminTawasiSizeFilter = "small";
         let pendingEditorImageBase64 = "";
         let hasUnsavedAdminChanges = false;
@@ -4826,6 +4832,170 @@
         }
 
         /* =====================================================================
+           سجل الطلبات والتقارير (للمدير)
+        ===================================================================== */
+        function getRsMutable() {
+            if (!menuState.restaurantSettings || typeof menuState.restaurantSettings !== "object") {
+                menuState.restaurantSettings = { ...DEFAULT_MENU_DATA.restaurantSettings };
+            }
+            return menuState.restaurantSettings;
+        }
+
+        function ordersPeriodRange(period) {
+            const a = ammanParts();
+            const dayStart = offset => Date.parse(`${a.y}-${a.mo}-${a.d}T00:00:00+03:00`) - offset * 86400000;
+            switch (period) {
+                case "today": return { from: dayStart(0), label: "اليوم" };
+                case "7d": return { from: dayStart(6), label: "آخر 7 أيام" };
+                case "30d": return { from: dayStart(29), label: "آخر 30 يوماً" };
+                case "month": return { from: Date.parse(`${a.y}-${a.mo}-01T00:00:00+03:00`), label: "هذا الشهر" };
+                default: return { from: 0, label: "كل الفترات" };
+            }
+        }
+
+        function formatAmmanDateTime(ts) {
+            const a = ammanParts(ts);
+            return `${a.y}-${a.mo}-${a.d} ${String(a.h).padStart(2, "0")}:${String(a.mi).padStart(2, "0")}`;
+        }
+
+        function buildOrdersReport(orders) {
+            const r = { count: orders.length, sales: 0, itemsSold: 0, deliveryCount: 0, pickupCount: 0, deliveryFees: 0, items: {}, days: {}, zones: {}, hours: {} };
+            orders.forEach(o => {
+                const total = Number(o.total) || 0;
+                r.sales += total;
+                const isDelivery = o.type === "delivery";
+                if (isDelivery) { r.deliveryCount++; r.deliveryFees += Number(o.deliveryFee) || 0; } else r.pickupCount++;
+
+                const lines = Array.isArray(o.items) ? o.items : Object.values(o.items || {});
+                lines.forEach(it => {
+                    const base = String(it.name || "").split(" + ")[0].trim() || "—";
+                    const q = Number(it.qty) || 0;
+                    const e = r.items[base] || (r.items[base] = { qty: 0, revenue: 0 });
+                    e.qty += q;
+                    e.revenue += q * (Number(it.price) || 0);
+                    r.itemsSold += q;
+                });
+
+                const a = ammanParts(o.createdAt);
+                const dayKey = `${a.y}-${a.mo}-${a.d}`;
+                const d = r.days[dayKey] || (r.days[dayKey] = { count: 0, total: 0 });
+                d.count++; d.total += total;
+
+                if (isDelivery) {
+                    const zn = o.zone || "غير محددة";
+                    const z = r.zones[zn] || (r.zones[zn] = { count: 0, total: 0 });
+                    z.count++; z.total += total;
+                }
+                r.hours[a.h] = (r.hours[a.h] || 0) + 1;
+            });
+            r.avg = r.count ? r.sales / r.count : 0;
+            r.topItems = Object.entries(r.items).map(([name, v]) => ({ name, ...v })).sort((x, y) => y.qty - x.qty || y.revenue - x.revenue);
+            r.dayList = Object.entries(r.days).map(([day, v]) => ({ day, ...v })).sort((x, y) => y.day.localeCompare(x.day));
+            r.zoneList = Object.entries(r.zones).map(([name, v]) => ({ name, ...v })).sort((x, y) => y.count - x.count);
+            r.peakHours = Object.entries(r.hours).map(([h, c]) => ({ h: Number(h), c })).sort((x, y) => y.c - x.c).slice(0, 5);
+            return r;
+        }
+
+        async function loadAdminOrders() {
+            if (currentAdminRole !== "full") return;
+            const token = await getFirebaseIdToken();
+            if (!token) {
+                adminOrdersError = "انتهت جلسة الدخول. سجّل الدخول من جديد.";
+                if (activeAdminTab === "orders") renderAdminTabBody();
+                return;
+            }
+            adminOrdersLoading = true;
+            adminOrdersError = "";
+            if (activeAdminTab === "orders") renderAdminTabBody();
+            try {
+                const { from } = ordersPeriodRange(adminOrdersPeriod);
+                const url = `${FIREBASE_DB_URL}/orders.json?orderBy=%22createdAt%22&startAt=${from}&limitToLast=3000&auth=${encodeURIComponent(token)}`;
+                const res = await fetch(url, { cache: "no-store" });
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json();
+                const arr = data ? Object.keys(data).map(k => ({ id: k, ...data[k] })) : [];
+                arr.sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
+                adminOrdersData = { period: adminOrdersPeriod, orders: arr, loadedAt: Date.now(), truncated: arr.length >= 3000 };
+            } catch (err) {
+                const msg = String(err && err.message);
+                adminOrdersError = /HTTP (401|403)/.test(msg)
+                    ? "لا تملك صلاحية قراءة الطلبات. تحقق من نشر قواعد Firebase الجديدة (عقدة orders)."
+                    : /HTTP 400/.test(msg)
+                        ? "قواعد Firebase تحتاج الفهرس .indexOn للحقل createdAt ضمن orders."
+                        : "تعذر تحميل الطلبات. تحقق من الاتصال وحاول مجدداً.";
+            } finally {
+                adminOrdersLoading = false;
+                if (activeAdminTab === "orders") renderAdminTabBody();
+            }
+        }
+
+        function buildOrdersReportHtml(rep, periodLabel) {
+            const rs = menuState.restaurantSettings || {};
+            const f2 = n => (Number(n) || 0).toFixed(2);
+            const tbl = (heads, rows) => `<table><thead><tr>${heads.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${
+                rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(String(c))}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${heads.length}">لا توجد بيانات</td></tr>`
+            }</tbody></table>`;
+            const kpiRows = [
+                ["عدد الطلبات", rep.count],
+                ["إجمالي المبيعات (الفواتير، شاملة أجرة التوصيل)", f2(rep.sales) + " د.أ"],
+                ["متوسط قيمة الطلب", f2(rep.avg) + " د.أ"],
+                ["طلبات التوصيل / الاستلام", `${rep.deliveryCount} / ${rep.pickupCount}`],
+                ["مجموع أجور التوصيل", f2(rep.deliveryFees) + " د.أ"],
+                ["إجمالي عدد الأصناف المباعة", rep.itemsSold]
+            ];
+            return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الطلبات</title>
+<style>
+@page { size: A4; margin: 14mm; }
+body { font-family: Tahoma, Arial, sans-serif; color: #222; font-size: 12px; }
+h1 { font-size: 20px; margin: 0 0 4px; color: #5b0a0a; }
+h2 { font-size: 14px; margin: 16px 0 6px; color: #5b0a0a; border-bottom: 2px solid #D4AF37; padding-bottom: 3px; }
+.meta { color: #666; margin-bottom: 10px; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+th, td { border: 1px solid #ccc; padding: 5px 7px; text-align: right; }
+th { background: #f6efe0; }
+.kpis td:first-child { width: 58%; background: #faf6ea; font-weight: bold; }
+.foot { margin-top: 14px; color: #888; font-size: 10px; }
+</style></head><body>
+<h1>تقرير الطلبات — ${escapeHtml(rs.nameAr || "المطعم التركي - معان")}</h1>
+<div class="meta">الفترة: ${escapeHtml(periodLabel)} &nbsp;|&nbsp; أُنشئ في: ${escapeHtml(formatAmmanDateTime(Date.now()))} (توقيت عمّان)</div>
+<h2>ملخص</h2>
+<table class="kpis"><tbody>${kpiRows.map(r => `<tr><td>${escapeHtml(r[0])}</td><td>${escapeHtml(String(r[1]))}</td></tr>`).join("")}</tbody></table>
+<h2>الأصناف الأكثر مبيعاً</h2>
+${tbl(["#", "الصنف", "الكمية", "إيراد الصنف (د.أ)"], rep.topItems.slice(0, 25).map((it, i) => [i + 1, it.name, it.qty, f2(it.revenue)]))}
+<h2>الطلبات حسب اليوم</h2>
+${tbl(["اليوم", "عدد الطلبات", "المبيعات (د.أ)"], rep.dayList.slice(0, 40).map(d => [d.day, d.count, f2(d.total)]))}
+<h2>طلبات التوصيل حسب المنطقة</h2>
+${tbl(["المنطقة", "عدد الطلبات", "المبيعات (د.أ)"], rep.zoneList.map(z => [z.name, z.count, f2(z.total)]))}
+<h2>ساعات الذروة</h2>
+${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${String(h.h).padStart(2, "0")}:00 – ${String((h.h + 1) % 24).padStart(2, "0")}:00`, h.c]))}
+<div class="foot">إيراد الصنف = الكمية × السعر وقت الطلب (لا يشمل الضريبة وأجرة التوصيل). الإضافات تُحتسب ضمن الصنف الأساسي. التقرير لا يتضمن بيانات الزبائن الشخصية.</div>
+</body></html>`;
+        }
+
+        function printHtmlViaIframe(html) {
+            const f = document.createElement("iframe");
+            f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+            document.body.appendChild(f);
+            const doc = f.contentWindow.document;
+            doc.open();
+            doc.write(html);
+            doc.close();
+            const go = () => {
+                try { f.contentWindow.focus(); f.contentWindow.print(); } catch (_) {}
+                setTimeout(() => f.remove(), 60000);
+            };
+            setTimeout(go, 400);
+        }
+
+        function exportOrdersPdf() {
+            if (!adminOrdersData) { showToast("حمّل بيانات الطلبات أولاً"); return; }
+            const rep = buildOrdersReport(adminOrdersData.orders);
+            const label = ordersPeriodRange(adminOrdersData.period).label;
+            printHtmlViaIframe(buildOrdersReportHtml(rep, label));
+            showToast("في نافذة الطباعة اختر «حفظ كـ PDF» ثم احفظ الملف");
+        }
+
+        /* =====================================================================
            FIREBASE AUTHENTICATION (REST) — تسجيل دخول الإدارة بحساب Firebase
         ===================================================================== */
         const FIREBASE_API_KEY = "AIzaSyAJhgN2LvKJTzCLbEBr5w5v7eL2MZFP-Zw";
@@ -5798,6 +5968,127 @@
                 return;
             }
 
+            if (activeAdminTab === "ops") {
+                if (currentAdminRole !== "full") {
+                    container.innerHTML = `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">هذا القسم للمدير فقط.</span></div>`;
+                    return;
+                }
+                const ops = getOpsSettings();
+                const st = getOpenStatus();
+                const zoneRows = ops.deliveryZones.length
+                    ? ops.deliveryZones.map(z => `
+                    <div class="admin-row" style="flex-wrap:wrap;gap:8px;">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:240px;align-items:center;">
+                            <input type="text" class="form-control" style="max-width:190px;" placeholder="اسم المنطقة" data-zone-field="name|${escapeHtml(z.id)}" value="${escapeHtml(z.name)}" />
+                            <input type="number" step="0.05" min="0" class="form-control" style="max-width:100px;" placeholder="الأجرة" title="أجرة التوصيل (د.أ)" data-zone-field="fee|${escapeHtml(z.id)}" value="${z.fee.toFixed(2)}" />
+                            <input type="number" step="0.5" min="0" class="form-control" style="max-width:120px;" placeholder="حد أدنى" title="الحد الأدنى للطلب لهذه المنطقة (فارغ = الحد العام)" data-zone-field="minOrder|${escapeHtml(z.id)}" value="${z.minOrder === null ? "" : z.minOrder}" />
+                        </div>
+                        <button type="button" class="btn-sm-action btn-delete" data-delete-zone="${escapeHtml(z.id)}">حذف</button>
+                    </div>`).join("")
+                    : `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">لم تُضف مناطق بعد. أضف المناطق وأجورها وسيظهر للزبون اختيار المنطقة مع أجرة التوصيل. وإلى أن تضيفها تبقى عبارة «تضاف لاحقاً».</span></div>`;
+
+                container.innerHTML = `
+                <div class="admin-row" style="background:${st.open ? "#DCFCE7" : "#FEE2E2"};margin-bottom:12px;">
+                    <b style="color:${st.open ? "#166534" : "#991B1B"};">الحالة الآن (توقيت عمّان): ${st.open ? "🟢 مفتوح" : (st.reason === "manual" ? "🔴 مغلق مؤقتاً (إغلاق يدوي)" : "🔴 مغلق")}</b>
+                </div>
+
+                <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:6px;">⏰ ساعات الدوام</div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">وقت الفتح</label>
+                        <input type="time" class="form-control" data-ops-field="openTime" value="${escapeHtml(ops.openTime)}" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">وقت الإغلاق (12:00 ص = منتصف الليل)</label>
+                        <input type="time" class="form-control" data-ops-field="closeTime" value="${escapeHtml(ops.closeTime)}" />
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">إغلاق فوري (يدوي)</label>
+                        <select class="form-control" data-ops-field="manualClosed">
+                            <option value="false" ${!ops.manualClosed ? "selected" : ""}>لا — حسب ساعات الدوام</option>
+                            <option value="true" ${ops.manualClosed ? "selected" : ""}>نعم — المطعم مغلق الآن</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">منع إرسال الطلبات خارج الدوام</label>
+                        <select class="form-control" data-ops-field="blockOrdersWhenClosed">
+                            <option value="true" ${ops.blockOrdersWhenClosed ? "selected" : ""}>نعم — امنع الإرسال</option>
+                            <option value="false" ${!ops.blockOrdersWhenClosed ? "selected" : ""}>لا — اعرض الحالة فقط</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="font-size:0.78rem;color:var(--muted);font-weight:700;margin-bottom:14px;">ملاحظة: النص الظاهر في «ساعات العمل» من تبويب «المطعم والضريبة» يُعدَّل يدوياً، فاجعله مطابقاً للأوقات هنا.</div>
+
+                <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:6px;">🛵 التوصيل</div>
+                <div class="form-group" style="max-width:260px;">
+                    <label class="form-label">الحد الأدنى العام لطلبات التوصيل (د.أ — 0 = بلا حد)</label>
+                    <input type="number" step="0.5" min="0" class="form-control" data-ops-field="minDeliveryOrder" value="${ops.minDeliveryOrder}" />
+                </div>
+                <div class="admin-row" style="margin:10px 0;background:#FFFDF9;flex-wrap:wrap;gap:8px;">
+                    <input type="text" id="adminNewZoneName" class="form-control" style="flex:1;min-width:150px;" placeholder="اسم المنطقة (مثال: وسط البلد)" />
+                    <input type="number" step="0.05" min="0" id="adminNewZoneFee" class="form-control" style="max-width:100px;" placeholder="الأجرة" />
+                    <input type="number" step="0.5" min="0" id="adminNewZoneMin" class="form-control" style="max-width:120px;" placeholder="حد أدنى (اختياري)" />
+                    <button type="button" id="btnAddZone" class="btn-primary-maroon">+ إضافة منطقة</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">${zoneRows}</div>`;
+                return;
+            }
+
+            if (activeAdminTab === "orders") {
+                if (currentAdminRole !== "full") {
+                    container.innerHTML = `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">هذا القسم للمدير فقط.</span></div>`;
+                    return;
+                }
+                if (adminOrdersData && adminOrdersData.period !== adminOrdersPeriod && !adminOrdersLoading) adminOrdersData = null;
+                if (!adminOrdersData && !adminOrdersLoading && !adminOrdersError) setTimeout(loadAdminOrders, 0);
+
+                const periodOpts = [["today", "اليوم"], ["7d", "آخر 7 أيام"], ["30d", "آخر 30 يوماً"], ["month", "هذا الشهر"], ["all", "كل الفترات"]]
+                    .map(([v, l]) => `<option value="${v}" ${adminOrdersPeriod === v ? "selected" : ""}>${l}</option>`).join("");
+                const miniTbl = (heads, rows) => `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.8rem;"><thead><tr>${heads.map(h => `<th style="text-align:right;padding:5px 7px;background:#F6EFE0;border:1px solid #E5D9B8;">${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${
+                    rows.length ? rows.map(r => `<tr>${r.map(c => `<td style="padding:5px 7px;border:1px solid #EEE6CC;">${escapeHtml(String(c))}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${heads.length}" style="padding:6px;color:var(--muted);">لا توجد بيانات</td></tr>`
+                }</tbody></table></div>`;
+
+                let body = "";
+                if (adminOrdersLoading) {
+                    body = `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">⏳ جاري تحميل الطلبات...</span></div>`;
+                } else if (adminOrdersError) {
+                    body = `<div class="admin-row" style="background:#FEE2E2;"><span style="font-weight:800;color:#991B1B;">${escapeHtml(adminOrdersError)}</span></div>`;
+                } else if (adminOrdersData) {
+                    const rep = buildOrdersReport(adminOrdersData.orders);
+                    const kpi = (label, val) => `<div class="admin-row" style="flex-direction:column;align-items:flex-start;gap:2px;min-width:140px;flex:1;"><span style="font-size:0.74rem;color:var(--muted);font-weight:800;">${label}</span><b style="font-size:1.05rem;color:var(--maroon);">${escapeHtml(String(val))}</b></div>`;
+                    body = `
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                        ${kpi("عدد الطلبات", rep.count)}
+                        ${kpi("إجمالي المبيعات", rep.sales.toFixed(2) + " د.أ")}
+                        ${kpi("متوسط الطلب", rep.avg.toFixed(2) + " د.أ")}
+                        ${kpi("توصيل / استلام", rep.deliveryCount + " / " + rep.pickupCount)}
+                        ${kpi("أجور التوصيل", rep.deliveryFees.toFixed(2) + " د.أ")}
+                    </div>
+                    ${adminOrdersData.truncated ? `<div style="font-size:0.78rem;color:#991B1B;font-weight:800;margin-bottom:8px;">⚠️ تم تحميل آخر 3000 طلب فقط ضمن هذه الفترة.</div>` : ""}
+                    <div style="font-weight:900;color:var(--maroon-dark);margin:10px 0 6px;">🏆 الأصناف الأكثر مبيعاً</div>
+                    ${miniTbl(["#", "الصنف", "الكمية", "الإيراد (د.أ)"], rep.topItems.slice(0, 15).map((it, i) => [i + 1, it.name, it.qty, it.revenue.toFixed(2)]))}
+                    <div style="font-weight:900;color:var(--maroon-dark);margin:14px 0 6px;">📅 حسب اليوم</div>
+                    ${miniTbl(["اليوم", "الطلبات", "المبيعات (د.أ)"], rep.dayList.slice(0, 14).map(d => [d.day, d.count, d.total.toFixed(2)]))}
+                    <div style="font-weight:900;color:var(--maroon-dark);margin:14px 0 6px;">📍 التوصيل حسب المنطقة</div>
+                    ${miniTbl(["المنطقة", "الطلبات", "المبيعات (د.أ)"], rep.zoneList.map(z => [z.name, z.count, z.total.toFixed(2)]))}
+                    <div style="font-weight:900;color:var(--maroon-dark);margin:14px 0 6px;">🕒 ساعات الذروة</div>
+                    ${miniTbl(["الساعة", "الطلبات"], rep.peakHours.map(h => [`${String(h.h).padStart(2, "0")}:00`, h.c]))}
+                    <div style="font-weight:900;color:var(--maroon-dark);margin:14px 0 6px;">🧾 آخر الطلبات</div>
+                    ${miniTbl(["الوقت", "الاسم", "الهاتف", "النوع", "الإجمالي"], adminOrdersData.orders.slice(0, 15).map(o => [formatAmmanDateTime(o.createdAt), o.name || "", o.phone || "", o.type === "delivery" ? "توصيل" : "استلام", (Number(o.total) || 0).toFixed(2)]))}`;
+                }
+
+                container.innerHTML = `
+                <div class="admin-row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px;background:#FFFDF9;">
+                    <select id="ordersPeriodSelect" class="form-control" style="max-width:190px;">${periodOpts}</select>
+                    <button type="button" id="btnReloadOrders" class="btn-sm-action btn-toggle-on">تحديث</button>
+                    <button type="button" id="btnOrdersPdf" class="btn-primary-maroon" ${adminOrdersData ? "" : "disabled"}>📄 تحميل التقرير PDF</button>
+                </div>
+                ${body}`;
+                return;
+            }
+
             if (activeAdminTab === "addons") {
                 const stdCats = (menuState.categories || []).filter(c => c.type === "standard");
                 if (!stdCats.some(c => c.id === adminAddonsCatId)) {
@@ -6758,6 +7049,52 @@
                     return;
                 }
 
+                if (target.closest("#btnAddZone")) {
+                    if (currentAdminRole !== "full") return;
+                    const zName = sanitizeTextField(document.getElementById("adminNewZoneName")?.value, 80);
+                    const zFee = parseFloat(document.getElementById("adminNewZoneFee")?.value);
+                    const zMinRaw = document.getElementById("adminNewZoneMin")?.value;
+                    if (!zName) { showToast("يرجى إدخال اسم المنطقة"); return; }
+                    if (isNaN(zFee) || zFee < 0) { showToast("يرجى إدخال أجرة توصيل صحيحة"); return; }
+                    const zMin = (zMinRaw === "" || zMinRaw === undefined) ? null : Math.max(0, parseFloat(zMinRaw) || 0);
+                    const rsz = getRsMutable();
+                    if (!Array.isArray(rsz.deliveryZones)) rsz.deliveryZones = [];
+                    rsz.deliveryZones.push({ id: "zone_" + Date.now(), name: zName, fee: Number(zFee.toFixed(2)), minOrder: zMin });
+                    persistLocalMenu(true);
+                    renderAll();
+                    renderAdminTabBody();
+                    showToast(`تمت إضافة منطقة «${zName}» — اضغط «حفظ التعديلات» لنشرها`);
+                    return;
+                }
+
+                const deleteZoneBtn = target.closest("[data-delete-zone]");
+                if (deleteZoneBtn) {
+                    if (currentAdminRole !== "full") return;
+                    const zid = deleteZoneBtn.getAttribute("data-delete-zone");
+                    const rsd = getRsMutable();
+                    const zObj = (rsd.deliveryZones || []).find(z => z.id === zid);
+                    if (zObj && window.confirm(`حذف منطقة «${zObj.name}»؟`)) {
+                        rsd.deliveryZones = rsd.deliveryZones.filter(z => z.id !== zid);
+                        persistLocalMenu(true);
+                        renderAll();
+                        renderAdminTabBody();
+                        showToast("تم حذف المنطقة — اضغط «حفظ التعديلات» لنشر التغيير");
+                    }
+                    return;
+                }
+
+                if (target.closest("#btnReloadOrders")) {
+                    adminOrdersData = null;
+                    adminOrdersError = "";
+                    loadAdminOrders();
+                    return;
+                }
+
+                if (target.closest("#btnOrdersPdf")) {
+                    exportOrdersPdf();
+                    return;
+                }
+
                 if (target.closest("#btnAddNewAddon")) {
                     if (currentAdminRole === "availability") return;
                     const aCat = menuState.categories.find(c => c.id === adminAddonsCatId);
@@ -7079,6 +7416,50 @@
                         renderAll();
                         renderAdminTabBody();
                         showToast(`تم نقل «${moved.name}» إلى الترتيب #${targetIdx + 1}`);
+                    }
+                } else if (t.id === "ordersPeriodSelect") {
+                    adminOrdersPeriod = t.value;
+                    adminOrdersData = null;
+                    adminOrdersError = "";
+                    loadAdminOrders();
+                } else if (t.hasAttribute("data-ops-field")) {
+                    if (currentAdminRole !== "full") return;
+                    const f = t.getAttribute("data-ops-field");
+                    const rso = getRsMutable();
+                    if (f === "openTime" || f === "closeTime") {
+                        if (!/^\d{2}:\d{2}$/.test(t.value)) { showToast("يرجى اختيار وقت صحيح"); renderAdminTabBody(); return; }
+                        rso[f] = t.value;
+                    } else if (f === "manualClosed") {
+                        rso.manualClosed = t.value === "true";
+                    } else if (f === "blockOrdersWhenClosed") {
+                        rso.blockOrdersWhenClosed = t.value === "true";
+                    } else if (f === "minDeliveryOrder") {
+                        const v = parseFloat(t.value);
+                        rso.minDeliveryOrder = (isNaN(v) || v < 0) ? 0 : Number(v.toFixed(2));
+                    }
+                    persistLocalMenu(true);
+                    renderAll();
+                    renderAdminTabBody();
+                    showToast("تم تحديث الإعداد — اضغط «حفظ التعديلات» لنشره للزبائن");
+                } else if (t.hasAttribute("data-zone-field")) {
+                    if (currentAdminRole !== "full") return;
+                    const [zf, zid] = t.getAttribute("data-zone-field").split("|");
+                    const zRef = (getRsMutable().deliveryZones || []).find(z => z.id === zid);
+                    if (zRef) {
+                        if (zf === "name") {
+                            const v = sanitizeTextField(t.value, 80);
+                            if (!v) { showToast("اسم المنطقة لا يمكن أن يكون فارغاً"); renderAdminTabBody(); return; }
+                            zRef.name = v;
+                        } else if (zf === "fee") {
+                            const v = parseFloat(t.value);
+                            if (isNaN(v) || v < 0) { showToast("الأجرة غير صحيحة"); renderAdminTabBody(); return; }
+                            zRef.fee = Number(v.toFixed(2));
+                        } else if (zf === "minOrder") {
+                            zRef.minOrder = t.value === "" ? null : Math.max(0, parseFloat(t.value) || 0);
+                        }
+                        persistLocalMenu(true);
+                        renderAll();
+                        showToast("تم تحديث المنطقة — اضغط «حفظ التعديلات» لنشر التغيير");
                     }
                 } else if (t.id === "custZone") {
                     t.classList.remove("field-invalid");
