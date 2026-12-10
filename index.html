@@ -5,6 +5,8 @@
     <title>المطعم التركي - معان | ALTURKEY RESTAURANT</title>
 <meta name="description" content="المطعم التركي - معان: مطعم مأكولات شرقية ومشاوي بجميع أنواعها">
 <meta name="theme-color" content="#5b0a0a">
+<link rel="canonical" href="https://turkishrestaurantmaan.github.io/TurkyMenu/">
+<meta property="og:url" content="https://turkishrestaurantmaan.github.io/TurkyMenu/">
 <meta property="og:type" content="restaurant.restaurant">
 <meta property="og:locale" content="ar_JO">
 <meta property="og:site_name" content="المطعم التركي - معان">
@@ -14,7 +16,7 @@
 <meta name="twitter:title" content="المطعم التركي - معان | ALTURKEY RESTAURANT">
 <meta name="twitter:description" content="المطعم التركي - معان: مطعم مأكولات شرقية ومشاوي بجميع أنواعها">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Restaurant","name":"المطعم التركي - معان","alternateName":"ALTURKEY RESTAURANT","description":"مطعم مأكولات شرقية ومشاوي بجميع أنواعها","servesCuisine":["مأكولات شرقية","مشاوي"],"address":{"@type":"PostalAddress","streetAddress":"شارع الملك حسين - بجانب بنك الإسكان","addressLocality":"معان","addressCountry":"JO"},"telephone":"+96232133033","openingHours":"Mo-Su 10:00-24:00","sameAs":["https://www.facebook.com/AlTurkiRestuarant","https://www.instagram.com/alturkeyresturant"]}
+{"@context":"https://schema.org","@type":"Restaurant","name":"المطعم التركي - معان","alternateName":"ALTURKEY RESTAURANT","description":"مطعم مأكولات شرقية ومشاوي بجميع أنواعها","servesCuisine":["مأكولات شرقية","مشاوي"],"address":{"@type":"PostalAddress","streetAddress":"شارع الملك حسين - بجانب بنك الإسكان","addressLocality":"معان","addressCountry":"JO"},"telephone":"+96232133033","openingHours":"Mo-Su 10:00-24:00","hasMap":"https://maps.app.goo.gl/rWTTvktyNfRTv8Dq6","geo":{"@type":"GeoCoordinates","latitude":30.1962786,"longitude":35.7351759},"sameAs":["https://www.facebook.com/AlTurkiRestuarant","https://www.instagram.com/alturkeyresturant"]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -391,6 +393,17 @@
             font-size: 0.8rem;
             font-weight: 700;
             color: #FFFDF9;
+        }
+
+        .info-chip-link {
+            display: block;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+        .info-chip-link:hover, .info-chip-link:focus-visible {
+            background: rgba(243, 217, 126, 0.22);
+            transform: translateY(-1px);
         }
 
         .social-action-row {
@@ -1229,7 +1242,7 @@
                 <div id="heroTaxBadge" class="tax-status-pill hidden">الأسعار شاملة الضريبة</div>
 
                 <div class="info-grid">
-                    <div class="info-chip" id="heroAddressChip">📍 معان - شارع الملك حسين - بجانب بنك الإسكان</div>
+                    <a class="info-chip info-chip-link" id="heroAddressChip" href="https://maps.app.goo.gl/rWTTvktyNfRTv8Dq6" target="_blank" rel="noopener noreferrer" title="افتح موقع المطعم على خرائط Google">📍 معان - شارع الملك حسين - بجانب بنك الإسكان</a>
                     <div class="info-chip" id="heroHoursChip">🕙 نستقبلكم من الساعة 10 صباحاً وحتى 12 منتصف الليل</div>
                 </div>
 
@@ -3125,6 +3138,7 @@
             staffPasswordHash: null
         };
         let cart = [];
+        const openNoteKeys = new Set();
         let currentPageIndex = 0;
         let searchQuery = "";
         let orderType = "delivery";
@@ -3883,10 +3897,14 @@
 
             document.getElementById("heroBrandTitle").textContent = dispNameAr;
             document.getElementById("heroBrandSubtitle").textContent = dispNameEn;
-            document.getElementById("heroAddressChip").textContent = `📍 ${dispAddress}`;
+            const addrChip = document.getElementById("heroAddressChip");
+            addrChip.textContent = `📍 ${dispAddress}`;
+            addrChip.href = isSafeMapsUrl(rs.mapUrl) ? String(rs.mapUrl).trim() : DEFAULT_MAP_URL;
+            addrChip.title = en ? "Open the restaurant location on Google Maps" : "افتح موقع المطعم على خرائط Google";
             document.getElementById("heroHoursChip").textContent = `🕙 ${dispHours}`;
             document.getElementById("footerBrandTitle").textContent = `${dispNameAr} (ALTURKEY RESTAURANT)`;
             document.getElementById("footerInfoLine").textContent = `${dispAddress} • ${dispHours}`;
+            applySeoMeta();
 
             const taxText = getActiveTaxText();
             const heroTaxEl = document.getElementById("heroTaxBadge");
@@ -3963,6 +3981,7 @@
             }
 
             migrateSkewerAddons();
+            normalizeAddonUnits();
 
             if (currentPageIndex >= menuState.categories.length) currentPageIndex = 0;
         }
@@ -3993,6 +4012,26 @@
                 cat.addons = addons;
                 cat.addonsMigrated = true;
             });
+        }
+
+        // وحدة الإضافة (سيخ / رغيف / قطعة ...): تُحدَّد افتراضياً للإضافات القديمة التي بلا وحدة
+        function normalizeAddonUnits() {
+            (menuState.categories || []).forEach(cat => {
+                if (!cat || !Array.isArray(cat.addons)) return;
+                cat.addons.forEach(a => {
+                    if (typeof a.unit === "string" && a.unit.trim()) return;
+                    if (["onion", "tomato", "pepper"].includes(a.id)) a.unit = "سيخ";
+                    else if (/خبز/.test(String(a.nameAr || ""))) a.unit = "رغيف";
+                    else a.unit = "قطعة";
+                });
+            });
+        }
+
+        function addonUnitLabel(a) {
+            const ar = String(a.unit || "قطعة");
+            if (!isEn()) return ar;
+            const map = { "سيخ": "Skewer", "رغيف": "Loaf", "قطعة": "Piece", "حبة": "Piece", "صحن": "Plate", "كاسة": "Cup", "كوب": "Cup", "علبة": "Box" };
+            return a.unitEn || map[ar] || autoTranslateArToEn(ar);
         }
 
         function itemHasAddons(cat, item) {
@@ -4031,14 +4070,14 @@
             document.getElementById("addonsModalTitle").textContent = en ? "Choose add-ons" : "اختر الإضافات";
             document.getElementById("addonsModalBody").innerHTML = `
                 <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:4px;">${escapeHtml(loc.name)} — ${formatPrice(item.price)}</div>
-                <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">${en ? "Optional: add grilled skewers to your order" : "اختياري: أضف أسياخ مشوية إلى طلبك"}</div>
+                <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">${en ? "Optional: add extras to your order" : "اختياري: أضف إضافات إلى طلبك"}</div>
                 <div style="display:flex;flex-direction:column;gap:8px;">
                 ${addons.map(a => {
                     const q = addonsCtx.qtys[a.id] || 0;
                     return `<div class="admin-row">
                         <div style="flex:1;min-width:120px;">
                             <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">${escapeHtml(addonLabel(a))}</div>
-                            <div style="font-size:0.78rem;color:var(--muted);">${en ? "Skewer" : "سيخ"} • ${formatPrice(a.price)}</div>
+                            <div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(addonUnitLabel(a))} • ${formatPrice(a.price)}</div>
                         </div>
                         <div class="qty-stepper">
                             <button type="button" class="qty-btn" data-addon-delta="${escapeHtml(a.id)}|-1">−</button>
@@ -4625,6 +4664,16 @@
                 closeTime: /^\d{2}:\d{2}$/.test(rs.closeTime || "") ? rs.closeTime : "00:00",
                 manualClosed: !!rs.manualClosed,
                 blockOrdersWhenClosed: rs.blockOrdersWhenClosed !== false,
+                allowUnlistedZone: rs.allowUnlistedZone !== false,
+                deliveryMode: rs.deliveryMode === "distance" ? "distance" : "zones",
+                restaurantLat: (Number.isFinite(Number(rs.restaurantLat)) && rs.restaurantLat !== null && rs.restaurantLat !== "") ? Number(rs.restaurantLat) : DEFAULT_RESTAURANT_LAT,
+                restaurantLng: (Number.isFinite(Number(rs.restaurantLng)) && rs.restaurantLng !== null && rs.restaurantLng !== "") ? Number(rs.restaurantLng) : DEFAULT_RESTAURANT_LNG,
+                distanceMinFee: (rs.distanceMinFee === undefined || rs.distanceMinFee === null || rs.distanceMinFee === "") ? 1 : Math.max(0, Number(rs.distanceMinFee) || 0),
+                roadFactor: Math.min(3, Math.max(1, Number(rs.roadFactor) || 1.3)),
+                distanceTiers: (Array.isArray(rs.distanceTiers) ? rs.distanceTiers : DEFAULT_DISTANCE_TIERS)
+                    .filter(t => t && Number(t.maxKm) > 0)
+                    .map(t => ({ id: String(t.id || ("t" + t.maxKm)), maxKm: Number(t.maxKm), fee: Math.max(0, Number(t.fee) || 0) }))
+                    .sort((a, b) => a.maxKm - b.maxKm),
                 minDeliveryOrder: Math.max(0, Number(rs.minDeliveryOrder) || 0),
                 deliveryZones: zones
             };
@@ -4710,15 +4759,24 @@
         function computeCheckout(subtotalAmt) {
             const totals = calculateCartTotals(subtotalAmt);
             const ops = getOpsSettings();
-            const zonesOn = ops.deliveryZones.length > 0;
+            const distanceMode = ops.deliveryMode === "distance";
+            const zonesOn = !distanceMode && ops.deliveryZones.length > 0;
             const zone = (orderType === "delivery" && zonesOn) ? getSelectedZone() : null;
-            const deliveryFee = zone ? zone.fee : 0;
+            const zoneSelEl = document.getElementById("custZone");
+            const zoneOther = orderType === "delivery" && zonesOn && ops.allowUnlistedZone && !!zoneSelEl && zoneSelEl.value === "__other";
+            const dist = (orderType === "delivery" && distanceMode) ? getDistanceInfo(ops) : null;
+            const distFee = (dist && dist.known && dist.tier) ? dist.fee : null;
+            const deliveryFee = zone ? zone.fee : (distFee !== null ? distFee : 0);
+            const feeKnown = !!zone || distFee !== null;
+            const zoneLabel = zone ? String(zone.name)
+                : (distFee !== null ? `حتى ${dist.tier.maxKm} كم`
+                    : (zoneOther ? "غير مدرجة" : ((distanceMode && orderType === "delivery") ? "غير محددة" : "")));
             const minOrder = orderType === "delivery"
                 ? ((zone && zone.minOrder !== null) ? zone.minOrder : ops.minDeliveryOrder)
                 : 0;
             const belowMin = orderType === "delivery" && minOrder > 0 && totals.subtotal < minOrder - 0.0001;
             return {
-                totals, zonesOn, zone, deliveryFee, minOrder, belowMin,
+                totals, zonesOn, zone, zoneOther, distanceMode, dist, feeKnown, zoneLabel, deliveryFee, minOrder, belowMin,
                 remaining: belowMin ? Number((minOrder - totals.subtotal).toFixed(2)) : 0,
                 finalTotal: Number((totals.grandTotal + deliveryFee).toFixed(2))
             };
@@ -4732,16 +4790,17 @@
             const grp = document.getElementById("zoneGroup");
             if (sel && grp) {
                 grp.classList.toggle("hidden", !co.zonesOn);
-                const sig = JSON.stringify([ops.deliveryZones, en]);
+                const sig = JSON.stringify([ops.deliveryZones, en, ops.allowUnlistedZone]);
                 if (sel.dataset.sig !== sig) {
                     const prev = sel.value;
-                    sel.innerHTML = `<option value="">${en ? "Select delivery zone" : "اختر منطقة التوصيل"}</option>` +
-                        ops.deliveryZones.map(z => `<option value="${escapeHtml(z.id)}">${escapeHtml(en ? autoTranslateArToEn(z.name) : z.name)} — ${formatPrice(z.fee)}</option>`).join("");
+                    sel.innerHTML = `<option value="">${en ? "Select your delivery zone or the nearest to you" : "اختر منطقة التوصيل أو الأقرب إليك"}</option>` +
+                        ops.deliveryZones.map(z => `<option value="${escapeHtml(z.id)}">${escapeHtml(en ? autoTranslateArToEn(z.name) : z.name)} — ${formatPrice(z.fee)}</option>`).join("") +
+                        (ops.allowUnlistedZone ? `<option value="__other">${en ? "My area is not listed — fee will be set later" : "منطقتي غير موجودة — تُحدَّد الأجرة لاحقاً"}</option>` : "");
                     sel.dataset.sig = sig;
-                    if (ops.deliveryZones.some(z => z.id === prev)) sel.value = prev;
+                    if (ops.deliveryZones.some(z => z.id === prev) || (prev === "__other" && ops.allowUnlistedZone)) sel.value = prev;
                 }
                 const zl = document.getElementById("custZoneLabel");
-                if (zl) zl.innerHTML = `${en ? "Delivery zone" : "منطقة التوصيل"} <span class="req-star">*</span>`;
+                if (zl) zl.innerHTML = `${en ? "Delivery zone or the nearest to you" : "منطقة التوصيل أو الأقرب إليك"} <span class="req-star">*</span>`;
             }
 
             const rl = document.getElementById("custRememberLabel");
@@ -4749,7 +4808,7 @@
 
             const row = document.getElementById("modalCartDeliveryRow");
             if (row) {
-                const show = orderType === "delivery" && !!co.zone;
+                const show = orderType === "delivery" && co.feeKnown;
                 row.classList.toggle("hidden", !show);
                 if (show) {
                     document.getElementById("modalCartDeliveryLabel").textContent = en ? "Delivery fee:" : "أجرة التوصيل:";
@@ -4759,10 +4818,26 @@
 
             const dn = document.getElementById("deliveryFeeNotice");
             if (dn && orderType === "delivery") {
-                if (co.zonesOn) {
+                if (co.distanceMode) {
                     let txt;
-                    if (!co.zone) {
-                        txt = en ? "Select your delivery zone to see the delivery fee." : "اختر منطقة التوصيل لمعرفة أجرة التوصيل.";
+                    if (co.dist && co.dist.known) {
+                        const kmTxt = co.dist.km.toFixed(1);
+                        txt = co.dist.tier
+                            ? (en ? `Approx. distance: ${kmTxt} km — Delivery fee: ${formatPrice(co.deliveryFee)}` : `المسافة التقريبية: ${kmTxt} كم — أجرة التوصيل: ${formatPrice(co.deliveryFee)}`)
+                            : (en ? `Approx. distance: ${kmTxt} km — delivery fee will be confirmed later.` : `المسافة التقريبية: ${kmTxt} كم — ستُحدَّد الأجرة لاحقاً.`);
+                    } else {
+                        txt = en ? "Tap “Detect my location” so the delivery fee is calculated by distance; otherwise it will be confirmed later." : "اضغط «تحديد موقعي» ليُحسب سعر التوصيل بحسب المسافة، وإلا ستُحدَّد الأجرة لاحقاً.";
+                    }
+                    if (co.minOrder > 0) txt += en ? ` • Minimum order: ${formatPrice(co.minOrder)}` : ` • الحد الأدنى للطلب: ${formatPrice(co.minOrder)}`;
+                    if (co.belowMin && cart.length) txt += en ? ` ⚠️ Add ${formatPrice(co.remaining)} more to reach the minimum.` : ` ⚠️ أضف ${formatPrice(co.remaining)} للوصول للحد الأدنى.`;
+                    dn.textContent = txt;
+                } else if (co.zonesOn) {
+                    let txt;
+                    if (co.zoneOther) {
+                        txt = en ? "Delivery fee will be confirmed later based on your address." : "سيتم تحديد أجرة التوصيل لاحقاً بحسب عنوانك.";
+                        if (co.minOrder > 0) txt += en ? ` Minimum delivery order: ${formatPrice(co.minOrder)}.` : ` الحد الأدنى لطلبات التوصيل: ${formatPrice(co.minOrder)}.`;
+                    } else if (!co.zone) {
+                        txt = en ? "Select your delivery zone (or the nearest to you) to see the fee." : "اختر منطقة التوصيل أو الأقرب إليك لمعرفة الأجرة.";
                         if (co.minOrder > 0) txt += en ? ` Minimum delivery order: ${formatPrice(co.minOrder)}.` : ` الحد الأدنى لطلبات التوصيل: ${formatPrice(co.minOrder)}.`;
                     } else {
                         txt = en ? `Delivery fee: ${formatPrice(co.deliveryFee)}` : `أجرة التوصيل: ${formatPrice(co.deliveryFee)}`;
@@ -4993,6 +5068,170 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             const label = ordersPeriodRange(adminOrdersData.period).label;
             printHtmlViaIframe(buildOrdersReportHtml(rep, label));
             showToast("في نافذة الطباعة اختر «حفظ كـ PDF» ثم احفظ الملف");
+        }
+
+        /* =====================================================================
+           وصف الموقع وصورة المشاركة (SEO)
+        ===================================================================== */
+        const SEO_DEFAULT_DESC = "المطعم التركي - معان: مطعم مأكولات شرقية ومشاوي بجميع أنواعها";
+
+        function sanitizeShareImage(v) {
+            v = String(v || "").trim().slice(0, 300);
+            if (!v) return "";
+            if (/^https:\/\/[^\s"'<>]+$/i.test(v)) return v;
+            if (/^[\w\-./]+\.(jpe?g|png|webp)$/i.test(v) && !v.includes("..") && !v.startsWith("/")) return v;
+            return "";
+        }
+
+        function applySeoMeta() {
+            const rs = menuState.restaurantSettings || {};
+            const desc = String(rs.siteDescription || "").trim() || SEO_DEFAULT_DESC;
+            const setContent = (selector, value) => {
+                const el = document.querySelector(selector);
+                if (el) el.setAttribute("content", value);
+            };
+            setContent('meta[name="description"]', desc);
+            setContent('meta[property="og:description"]', desc);
+            setContent('meta[name="twitter:description"]', desc);
+
+            let imgAbs = "";
+            const imgRaw = sanitizeShareImage(rs.shareImage);
+            if (imgRaw) {
+                try { imgAbs = new URL(imgRaw, location.href).href; } catch (_) { imgAbs = ""; }
+            }
+            const upsertMeta = (attr, key, value) => {
+                let el = document.querySelector(`meta[${attr}="${key}"]`);
+                if (!value) { if (el) el.remove(); return; }
+                if (!el) {
+                    el = document.createElement("meta");
+                    el.setAttribute(attr, key);
+                    document.head.appendChild(el);
+                }
+                el.setAttribute("content", value);
+            };
+            upsertMeta("property", "og:image", imgAbs);
+            upsertMeta("name", "twitter:image", imgAbs);
+            setContent('meta[name="twitter:card"]', imgAbs ? "summary_large_image" : "summary");
+
+            const ld = document.querySelector('script[type="application/ld+json"]');
+            if (ld) {
+                try {
+                    const data = JSON.parse(ld.textContent);
+                    data.description = desc;
+                    if (imgAbs) data.image = imgAbs; else delete data.image;
+                    ld.textContent = JSON.stringify(data);
+                } catch (_) {}
+            }
+        }
+
+        // تجهيز صورة المشاركة بمقاس 1200×630 (JPEG) قبل رفعها إلى الموقع
+        function prepareShareImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    try {
+                        const W = 1200, H = 630;
+                        const canvas = document.createElement("canvas");
+                        canvas.width = W; canvas.height = H;
+                        const ctx = canvas.getContext("2d");
+                        const scale = Math.max(W / img.width, H / img.height);
+                        const dw = img.width * scale, dh = img.height * scale;
+                        ctx.fillStyle = "#ffffff";
+                        ctx.fillRect(0, 0, W, H);
+                        ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+                        canvas.toBlob(b => {
+                            URL.revokeObjectURL(url);
+                            if (b) resolve(b); else reject(new Error("toBlob"));
+                        }, "image/jpeg", 0.85);
+                    } catch (err) {
+                        URL.revokeObjectURL(url);
+                        reject(err);
+                    }
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("load")); };
+                img.src = url;
+            });
+        }
+
+        /* =====================================================================
+           رابط الموقع + التسعير حسب المسافة
+        ===================================================================== */
+        const DEFAULT_MAP_URL = "https://maps.app.goo.gl/rWTTvktyNfRTv8Dq6";
+        const DEFAULT_RESTAURANT_LAT = 30.1962786;
+        const DEFAULT_RESTAURANT_LNG = 35.7351759;
+        const DEFAULT_DISTANCE_TIERS = [{ id: "t1", maxKm: 3, fee: 1 }, { id: "t2", maxKm: 5, fee: 1.5 }];
+        let customerCoords = null;
+
+        function parseLatLngFromText(text) {
+            const t = String(text || "");
+            const pats = [
+                /@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/,
+                /[?&](?:q|ll|query|destination|center)=(-?\d{1,3}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i,
+                /!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/,
+                /^\s*(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)\s*$/
+            ];
+            for (const pat of pats) {
+                const m = pat.exec(t);
+                if (!m) continue;
+                const lat = Number(m[1]), lng = Number(m[2]);
+                if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+            }
+            return null;
+        }
+
+        function haversineKm(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const toRad = d => d * Math.PI / 180;
+            const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+            return 2 * R * Math.asin(Math.sqrt(a));
+        }
+
+        function getDistanceInfo(ops) {
+            if (!customerCoords) return { known: false };
+            const straight = haversineKm(ops.restaurantLat, ops.restaurantLng, customerCoords.lat, customerCoords.lng);
+            const km = straight * ops.roadFactor;
+            const tier = ops.distanceTiers.find(t => km <= t.maxKm) || null;
+            return { known: true, straight, km, tier, fee: tier ? Math.max(tier.fee, ops.distanceMinFee) : null };
+        }
+
+        async function deleteAdminOrders(scope) {
+            if (currentAdminRole !== "full") return;
+            const token = await getFirebaseIdToken();
+            if (!token) { showToast("انتهت جلسة الدخول. سجّل الدخول من جديد."); return; }
+            const base = `${FIREBASE_DB_URL}/orders.json?auth=${encodeURIComponent(token)}`;
+            try {
+                let deleted = 0;
+                if (scope === "all") {
+                    if (!window.confirm("سيتم حذف جميع الطلبات المسجّلة نهائياً ولا يمكن التراجع. هل أنت متأكد؟")) return;
+                    const typed = window.prompt("للتأكيد اكتب كلمة: حذف");
+                    if (typed === null || typed.trim() !== "حذف") { showToast("تم إلغاء الحذف"); return; }
+                    const res = await fetch(base, { method: "DELETE" });
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    deleted = adminOrdersData ? adminOrdersData.orders.length : 0;
+                } else {
+                    const list = adminOrdersData ? adminOrdersData.orders : [];
+                    if (!list.length) { showToast("لا توجد طلبات للحذف في الفترة المعروضة"); return; }
+                    const label = ordersPeriodRange(adminOrdersData.period).label;
+                    if (!window.confirm(`حذف ${list.length} طلب ضمن «${label}» نهائياً؟ لا يمكن التراجع.`)) return;
+                    for (let i = 0; i < list.length; i += 400) {
+                        const body = {};
+                        list.slice(i, i + 400).forEach(o => { body[o.id] = null; });
+                        const res = await fetch(base, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+                        if (!res.ok) throw new Error("HTTP " + res.status);
+                        deleted += Object.keys(body).length;
+                    }
+                }
+                adminOrdersData = null;
+                adminOrdersError = "";
+                showToast(scope === "all" ? "تم حذف جميع الطلبات" : `تم حذف ${deleted} طلب`);
+                loadAdminOrders();
+            } catch (err) {
+                showToast(/HTTP (401|403)/.test(String(err && err.message))
+                    ? "لا تملك صلاحية الحذف. تحقق من نشر قواعد Firebase."
+                    : "تعذر حذف الطلبات. تحقق من الاتصال وحاول مجدداً.");
+            }
         }
 
         /* =====================================================================
@@ -5442,19 +5681,29 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 return;
             }
 
-            list.innerHTML = cart.map(item => `
-            <div class="admin-row">
-                <div style="flex:1;min-width:170px;">
-                    <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">${escapeHtml(item.name)}</div>
-                    <div style="font-size:0.78rem;color:var(--muted);">${formatPrice(item.price)} ${en ? EN_DICTIONARY.perUnit : "للوحدة"}</div>
+            list.innerHTML = cart.map(item => {
+                const noteVisible = !!item.note || openNoteKeys.has(item.key);
+                return `
+            <div style="display:flex;flex-direction:column;gap:4px;">
+                <div class="admin-row">
+                    <div style="flex:1;min-width:170px;">
+                        <div style="font-weight:900;font-size:0.88rem;color:var(--maroon-dark);">${escapeHtml(item.name)}</div>
+                        <div style="font-size:0.78rem;color:var(--muted);">${formatPrice(item.price)} ${en ? EN_DICTIONARY.perUnit : "للوحدة"}</div>
+                    </div>
+                    <div class="qty-stepper">
+                        <button type="button" class="qty-btn" data-cart-delta="-1" data-cart-key="${escapeHtml(item.key)}">−</button>
+                        <span class="qty-val">${item.qty}</span>
+                        <button type="button" class="qty-btn" data-cart-delta="1" data-cart-key="${escapeHtml(item.key)}">+</button>
+                    </div>
+                    <div style="font-weight:900;color:var(--maroon);min-width:70px;text-align:left;">${formatPrice(item.price * item.qty)}</div>
                 </div>
-                <div class="qty-stepper">
-                    <button type="button" class="qty-btn" data-cart-delta="-1" data-cart-key="${escapeHtml(item.key)}">−</button>
-                    <span class="qty-val">${item.qty}</span>
-                    <button type="button" class="qty-btn" data-cart-delta="1" data-cart-key="${escapeHtml(item.key)}">+</button>
+                <div style="padding:0 4px;">
+                    ${noteVisible
+                        ? `<input type="text" class="form-control" maxlength="100" data-cart-note="${escapeHtml(item.key)}" style="font-size:0.82rem;padding:6px 10px;" placeholder="${en ? "Note for this item (e.g. no onions)" : "ملاحظة لهذا الصنف (مثال: بدون بصل)"}" value="${escapeHtml(item.note || "")}" />`
+                        : `<button type="button" class="btn-sm-action btn-toggle-on" style="font-size:0.74rem;" data-cart-note-open="${escapeHtml(item.key)}">📝 ${en ? "Add note" : "إضافة ملاحظة"}</button>`}
                 </div>
-                <div style="font-weight:900;color:var(--maroon);min-width:70px;text-align:left;">${formatPrice(item.price * item.qty)}</div>
-            </div>`).join("");
+            </div>`;
+            }).join("");
         }
 
         function renderAll() {
@@ -5539,10 +5788,10 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             const totals = calculateCartTotals(totalAmt);
             const co = computeCheckout(totalAmt);
 
-            if (orderType === "delivery" && co.zonesOn && !co.zone) {
+            if (orderType === "delivery" && co.zonesOn && !co.zone && !co.zoneOther) {
                 const zoneEl = document.getElementById("custZone");
                 if (zoneEl) { zoneEl.classList.add("field-invalid"); zoneEl.focus(); }
-                showToast(en ? "Please select your delivery zone" : "يرجى اختيار منطقة التوصيل");
+                showToast(en ? "Please select your delivery zone or the nearest to you" : "يرجى اختيار منطقة التوصيل أو الأقرب إليك");
                 return;
             }
             if (co.belowMin) {
@@ -5572,6 +5821,8 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
 
             if (orderType === "delivery") {
                 if (co.zone) lines.push(en ? `• Delivery Zone: ${autoTranslateArToEn(co.zone.name)}` : `• منطقة التوصيل: ${co.zone.name}`);
+                else if (co.zoneOther) lines.push(en ? "• Delivery Zone: Not listed (fee to be confirmed)" : "• منطقة التوصيل: غير مدرجة (تُحدَّد الأجرة لاحقاً)");
+                if (co.distanceMode && co.dist && co.dist.known) lines.push(en ? `• Approx. distance: ${co.dist.km.toFixed(1)} km` : `• المسافة التقريبية: ${co.dist.km.toFixed(1)} كم`);
                 lines.push(en ? `• Address: ${area}` : `• العنوان: ${area}`);
                 if (rawMapInput) {
                     if (isSafeMapsUrl(rawMapInput)) {
@@ -5589,21 +5840,22 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
 
             cart.forEach((c, i) => {
                 lines.push(`${i + 1}. ${c.name} × ${c.qty} = ${formatPrice(c.price * c.qty)}`);
+                if (c.note) lines.push(en ? `   ↳ Note: ${c.note}` : `   ↳ ملاحظة: ${c.note}`);
             });
 
             lines.push("------------------------");
-            if (isCartTaxRateApplied() || co.zone) {
+            if (isCartTaxRateApplied() || co.feeKnown) {
                 lines.push(en ? `• Subtotal: ${formatPrice(totals.subtotal)}` : `• مجموع الأصناف: ${formatPrice(totals.subtotal)}`);
             }
             if (isCartTaxRateApplied()) {
                 lines.push(en ? `• Tax (${totals.rate}%): ${formatPrice(totals.taxAmount)}` : `• الضريبة (${totals.rate}%): ${formatPrice(totals.taxAmount)}`);
             }
-            if (co.zone) {
+            if (co.feeKnown) {
                 lines.push(en ? `• Delivery Fee: ${formatPrice(co.deliveryFee)}` : `• أجرة التوصيل: ${formatPrice(co.deliveryFee)}`);
             }
             lines.push(en ? `*Grand Total: ${formatPrice(co.finalTotal)}*` : `*المجموع النهائي: ${formatPrice(co.finalTotal)}*`);
             if (rs.taxVisible !== false) lines.push(`*(${getActiveTaxText()})*`);
-            if (orderType === "delivery" && !co.zone) {
+            if (orderType === "delivery" && !co.feeKnown) {
                 lines.push(en ? "*(Delivery fee will be added to the invoice later based on address)*" : "*(أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان)*");
             }
             if (notes) lines.push(en ? `• Notes: ${notes}` : `• ملاحظات: ${notes}`);
@@ -5617,14 +5869,16 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 lang: en ? "en" : "ar",
                 name,
                 phone: normalizedPhone,
-                zone: co.zone ? String(co.zone.name).slice(0, 100) : "",
+                zone: String(co.zoneLabel || "").slice(0, 100),
+                ...((co.distanceMode && co.dist && co.dist.known) ? { distanceKm: Number(co.dist.km.toFixed(1)) } : {}),
                 area: orderType === "delivery" ? area : "",
                 mapLink: orderType === "delivery" ? safeMap : "",
                 notes,
                 items: cart.map(c => ({
                     name: String(resolveArabicLineName(c) || c.name).slice(0, 300),
                     qty: Number(c.qty) || 1,
-                    price: Number(Number(c.price).toFixed(2))
+                    price: Number(Number(c.price).toFixed(2)),
+                    ...(c.note ? { note: String(c.note).slice(0, 100) } : {})
                 })),
                 subtotal: totals.subtotal,
                 tax: totals.taxAmount,
@@ -5641,6 +5895,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
 
         function clearCartAfterOrder() {
             cart = [];
+            openNoteKeys.clear();
             persistCart();
 
             // مسح الملاحظات فقط (يبقى الاسم والرقم لتسهيل الطلب القادم)
@@ -5676,6 +5931,8 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             const applyCoords = (lat, lng, sourceLabel) => {
                 const gmapsUrl = `https://maps.google.com/?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`;
                 mapInput.value = gmapsUrl;
+                customerCoords = { lat: Number(lat), lng: Number(lng) };
+                renderCartUI();
                 statusEl.textContent = en ? EN_DICTIONARY.geoFoundStatus(sourceLabel) : `✓ تم تحديد الموقع (${sourceLabel}) وإرفاق رابط خرائط Google`;
                 statusEl.classList.remove("hidden");
                 btn.disabled = false;
@@ -5987,6 +6244,72 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                     </div>`).join("")
                     : `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">لم تُضف مناطق بعد. أضف المناطق وأجورها وسيظهر للزبون اختيار المنطقة مع أجرة التوصيل. وإلى أن تضيفها تبقى عبارة «تضاف لاحقاً».</span></div>`;
 
+                const zonesHtml = `
+                <div class="form-group" style="max-width:420px;">
+                    <label class="form-label">السماح للزبون باختيار «منطقتي غير موجودة — الأجرة لاحقاً»</label>
+                    <select class="form-control" data-ops-field="allowUnlistedZone">
+                        <option value="true" ${ops.allowUnlistedZone ? "selected" : ""}>نعم — اختيار المنطقة مرن</option>
+                        <option value="false" ${!ops.allowUnlistedZone ? "selected" : ""}>لا — يجب اختيار منطقة من القائمة</option>
+                    </select>
+                    <div style="font-size:0.76rem;color:var(--muted);font-weight:700;margin-top:4px;">بعد إضافة جميع المناطق وتسعيرها اختر «لا» لتصبح المنطقة إلزامية.</div>
+                </div>
+                <div class="admin-row" style="margin:10px 0;background:#FFFDF9;flex-wrap:wrap;gap:8px;">
+                    <input type="text" id="adminNewZoneName" class="form-control" style="flex:1;min-width:150px;" placeholder="اسم المنطقة (مثال: وسط البلد)" />
+                    <input type="number" step="0.05" min="0" id="adminNewZoneFee" class="form-control" style="max-width:100px;" placeholder="الأجرة" />
+                    <input type="number" step="0.5" min="0" id="adminNewZoneMin" class="form-control" style="max-width:120px;" placeholder="حد أدنى (اختياري)" />
+                    <button type="button" id="btnAddZone" class="btn-primary-maroon">+ إضافة منطقة</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">${zoneRows}</div>`;
+                const tierRows = ops.distanceTiers.length
+                    ? ops.distanceTiers.map((t, i) => `
+                    <div class="admin-row" style="flex-wrap:wrap;gap:8px;">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;flex:1;align-items:center;">
+                            <span style="font-weight:800;color:var(--muted);font-size:0.82rem;">${i === 0 ? "من 0" : "من " + ops.distanceTiers[i - 1].maxKm} إلى</span>
+                            <input type="number" step="0.1" min="0.1" class="form-control" style="max-width:90px;" title="حتى (كم)" data-tier-field="maxKm|${escapeHtml(t.id)}" value="${t.maxKm}" />
+                            <span style="font-weight:800;color:var(--muted);font-size:0.82rem;">كم ← الأجرة</span>
+                            <input type="number" step="0.05" min="0" class="form-control" style="max-width:95px;" title="الأجرة (د.أ)" data-tier-field="fee|${escapeHtml(t.id)}" value="${t.fee.toFixed(2)}" />
+                            <span style="font-weight:800;color:var(--muted);font-size:0.82rem;">د.أ</span>
+                        </div>
+                        <button type="button" class="btn-sm-action btn-delete" data-delete-tier="${escapeHtml(t.id)}">حذف</button>
+                    </div>`).join("")
+                    : `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">لا توجد شرائح مسافة. أضف شريحة واحدة على الأقل وإلا ستكون الأجرة «لاحقاً» دائماً.</span></div>`;
+                const distanceHtml = `
+                <div style="font-weight:900;color:var(--maroon-dark);margin:12px 0 6px;">📍 موقع المطعم (نقطة الانطلاق)</div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">خط العرض</label>
+                        <input type="number" step="0.000001" class="form-control" dir="ltr" data-ops-field="restaurantLat" value="${ops.restaurantLat}" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">خط الطول</label>
+                        <input type="number" step="0.000001" class="form-control" dir="ltr" data-ops-field="restaurantLng" value="${ops.restaurantLng}" />
+                    </div>
+                </div>
+                <div class="admin-row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px;background:#FFFDF9;">
+                    <input type="text" id="adminLocLinkInput" class="form-control" dir="ltr" style="flex:1;min-width:220px;" placeholder="الصق رابط الموقع الطويل من خرائط Google أو الإحداثيات" />
+                    <button type="button" id="btnExtractRestaurantLoc" class="btn-sm-action btn-toggle-on">استخراج الإحداثيات</button>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">الحد الأدنى لأجرة التوصيل (د.أ)</label>
+                        <input type="number" step="0.05" min="0" class="form-control" data-ops-field="distanceMinFee" value="${ops.distanceMinFee}" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">معامل الطريق (المسافة المحسوبة × المعامل)</label>
+                        <input type="number" step="0.05" min="1" max="3" class="form-control" data-ops-field="roadFactor" value="${ops.roadFactor}" />
+                    </div>
+                </div>
+                <div style="font-size:0.76rem;color:var(--muted);font-weight:700;margin-bottom:10px;line-height:1.7;">
+                    تُحسب المسافة بخط مستقيم بين المطعم وموقع الزبون (GPS) ثم تُضرب بمعامل الطريق لتقريب مسافة السير الفعلية (1.3 معقول داخل المدن). تُطبَّق أول شريحة تتسع للمسافة، ولا تقل الأجرة عن الحد الأدنى. إذا تجاوزت المسافة آخر شريحة، أو لم يحدّد الزبون موقعه، تُحدَّد الأجرة لاحقاً.
+                </div>
+                <div style="font-weight:900;color:var(--maroon-dark);margin:12px 0 6px;">🛵 شرائح المسافة والأجرة</div>
+                <div class="admin-row" style="margin-bottom:10px;background:#FFFDF9;flex-wrap:wrap;gap:8px;">
+                    <input type="number" step="0.1" min="0.1" id="adminNewTierKm" class="form-control" style="max-width:130px;" placeholder="حتى (كم)" />
+                    <input type="number" step="0.05" min="0" id="adminNewTierFee" class="form-control" style="max-width:120px;" placeholder="الأجرة (د.أ)" />
+                    <button type="button" id="btnAddTier" class="btn-primary-maroon">+ إضافة شريحة</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">${tierRows}</div>`;
+
                 container.innerHTML = `
                 <div class="admin-row" style="background:${st.open ? "#DCFCE7" : "#FEE2E2"};margin-bottom:12px;">
                     <b style="color:${st.open ? "#166534" : "#991B1B"};">الحالة الآن (توقيت عمّان): ${st.open ? "🟢 مفتوح" : (st.reason === "manual" ? "🔴 مغلق مؤقتاً (إغلاق يدوي)" : "🔴 مغلق")}</b>
@@ -6022,17 +6345,18 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 <div style="font-size:0.78rem;color:var(--muted);font-weight:700;margin-bottom:14px;">ملاحظة: النص الظاهر في «ساعات العمل» من تبويب «المطعم والضريبة» يُعدَّل يدوياً، فاجعله مطابقاً للأوقات هنا.</div>
 
                 <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:6px;">🛵 التوصيل</div>
+                <div class="form-group" style="max-width:420px;">
+                    <label class="form-label">طريقة تسعير التوصيل</label>
+                    <select class="form-control" data-ops-field="deliveryMode">
+                        <option value="zones" ${ops.deliveryMode !== "distance" ? "selected" : ""}>حسب المنطقة (يختارها الزبون)</option>
+                        <option value="distance" ${ops.deliveryMode === "distance" ? "selected" : ""}>حسب المسافة (من موقع الزبون GPS)</option>
+                    </select>
+                </div>
                 <div class="form-group" style="max-width:260px;">
                     <label class="form-label">الحد الأدنى العام لطلبات التوصيل (د.أ — 0 = بلا حد)</label>
                     <input type="number" step="0.5" min="0" class="form-control" data-ops-field="minDeliveryOrder" value="${ops.minDeliveryOrder}" />
                 </div>
-                <div class="admin-row" style="margin:10px 0;background:#FFFDF9;flex-wrap:wrap;gap:8px;">
-                    <input type="text" id="adminNewZoneName" class="form-control" style="flex:1;min-width:150px;" placeholder="اسم المنطقة (مثال: وسط البلد)" />
-                    <input type="number" step="0.05" min="0" id="adminNewZoneFee" class="form-control" style="max-width:100px;" placeholder="الأجرة" />
-                    <input type="number" step="0.5" min="0" id="adminNewZoneMin" class="form-control" style="max-width:120px;" placeholder="حد أدنى (اختياري)" />
-                    <button type="button" id="btnAddZone" class="btn-primary-maroon">+ إضافة منطقة</button>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:8px;">${zoneRows}</div>`;
+${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                 return;
             }
 
@@ -6084,7 +6408,10 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                     <select id="ordersPeriodSelect" class="form-control" style="max-width:190px;">${periodOpts}</select>
                     <button type="button" id="btnReloadOrders" class="btn-sm-action btn-toggle-on">تحديث</button>
                     <button type="button" id="btnOrdersPdf" class="btn-primary-maroon" ${adminOrdersData ? "" : "disabled"}>📄 تحميل التقرير PDF</button>
+                    <button type="button" id="btnDeleteOrdersPeriod" class="btn-sm-action btn-delete" ${adminOrdersData && adminOrdersData.orders.length ? "" : "disabled"}>🗑 حذف طلبات الفترة المعروضة</button>
+                    <button type="button" id="btnDeleteOrdersAll" class="btn-sm-action btn-delete">🗑 حذف كل الطلبات</button>
                 </div>
+                <div style="font-size:0.76rem;color:var(--muted);font-weight:700;margin:-6px 0 12px;">الحذف نهائي ولا يمكن التراجع عنه — مفيد لمسح طلبات الاختبار قبل الإطلاق.</div>
                 ${body}`;
                 return;
             }
@@ -6111,6 +6438,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                             ? `<span style="font-weight:900;color:var(--maroon-dark);">${escapeHtml(a.nameAr)} — ${formatPrice(a.price)}</span>`
                             : `<input type="text" class="form-control" style="max-width:170px;" placeholder="الاسم بالعربية" data-addon-field="nameAr|${ref}" value="${escapeHtml(a.nameAr)}" />
                                <input type="text" class="form-control" dir="ltr" style="max-width:170px;" placeholder="English name" data-addon-field="nameEn|${ref}" value="${escapeHtml(a.nameEn || "")}" />
+                               <input type="text" class="form-control" list="addonUnitList" style="max-width:95px;" placeholder="الوحدة" title="الوحدة (سيخ / رغيف / قطعة ...)" data-addon-field="unit|${ref}" value="${escapeHtml(a.unit || "")}" />
                                <input type="number" step="0.05" min="0" class="form-control" style="max-width:95px;" data-addon-field="price|${ref}" value="${(Number(a.price) || 0).toFixed(2)}" />`;
                         return `
                         <div class="admin-row" style="flex-wrap:wrap;gap:8px;">
@@ -6133,11 +6461,13 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 <div style="margin-bottom:12px;">
                     <label class="form-label" for="adminAddonsCatPicker">اختر القسم لإدارة إضافاته</label>
                     <select id="adminAddonsCatPicker" class="form-control">${catOptions}</select>
+                    <datalist id="addonUnitList"><option value="سيخ"></option><option value="رغيف"></option><option value="قطعة"></option><option value="حبة"></option><option value="صحن"></option><option value="كاسة"></option><option value="علبة"></option></datalist>
                 </div>
                 ${isAvailabilityOnly ? "" : `
                 <div class="admin-row" style="margin-bottom:10px;background:#FFFDF9;flex-wrap:wrap;gap:8px;">
                     <input type="text" id="adminNewAddonNameAr" class="form-control" style="flex:1;min-width:150px;" placeholder="اسم الإضافة بالعربية (مثال: بصل مشوي)" />
                     <input type="text" id="adminNewAddonNameEn" class="form-control" dir="ltr" style="flex:1;min-width:130px;" placeholder="English name (optional)" />
+                    <input type="text" id="adminNewAddonUnit" class="form-control" list="addonUnitList" style="max-width:110px;" placeholder="الوحدة (سيخ/رغيف)" />
                     <input type="number" step="0.05" min="0" id="adminNewAddonPrice" class="form-control" style="max-width:95px;" placeholder="السعر" />
                     <button type="button" id="btnAddNewAddon" class="btn-primary-maroon">+ إضافة</button>
                 </div>`}
@@ -6310,6 +6640,24 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                     <div class="form-group">
                         <label class="form-label" for="adminRestHours">ساعات العمل</label>
                         <input type="text" id="adminRestHours" class="form-control" value="${escapeHtml(rs.hours)}" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="adminRestMapUrl">رابط موقع المطعم على خرائط Google (يفتحه الزبون بالضغط على العنوان)</label>
+                    <input type="text" id="adminRestMapUrl" class="form-control" dir="ltr" placeholder="https://maps.app.goo.gl/..." value="${escapeHtml(rs.mapUrl || DEFAULT_MAP_URL)}" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="adminRestSeoDesc">وصف الموقع (يظهر في نتائج البحث وعند مشاركة الرابط)</label>
+                    <textarea id="adminRestSeoDesc" rows="2" maxlength="200" class="form-control">${escapeHtml(rs.siteDescription || SEO_DEFAULT_DESC)}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="adminRestShareImg">صورة المشاركة (تظهر مع الرابط عند مشاركته)</label>
+                    <input type="text" id="adminRestShareImg" class="form-control" dir="ltr" placeholder="share.jpg أو رابط كامل https://..." value="${escapeHtml(rs.shareImage || "")}" />
+                    <input type="file" id="adminShareImgFile" accept="image/*" style="margin-top:6px;font-size:0.8rem;" />
+                    <div id="adminShareImgPreview" style="margin-top:6px;max-width:320px;"></div>
+                    <div style="font-size:0.76rem;color:var(--muted);font-weight:700;margin-top:4px;line-height:1.7;">
+                        عند اختيار صورة من جهازك تُجهَّز بمقاس 1200×630 وتُنزَّل باسم <b>share.jpg</b>؛ ارفعها إلى مجلد الموقع في GitHub بجانب index.html ثم اضغط «تطبيق». ويمكنك بدلاً من ذلك لصق رابط https كامل لصورة مرفوعة.<br>
+                        ملاحظة: واتساب وفيسبوك يقرآن الوصف والصورة من ملف الصفحة المرفوع نفسه، لذا بعد التعديل اضغط «تصدير» وارفع ملف index.html الجديد ليظهر التغيير في معاينة الرابط.
                     </div>
                 </div>
                 <div class="form-row-2">
@@ -6688,6 +7036,20 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             ["custName", "custPhone", "custArea"].forEach(id => {
                 document.getElementById(id).addEventListener("input", e => e.target.classList.remove("field-invalid"));
             });
+            document.addEventListener("input", e => {
+                if (e.target && e.target.id === "custMapLink") {
+                    customerCoords = parseLatLngFromText(e.target.value);
+                    renderCartUI();
+                    return;
+                }
+                const noteInp = e.target.closest ? e.target.closest("[data-cart-note]") : null;
+                if (!noteInp) return;
+                const line = cart.find(c => c.key === noteInp.getAttribute("data-cart-note"));
+                if (!line) return;
+                const val = sanitizeTextField(noteInp.value, 100);
+                if (val) line.note = val; else delete line.note;
+                persistCart();
+            });
             prefillSavedCustomer();
             renderOpenStatus();
             setInterval(renderOpenStatus, 60000);
@@ -6772,6 +7134,16 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                     searchInput.value = "";
                     clearSearchBtn.classList.add("hidden");
                     renderAll();
+                    return;
+                }
+
+                const noteOpenBtn = target.closest("[data-cart-note-open]");
+                if (noteOpenBtn) {
+                    const nk = noteOpenBtn.getAttribute("data-cart-note-open");
+                    openNoteKeys.add(nk);
+                    renderCartUI();
+                    const inp = Array.from(document.querySelectorAll("[data-cart-note]")).find(x => x.getAttribute("data-cart-note") === nk);
+                    if (inp) inp.focus();
                     return;
                 }
 
@@ -7049,6 +7421,62 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                     return;
                 }
 
+                if (target.closest("#btnExtractRestaurantLoc")) {
+                    if (currentAdminRole !== "full") return;
+                    const raw = document.getElementById("adminLocLinkInput")?.value || "";
+                    const pt = parseLatLngFromText(raw);
+                    if (!pt) {
+                        showToast(/goo\.gl/i.test(raw)
+                            ? "الرابط المختصر لا يمكن قراءته هنا. افتحه في المتصفح وانسخ الرابط الطويل من شريط العنوان، أو الصق الإحداثيات مباشرة."
+                            : "تعذر استخراج الإحداثيات. الصق رابطاً طويلاً من خرائط Google أو الإحداثيات بصيغة: 30.196, 35.735");
+                        return;
+                    }
+                    const rse = getRsMutable();
+                    rse.restaurantLat = pt.lat;
+                    rse.restaurantLng = pt.lng;
+                    persistLocalMenu(true);
+                    renderAll();
+                    renderAdminTabBody();
+                    showToast("تم تحديث موقع المطعم — اضغط «حفظ التعديلات» لنشره");
+                    return;
+                }
+
+                if (target.closest("#btnAddTier")) {
+                    if (currentAdminRole !== "full") return;
+                    const km = parseFloat(document.getElementById("adminNewTierKm")?.value);
+                    const fee = parseFloat(document.getElementById("adminNewTierFee")?.value);
+                    if (isNaN(km) || km <= 0) { showToast("يرجى إدخال مسافة صحيحة بالكيلومتر"); return; }
+                    if (isNaN(fee) || fee < 0) { showToast("يرجى إدخال أجرة صحيحة"); return; }
+                    const rsa = getRsMutable();
+                    if (!Array.isArray(rsa.distanceTiers)) rsa.distanceTiers = getOpsSettings().distanceTiers.map(x => ({ ...x }));
+                    rsa.distanceTiers.push({ id: "tier_" + Date.now(), maxKm: Number(km.toFixed(2)), fee: Number(fee.toFixed(2)) });
+                    rsa.distanceTiers.sort((x, y) => x.maxKm - y.maxKm);
+                    persistLocalMenu(true);
+                    renderAll();
+                    renderAdminTabBody();
+                    showToast("تمت إضافة الشريحة — اضغط «حفظ التعديلات» لنشرها");
+                    return;
+                }
+
+                const deleteTierBtn = target.closest("[data-delete-tier]");
+                if (deleteTierBtn) {
+                    if (currentAdminRole !== "full") return;
+                    const tid = deleteTierBtn.getAttribute("data-delete-tier");
+                    const rsd2 = getRsMutable();
+                    if (!Array.isArray(rsd2.distanceTiers)) rsd2.distanceTiers = getOpsSettings().distanceTiers.map(x => ({ ...x }));
+                    if (window.confirm("حذف هذه الشريحة؟")) {
+                        rsd2.distanceTiers = rsd2.distanceTiers.filter(x => String(x.id) !== tid);
+                        persistLocalMenu(true);
+                        renderAll();
+                        renderAdminTabBody();
+                        showToast("تم حذف الشريحة — اضغط «حفظ التعديلات» لنشر التغيير");
+                    }
+                    return;
+                }
+
+                if (target.closest("#btnDeleteOrdersPeriod")) { await deleteAdminOrders("period"); return; }
+                if (target.closest("#btnDeleteOrdersAll")) { await deleteAdminOrders("all"); return; }
+
                 if (target.closest("#btnAddZone")) {
                     if (currentAdminRole !== "full") return;
                     const zName = sanitizeTextField(document.getElementById("adminNewZoneName")?.value, 80);
@@ -7105,7 +7533,8 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                     if (!nameAr) { showToast("يرجى إدخال اسم الإضافة أولاً"); return; }
                     if (isNaN(price) || price < 0) { showToast("يرجى إدخال سعر صحيح للإضافة"); return; }
                     if (!Array.isArray(aCat.addons)) aCat.addons = [];
-                    aCat.addons.push({ id: "addon_" + Date.now(), nameAr, nameEn: nameEn || nameAr, price: Number(price.toFixed(2)), available: true });
+                    const newUnit = sanitizeTextField(document.getElementById("adminNewAddonUnit")?.value, 20) || "قطعة";
+                    aCat.addons.push({ id: "addon_" + Date.now(), nameAr, nameEn: nameEn || nameAr, unit: newUnit, price: Number(price.toFixed(2)), available: true });
                     persistLocalMenu(true);
                     renderAll();
                     renderAdminTabBody();
@@ -7232,6 +7661,9 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                         nameEn: sanitizeTextField(document.getElementById("adminRestNameEn").value, 120) || "ALTURKEY RESTAURANT",
                         address: sanitizeTextField(document.getElementById("adminRestAddress").value, 160) || "معان - شارع الملك حسين - بجانب بنك الإسكان",
                         hours: sanitizeTextField(document.getElementById("adminRestHours").value, 160) || "نستقبلكم من الساعة 10 صباحاً وحتى 12 منتصف الليل",
+                        mapUrl: isSafeMapsUrl(document.getElementById("adminRestMapUrl")?.value) ? document.getElementById("adminRestMapUrl").value.trim().slice(0, 300) : DEFAULT_MAP_URL,
+                        siteDescription: sanitizeTextField(document.getElementById("adminRestSeoDesc")?.value, 200) || SEO_DEFAULT_DESC,
+                        shareImage: sanitizeShareImage(document.getElementById("adminRestShareImg")?.value),
                         whatsappNumber: normalizeJordanPhone(document.getElementById("adminRestWa").value) || "962778460333",
                         mobilePhone: normalizeJordanPhone(document.getElementById("adminRestMobile").value) || "0778460333",
                         landlinePhone: normalizeJordanPhone(document.getElementById("adminRestLandline").value) || "032133033",
@@ -7417,6 +7849,27 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                         renderAdminTabBody();
                         showToast(`تم نقل «${moved.name}» إلى الترتيب #${targetIdx + 1}`);
                     }
+                } else if (t.id === "adminShareImgFile") {
+                    const imgFile = t.files && t.files[0];
+                    if (!imgFile) return;
+                    if (!/^image\//.test(imgFile.type) || imgFile.size > 15 * 1024 * 1024) { showToast("اختر ملف صورة صالحاً (حتى 15 ميغابايت)"); return; }
+                    try {
+                        const blob = await prepareShareImageFile(imgFile);
+                        const blobUrl = URL.createObjectURL(blob);
+                        const pv = document.getElementById("adminShareImgPreview");
+                        if (pv) pv.innerHTML = `<img src="${blobUrl}" alt="" style="max-width:100%;border-radius:8px;border:1px solid var(--gold);">`;
+                        document.getElementById("adminRestShareImg").value = "share.jpg";
+                        const dl = document.createElement("a");
+                        dl.href = blobUrl;
+                        dl.download = "share.jpg";
+                        document.body.appendChild(dl);
+                        dl.click();
+                        document.body.removeChild(dl);
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+                        showToast("تم تجهيز الصورة (1200×630) وتنزيلها باسم share.jpg — ارفعها إلى الموقع ثم اضغط «تطبيق»");
+                    } catch (_) {
+                        showToast("تعذر قراءة الصورة، جرّب صورة أخرى");
+                    }
                 } else if (t.id === "ordersPeriodSelect") {
                     adminOrdersPeriod = t.value;
                     adminOrdersData = null;
@@ -7433,6 +7886,21 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                         rso.manualClosed = t.value === "true";
                     } else if (f === "blockOrdersWhenClosed") {
                         rso.blockOrdersWhenClosed = t.value === "true";
+                    } else if (f === "deliveryMode") {
+                        rso.deliveryMode = t.value === "distance" ? "distance" : "zones";
+                    } else if (f === "restaurantLat" || f === "restaurantLng") {
+                        const v = parseFloat(t.value);
+                        const lim = f === "restaurantLat" ? 90 : 180;
+                        if (isNaN(v) || Math.abs(v) > lim) { showToast("الإحداثيات غير صحيحة"); renderAdminTabBody(); return; }
+                        rso[f] = v;
+                    } else if (f === "distanceMinFee") {
+                        const v = parseFloat(t.value);
+                        rso.distanceMinFee = (isNaN(v) || v < 0) ? 0 : Number(v.toFixed(2));
+                    } else if (f === "roadFactor") {
+                        const v = parseFloat(t.value);
+                        rso.roadFactor = isNaN(v) ? 1.3 : Math.min(3, Math.max(1, Number(v.toFixed(2))));
+                    } else if (f === "allowUnlistedZone") {
+                        rso.allowUnlistedZone = t.value === "true";
                     } else if (f === "minDeliveryOrder") {
                         const v = parseFloat(t.value);
                         rso.minDeliveryOrder = (isNaN(v) || v < 0) ? 0 : Number(v.toFixed(2));
@@ -7441,6 +7909,27 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                     renderAll();
                     renderAdminTabBody();
                     showToast("تم تحديث الإعداد — اضغط «حفظ التعديلات» لنشره للزبائن");
+                } else if (t.hasAttribute("data-tier-field")) {
+                    if (currentAdminRole !== "full") return;
+                    const [tf, tid] = t.getAttribute("data-tier-field").split("|");
+                    const rst = getRsMutable();
+                    if (!Array.isArray(rst.distanceTiers)) rst.distanceTiers = getOpsSettings().distanceTiers.map(x => ({ ...x }));
+                    const tRef = rst.distanceTiers.find(x => String(x.id) === tid);
+                    if (tRef) {
+                        const v = parseFloat(t.value);
+                        if (tf === "maxKm") {
+                            if (isNaN(v) || v <= 0) { showToast("المسافة غير صحيحة"); renderAdminTabBody(); return; }
+                            tRef.maxKm = Number(v.toFixed(2));
+                            rst.distanceTiers.sort((x, y) => x.maxKm - y.maxKm);
+                        } else if (tf === "fee") {
+                            if (isNaN(v) || v < 0) { showToast("الأجرة غير صحيحة"); renderAdminTabBody(); return; }
+                            tRef.fee = Number(v.toFixed(2));
+                        }
+                        persistLocalMenu(true);
+                        renderAll();
+                        renderAdminTabBody();
+                        showToast("تم تحديث الشريحة — اضغط «حفظ التعديلات» لنشر التغيير");
+                    }
                 } else if (t.hasAttribute("data-zone-field")) {
                     if (currentAdminRole !== "full") return;
                     const [zf, zid] = t.getAttribute("data-zone-field").split("|");
@@ -7482,6 +7971,9 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                             fAddon.nameAr = v;
                         } else if (field === "nameEn") {
                             fAddon.nameEn = sanitizeTextField(t.value, 80) || fAddon.nameAr;
+                        } else if (field === "unit") {
+                            fAddon.unit = sanitizeTextField(t.value, 20) || "قطعة";
+                            delete fAddon.unitEn;
                         }
                         persistLocalMenu(true);
                         renderAll();
