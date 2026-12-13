@@ -5,6 +5,8 @@
     <title>المطعم التركي - معان | ALTURKEY RESTAURANT</title>
 <meta name="description" content="المطعم التركي - معان: مطعم مأكولات شرقية ومشاوي بجميع أنواعها">
 <meta name="theme-color" content="#5b0a0a">
+<meta name="author" content="rwwadmaan">
+<!-- Designed & developed by rwwadmaan — تصميم وتطوير rwwadmaan -->
 <link rel="canonical" href="https://turkishrestaurantmaan.github.io/TurkyMenu/">
 <meta property="og:url" content="https://turkishrestaurantmaan.github.io/TurkyMenu/">
 <meta property="og:type" content="restaurant.restaurant">
@@ -12,11 +14,16 @@
 <meta property="og:site_name" content="المطعم التركي - معان">
 <meta property="og:title" content="المطعم التركي - معان | ALTURKEY RESTAURANT">
 <meta property="og:description" content="المطعم التركي - معان: مطعم مأكولات شرقية ومشاوي بجميع أنواعها">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://turkishrestaurantmaan.github.io/TurkyMenu/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://turkishrestaurantmaan.github.io/TurkyMenu/share.jpg">
 <meta name="twitter:title" content="المطعم التركي - معان | ALTURKEY RESTAURANT">
 <meta name="twitter:description" content="المطعم التركي - معان: مطعم مأكولات شرقية ومشاوي بجميع أنواعها">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Restaurant","name":"المطعم التركي - معان","alternateName":"ALTURKEY RESTAURANT","description":"مطعم مأكولات شرقية ومشاوي بجميع أنواعها","servesCuisine":["مأكولات شرقية","مشاوي"],"address":{"@type":"PostalAddress","streetAddress":"شارع الملك حسين - بجانب بنك الإسكان","addressLocality":"معان","addressCountry":"JO"},"telephone":"+96232133033","openingHours":"Mo-Su 10:00-24:00","hasMap":"https://maps.app.goo.gl/rWTTvktyNfRTv8Dq6","geo":{"@type":"GeoCoordinates","latitude":30.1962786,"longitude":35.7351759},"sameAs":["https://www.facebook.com/AlTurkiRestuarant","https://www.instagram.com/alturkeyresturant"]}
+{"@context":"https://schema.org","@type":"Restaurant","name":"المطعم التركي - معان","alternateName":"ALTURKEY RESTAURANT","description":"مطعم مأكولات شرقية ومشاوي بجميع أنواعها","servesCuisine":["مأكولات شرقية","مشاوي"],"address":{"@type":"PostalAddress","streetAddress":"شارع الملك حسين - بجانب بنك الإسكان","addressLocality":"معان","addressCountry":"JO"},"telephone":"+96232133033","openingHours":"Mo-Su 10:00-24:00","image":"https://turkishrestaurantmaan.github.io/TurkyMenu/share.jpg","hasMap":"https://maps.app.goo.gl/rWTTvktyNfRTv8Dq6","geo":{"@type":"GeoCoordinates","latitude":30.1962786,"longitude":35.7351759},"sameAs":["https://www.facebook.com/AlTurkiRestuarant","https://www.instagram.com/alturkeyresturant"]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1151,6 +1158,132 @@
             font-size: 0.82rem;
         }
 
+        /* ===== بصمة المطور ===== */
+        .dev-credit {
+            margin: 20px auto 0;
+            max-width: 340px;
+            text-align: center;
+        }
+        .dev-credit-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .dev-credit-divider::before, .dev-credit-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.7), transparent);
+        }
+        .dev-credit-divider span {
+            width: 7px;
+            height: 7px;
+            background: var(--gold);
+            transform: rotate(45deg);
+            box-shadow: 0 0 8px rgba(243, 217, 126, 0.65);
+        }
+        .dev-credit-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: rgba(248, 232, 200, 0.72);
+            margin-bottom: 7px;
+        }
+        html[lang="en"] .credit-ar { display: none; }
+        html:not([lang="en"]) .credit-en { display: none; }
+        .dev-credit-wrap { position: relative; display: inline-block; }
+        .dev-credit-badge {
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            direction: ltr;
+            padding: 5px 18px 5px 6px;
+            border-radius: 999px;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.16), rgba(255, 255, 255, 0.03));
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(243, 217, 126, 0.28);
+        }
+        .dev-credit-badge:hover, .dev-credit-badge:focus-visible, .dev-credit-badge[aria-expanded="true"] {
+            border-color: var(--gold-bright);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), 0 0 14px rgba(243, 217, 126, 0.35), inset 0 1px 0 rgba(243, 217, 126, 0.35);
+            transform: translateY(-1px);
+            outline: none;
+        }
+        .dev-credit-mark { width: 28px; height: 28px; flex: none; }
+
+        .dev-card {
+            position: absolute;
+            bottom: calc(100% + 12px);
+            left: 50%;
+            width: min(310px, 88vw);
+            transform: translate(-50%, 8px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            z-index: 60;
+            text-align: start;
+            color: #F8E8C8;
+            background: linear-gradient(160deg, #4a0a0a, #2f0505);
+            border: 1px solid rgba(212, 175, 55, 0.75);
+            border-radius: 16px;
+            padding: 14px 16px 12px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(243, 217, 126, 0.1);
+        }
+        .dev-card.open { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); }
+        .dev-card::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; }
+        .dev-card::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            width: 12px;
+            height: 12px;
+            background: #2f0505;
+            border-right: 1px solid rgba(212, 175, 55, 0.75);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.75);
+            transform: translate(-50%, -6px) rotate(45deg);
+            pointer-events: none;
+        }
+        .dev-card-head { display: flex; align-items: center; gap: 11px; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid rgba(212, 175, 55, 0.3); }
+        .dev-card-avatar {
+            width: 42px; height: 42px; flex: none; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; font-weight: 900; color: #3D0606;
+            background: linear-gradient(135deg, #F3D97E, #B8921F);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+        .dev-card-name { font-weight: 900; font-size: 1rem; color: var(--gold-bright); line-height: 1.3; }
+        .dev-card-role { font-size: 0.72rem; color: rgba(248, 232, 200, 0.75); font-weight: 700; margin-top: 2px; }
+        .dev-card-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+        .dev-card-list li, .dev-card-list a.dev-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 7px 6px; border-radius: 10px;
+            color: #F8E8C8; text-decoration: none; font-size: 0.86rem; font-weight: 700;
+        }
+        .dev-card-list a.dev-row:hover, .dev-card-list a.dev-row:focus-visible { background: rgba(212, 175, 55, 0.16); outline: none; }
+        .dev-card-list svg { width: 17px; height: 17px; flex: none; fill: var(--gold-bright); }
+        .dev-card-list .dev-ltr { direction: ltr; unicode-bidi: embed; letter-spacing: 0.3px; }
+        .dev-credit-name {
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            font-weight: 800;
+            font-size: 0.98rem;
+            letter-spacing: 2.4px;
+            background: linear-gradient(90deg, #F3D97E, #D4AF37 55%, #F3D97E);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+
         .toast {
             position: fixed;
             bottom: 76px;
@@ -1417,6 +1550,58 @@
             </div>
         <div style="margin-top:12px;">
             <button type="button" id="btnFooterAdmin" style="color:var(--gold-bright);text-decoration:underline;font-weight:800;">دخول إدارة المنيو</button>
+        </div>
+        <div class="dev-credit" id="devCredit" role="contentinfo" aria-label="Designed and developed by rwwadmaan">
+            <div class="dev-credit-divider" aria-hidden="true"><span></span></div>
+            <span class="dev-credit-label"><span class="credit-ar">تصميم وتطوير</span><span class="credit-en">Designed &amp; developed by</span></span>
+            <span class="dev-credit-wrap" id="devCreditWrap">
+                <button type="button" class="dev-credit-badge" id="devCreditBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="devCard">            
+                <svg class="dev-credit-mark" viewBox="0 0 32 32" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="devGold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#F3D97E"></stop>
+                            <stop offset="1" stop-color="#B8921F"></stop>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="16" cy="16" r="14.5" fill="#3D0606" stroke="url(#devGold)" stroke-width="1.6"></circle>
+                    <path d="M11.5 22V10h5.2a3.7 3.7 0 0 1 0 7.4h-5.2M16.4 17.4 21.5 22" fill="none" stroke="url(#devGold)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <span class="dev-credit-name">rwwadmaan</span>
+            </button>
+                <div class="dev-card" id="devCard" role="dialog" aria-label="Developer information">
+                    <div class="dev-card-head">
+                        <div class="dev-card-avatar" aria-hidden="true">ع</div>
+                        <div>
+                            <div class="dev-card-name">عباس ابراهيم الرواد</div>
+                            <div class="dev-card-role"><span class="credit-ar">مصمم ومطوّر الموقع • rwwadmaan</span><span class="credit-en">Website designer &amp; developer • rwwadmaan</span></div>
+                        </div>
+                    </div>
+                    <ul class="dev-card-list">
+                        <li>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"></path></svg>
+                            <span><span class="credit-ar">معان - الأردن</span><span class="credit-en">Ma'an - Jordan</span></span>
+                        </li>
+                        <li>
+                            <a class="dev-row" href="tel:0776511513" style="padding:0;">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"></path></svg>
+                                <span class="dev-ltr">0776511513</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dev-row" href="https://wa.me/962776511513" target="_blank" rel="noopener noreferrer" style="padding:0;">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"></path></svg>
+                                <span><span class="credit-ar">مراسلة عبر واتساب</span><span class="credit-en">Message on WhatsApp</span></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dev-row" href="mailto:abbassrwad@live.com" style="padding:0;">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"></path></svg>
+                                <span class="dev-ltr">abbassrwad@live.com</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </span>
         </div>
     </footer>
 
@@ -5043,7 +5228,7 @@ ${tbl(["اليوم", "عدد الطلبات", "المبيعات (د.أ)"], rep.d
 ${tbl(["المنطقة", "عدد الطلبات", "المبيعات (د.أ)"], rep.zoneList.map(z => [z.name, z.count, f2(z.total)]))}
 <h2>ساعات الذروة</h2>
 ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${String(h.h).padStart(2, "0")}:00 – ${String((h.h + 1) % 24).padStart(2, "0")}:00`, h.c]))}
-<div class="foot">إيراد الصنف = الكمية × السعر وقت الطلب (لا يشمل الضريبة وأجرة التوصيل). الإضافات تُحتسب ضمن الصنف الأساسي. التقرير لا يتضمن بيانات الزبائن الشخصية.</div>
+<div class="foot">إيراد الصنف = الكمية × السعر وقت الطلب (لا يشمل الضريبة وأجرة التوصيل). الإضافات تُحتسب ضمن الصنف الأساسي. التقرير لا يتضمن بيانات الزبائن الشخصية.<br>نظام المنيو والطلبات من تطوير rwwadmaan</div>
 </body></html>`;
         }
 
@@ -5073,6 +5258,13 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
         /* =====================================================================
            وصف الموقع وصورة المشاركة (SEO)
         ===================================================================== */
+        try {
+            console.log("%c rwwadmaan %c Designed & developed by rwwadmaan ",
+                "background:#3D0606;color:#F3D97E;font-weight:800;padding:3px 8px;border-radius:4px 0 0 4px;border:1px solid #D4AF37;",
+                "background:#D4AF37;color:#3D0606;font-weight:700;padding:3px 8px;border-radius:0 4px 4px 0;");
+        } catch (_) {}
+
+        const DEFAULT_SHARE_IMAGE = "share.jpg";
         const SEO_DEFAULT_DESC = "المطعم التركي - معان: مطعم مأكولات شرقية ومشاوي بجميع أنواعها";
 
         function sanitizeShareImage(v) {
@@ -5095,7 +5287,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             setContent('meta[name="twitter:description"]', desc);
 
             let imgAbs = "";
-            const imgRaw = sanitizeShareImage(rs.shareImage);
+            const imgRaw = sanitizeShareImage(rs.shareImage) || DEFAULT_SHARE_IMAGE;
             if (imgRaw) {
                 try { imgAbs = new URL(imgRaw, location.href).href; } catch (_) { imgAbs = ""; }
             }
@@ -6652,7 +6844,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="adminRestShareImg">صورة المشاركة (تظهر مع الرابط عند مشاركته)</label>
-                    <input type="text" id="adminRestShareImg" class="form-control" dir="ltr" placeholder="share.jpg أو رابط كامل https://..." value="${escapeHtml(rs.shareImage || "")}" />
+                    <input type="text" id="adminRestShareImg" class="form-control" dir="ltr" placeholder="الافتراضي: share.jpg (مرفوعة مع الموقع) أو رابط كامل https://..." value="${escapeHtml(rs.shareImage || "")}" />
                     <input type="file" id="adminShareImgFile" accept="image/*" style="margin-top:6px;font-size:0.8rem;" />
                     <div id="adminShareImgPreview" style="margin-top:6px;max-width:320px;"></div>
                     <div style="font-size:0.76rem;color:var(--muted);font-weight:700;margin-top:4px;line-height:1.7;">
@@ -7053,6 +7245,30 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
             prefillSavedCustomer();
             renderOpenStatus();
             setInterval(renderOpenStatus, 60000);
+
+            (function initDevCard() {
+                const wrap = document.getElementById("devCreditWrap");
+                const btn = document.getElementById("devCreditBtn");
+                const card = document.getElementById("devCard");
+                if (!wrap || !btn || !card) return;
+                let pinned = false;
+                let closeTimer = null;
+                const canHover = !!(window.matchMedia && window.matchMedia("(hover: hover)").matches);
+                const open = () => { clearTimeout(closeTimer); card.classList.add("open"); btn.setAttribute("aria-expanded", "true"); };
+                const close = () => { clearTimeout(closeTimer); pinned = false; card.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+                wrap.addEventListener("mouseenter", () => { if (canHover) open(); });
+                wrap.addEventListener("mouseleave", () => {
+                    if (canHover && !pinned) closeTimer = setTimeout(close, 180);
+                });
+                btn.addEventListener("click", e => {
+                    e.stopPropagation();
+                    if (!card.classList.contains("open")) { open(); pinned = !canHover ? false : true; }
+                    else if (canHover && !pinned) { pinned = true; }
+                    else close();
+                });
+                document.addEventListener("click", e => { if (!wrap.contains(e.target)) close(); });
+                document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+            })();
 
             const searchInput = document.getElementById("menuSearchInput");
             const clearSearchBtn = document.getElementById("btnClearSearch");
