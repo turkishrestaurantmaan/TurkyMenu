@@ -1722,7 +1722,7 @@
                 <button type="button" class="close-btn" data-close-modal="adminLoginModal">×</button>
             </div>
             <div class="modal-body">
-                <p id="adminLoginHint" style="font-size:0.83rem;color:var(--muted);font-weight:700;">أدخل اسم المستخدم وكلمة المرور (حساب المدير أو حساب توفر المنتجات: staff@alturkey.maan).</p>
+                <p id="adminLoginHint" style="font-size:0.83rem;color:var(--muted);font-weight:700;">سجّل الدخول بحساب الإدارة (البريد الإلكتروني وكلمة المرور).</p>
                 <div class="form-group">
                     <label class="form-label" for="adminUserInput">البريد الإلكتروني</label>
                     <input type="email" id="adminUserInput" class="form-control" dir="ltr" style="text-align:right;" autocomplete="username" placeholder="example@email.com">
@@ -1730,6 +1730,7 @@
                 <div class="form-group">
                     <label class="form-label" for="adminPassInput">كلمة المرور</label>
                     <input type="password" id="adminPassInput" class="form-control" placeholder="أدخل كلمة المرور">
+                    <button type="button" id="btnForgotPassword" style="display:block;margin-top:6px;background:none;border:none;padding:0;cursor:pointer;color:var(--maroon);font-weight:800;font-size:0.82rem;text-decoration:underline;">نسيت كلمة المرور؟</button>
                 </div>
                 <div id="adminConfirmPassGroup" class="form-group hidden">
                     <label class="form-label" for="adminPassConfirmInput">تأكيد كلمة المرور الجديدة</label>
@@ -5484,6 +5485,50 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             }
         }
 
+        let lastPasswordResetAt = 0;
+
+        // إرسال رابط إعادة تعيين كلمة المرور (الرسالة بالعربية إن أمكن)
+        async function sendPasswordResetEmail(email) {
+            const url = `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`;
+            const body = JSON.stringify({ requestType: "PASSWORD_RESET", email });
+            try {
+                return await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Firebase-Locale": "ar" }, body });
+            } catch (_) {
+                return await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+            }
+        }
+
+        async function requestPasswordReset(email) {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showToast("اكتب بريدك الإلكتروني في الحقل أعلاه أولاً ثم اضغط «نسيت كلمة المرور؟»");
+                const inp = document.getElementById("adminUserInput");
+                if (inp) inp.focus();
+                return;
+            }
+            if (Date.now() - lastPasswordResetAt < 60000) {
+                showToast("تم إرسال الطلب قبل قليل. انتظر دقيقة ثم حاول مجدداً، وتفقّد البريد المزعج.");
+                return;
+            }
+            lastPasswordResetAt = Date.now();
+            try {
+                const res = await sendPasswordResetEmail(email);
+                const data = await res.json().catch(() => ({}));
+                const code = (data && data.error && data.error.message) || "";
+                if (res.ok || /EMAIL_NOT_FOUND/.test(code)) {
+                    showToast("إن كان هذا البريد مسجّلاً فسيصله رابط إعادة تعيين كلمة المرور. تفقّد الوارد والبريد المزعج.");
+                } else if (/TOO_MANY_ATTEMPTS/.test(code)) {
+                    lastPasswordResetAt = 0;
+                    showToast("محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.");
+                } else {
+                    lastPasswordResetAt = 0;
+                    showToast("تعذر إرسال الرابط، حاول لاحقاً.");
+                }
+            } catch (_) {
+                lastPasswordResetAt = 0;
+                showToast("تعذر الاتصال بالخدمة. تحقق من الإنترنت وحاول مجدداً.");
+            }
+        }
+
         function firebaseSignOut() {
             fbIdToken = null;
             fbRefreshToken = null;
@@ -8027,18 +8072,15 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     return;
                 }
 
+                if (target.closest("#btnForgotPassword")) {
+                    const fpEmail = sanitizeTextField(document.getElementById("adminUserInput").value, 120).trim().toLowerCase();
+                    await requestPasswordReset(fpEmail);
+                    return;
+                }
+
                 if (target.closest("#btnSendPassReset")) {
-                    if (currentAdminRole !== "full" || !currentAdminLabel) return;
-                    try {
-                        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ requestType: "PASSWORD_RESET", email: currentAdminLabel })
-                        });
-                        showToast(res.ok ? "تم إرسال رابط إعادة التعيين إلى بريد الحساب" : "تعذر إرسال الرابط، حاول لاحقاً");
-                    } catch (_) {
-                        showToast("تعذر الاتصال بالخدمة");
-                    }
+                    if (!currentAdminLabel) return;
+                    await requestPasswordReset(String(currentAdminLabel).trim().toLowerCase());
                     return;
                 }
             });
