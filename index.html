@@ -1614,6 +1614,20 @@
         <button type="button" id="btnFloatOpenCart" class="btn-cart-header">إتمام الطلب عبر واتساب ←</button>
     </div>
 
+    <!-- VARIANTS (FLAVORS) MODAL -->
+    <div id="variantsModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title" id="variantsModalTitle">اختر النكهة</div>
+                <button type="button" class="close-btn" data-close-modal="variantsModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="variantsModalBody"></div>
+                <button type="button" id="btnConfirmVariants" class="btn-primary-maroon" style="width:100%;margin-top:12px;"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- ADD-ONS MODAL -->
     <div id="addonsModal" class="modal-backdrop hidden">
         <div class="modal-card">
@@ -1656,14 +1670,15 @@
                         <span id="modalCartTotal" style="font-size:1.18rem;font-weight:900;color:var(--maroon);">0.00 د.أ</span>
                     </div>
                     <div id="modalCartTaxNote" class="tax-cart-note hidden"></div>
-                    <div id="deliveryFeeNotice" class="delivery-notice-box">أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان</div>
+                    <div id="deliveryFeeNotice" class="delivery-notice-box" style="white-space:pre-line;">أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان</div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label">نوع الطلب <span class="req-star">*</span></label>
-                    <div class="choice-grid" style="grid-template-columns:1fr 1fr;">
+                    <div class="choice-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">
                         <button type="button" id="btnOrderTypeDelivery" class="choice-pill selected" data-order-type="delivery">🛵 توصيل للمنزل</button>
-                        <button type="button" id="btnOrderTypePickup" class="choice-pill" data-order-type="pickup">🏪 استلام من المطعم (سفري)</button>
+                        <button type="button" id="btnOrderTypePickup" class="choice-pill" data-order-type="pickup">🏪 استلام من الصالة (سفري)</button>
+                        <button type="button" id="btnOrderTypeDineIn" class="choice-pill" data-order-type="dinein">🍽️ تناول داخل المطعم</button>
                     </div>
                 </div>
 
@@ -1682,6 +1697,12 @@
                     <input type="checkbox" id="custRemember" checked>
                     <span id="custRememberLabel">احفظ اسمي ورقمي على هذا الجهاز للطلب القادم</span>
                 </label>
+
+                <div id="dineInSection" class="form-group hidden">
+                    <label class="form-label" for="custTableSelect" id="custTableLabel">رقم الطاولة <span class="req-star">*</span></label>
+                    <select id="custTableSelect" class="form-control"></select>
+                    <input type="text" id="custTable" class="form-control hidden" maxlength="40" style="margin-top:6px;" placeholder="اكتب رقم الطاولة" autocomplete="off">
+                </div>
 
                 <div id="deliveryAddressSection" style="display:flex;flex-direction:column;gap:10px;">
                     <div id="zoneGroup" class="form-group hidden">
@@ -1761,6 +1782,8 @@
                     <button type="button" class="admin-tab-btn" data-admin-tab="addons">إدارة الإضافات</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="ops">الدوام والتوصيل</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="orders">الطلبات والتقارير</button>
+                    <button type="button" class="admin-tab-btn" data-admin-tab="messages">الرسائل والنماذج</button>
+                    <button type="button" class="admin-tab-btn" data-admin-tab="translations">الترجمة الإنجليزية</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="settings">المطعم والضريبة والألوان</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="branding">الشعار</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="security">الأمان</button>
@@ -2178,6 +2201,11 @@
                         <option value="true">متوفر للزبائن</option>
                         <option value="false">غير متوفر حالياً</option>
                     </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editProdVariants">النكهات / الأنواع (اختياري) — سطر لكل نكهة، ويمكن كتابة سعر خاص بعد الرمز | (مثال: ميرندا برتقال | 0.40)</label>
+                    <textarea id="editProdVariants" rows="5" class="form-control" placeholder="بيبسي&#10;سفن أب&#10;ميرندا برتقال | 0.40"></textarea>
+                    <div style="font-size:0.74rem;color:var(--muted);font-weight:700;margin-top:3px;">مثال للمشروبات: اسم المنتج «بيبسي» وسعره، والنكهات هنا. اتركها فارغة ليكون المنتج عادياً.</div>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="editProdImageInput">صورة المنتج (اختياري - يتم ضغطها تلقائياً حتى 220 ك.ب)</label>
@@ -3329,14 +3357,15 @@
         let searchQuery = "";
         let orderType = "delivery";
 
-        let selectedRiceTypeId = "r1";
-        let selectedRicePortion = "full";
+        let selectedRiceTypeId = null;
+        let selectedRicePortion = null;
         let selectedRiceQty = 1;
 
-        let selectedTawasiSizeId = "small";
-        let selectedTawasiChickenTypeId = "turki";
-        let selectedTawasiOptionId = "s_1";
-        let selectedTawasiRice = "محبوك";
+        let selectedTawasiSizeId = null;
+        let selectedTawasiChickenTypeId = null;
+        let selectedTawasiOptionId = null;
+        let selectedTawasiRice = null;
+        let adminPricingChickenId = "turki";
 
         let isAdminAuthenticated = false;
         let currentAdminRole = "full";
@@ -3344,6 +3373,7 @@
         let activeAdminTab = "categories";
         let adminSelectedCatId = "grills";
         let adminAddonsCatId = "grills";
+        let adminTplLastFocus = "adminOrderTplAr";
         let adminOrdersPeriod = "7d";
         let adminOrdersData = null;
         let adminOrdersLoading = false;
@@ -3482,7 +3512,8 @@
             deliveryFeeNotice: "Delivery fee will be added to the invoice later based on your address",
             orderTypeLabel: "Order Type",
             deliveryOption: "🛵 Home Delivery",
-            pickupOption: "🏪 Restaurant Pickup (Takeaway)",
+            pickupOption: "🏪 Pickup from the Hall (Takeaway)",
+            dineInOption: "🍽️ Dine-in",
             fullNameLabel: "Full Name",
             fullNamePlaceholder: "Enter your full name",
             phoneLabel: "Phone Number (starts with 07)",
@@ -3759,6 +3790,25 @@
             "عرض": "Offer", "عروض": "Offers", "خاص": "Special", "خاصة": "Special", "مميز": "Special", "مميزة": "Special"
         };
 
+        // مفردات المشروبات والنكهات الشائعة (تُضاف فقط إن لم تكن موجودة مسبقاً)
+        (function extendDrinksVocabulary() {
+            const words = {
+                "برتقال": "Orange", "برتقالي": "Orange", "ليمون": "Lemon", "نعنع": "Mint", "تفاح": "Apple",
+                "فراولة": "Strawberry", "فراوله": "Strawberry", "مانجا": "Mango", "مانجو": "Mango", "عنب": "Grape",
+                "جوافة": "Guava", "جوافه": "Guava", "أناناس": "Pineapple", "اناناس": "Pineapple", "خوخ": "Peach",
+                "كرز": "Cherry", "رمان": "Pomegranate", "موز": "Banana", "كيوي": "Kiwi", "توت": "Berry",
+                "باشن": "Passion", "كولا": "Cola", "دايت": "Diet", "زيرو": "Zero", "عادي": "Regular",
+                "بيبسي": "Pepsi", "ميرندا": "Mirinda", "سبرايت": "Sprite", "فانتا": "Fanta", "شويبس": "Schweppes",
+                "عصير": "Juice", "مشروب": "Drink", "مشروبات": "Drinks", "غازي": "Soft", "غازية": "Soft", "صودا": "Soda",
+                "تونيك": "Tonic", "ماء": "Water", "مياه": "Water", "معدنية": "Mineral", "طاقة": "Energy",
+                "بارد": "Cold", "مثلج": "Iced", "طازج": "Fresh", "طبيعي": "Natural", "كوكتيل": "Cocktail",
+                "حليب": "Milk", "شاي": "Tea", "قهوة": "Coffee", "لبن": "Laban"
+            };
+            Object.keys(words).forEach(k => { if (!(k in AUTO_WORD_MAP)) AUTO_WORD_MAP[k] = words[k]; });
+            [["سفن أب", "7UP"], ["سفن اب", "7UP"], ["كوكا كولا", "Coca-Cola"], ["كوكاكولا", "Coca-Cola"], ["ريد بول", "Red Bull"]]
+                .reverse().forEach(p => AUTO_PHRASE_MAP.unshift(p));
+        })();
+
         const ARABIC_TRANSLIT_MAP = {
             "ا": "a", "أ": "a", "إ": "i", "آ": "a", "ب": "b", "ت": "t", "ث": "th",
             "ج": "j", "ح": "h", "خ": "kh", "د": "d", "ذ": "dh", "ر": "r", "ز": "z",
@@ -3805,6 +3855,8 @@
         function autoTranslateArToEn(text) {
             const raw = String(text || "").trim();
             if (!raw || !/[\u0600-\u06FF]/.test(raw)) return raw;
+            const ovAuto = getTranslationOverride(raw);
+            if (ovAuto) return ovAuto;
             let result = raw;
             for (const [arPhrase, enPhrase] of AUTO_PHRASE_MAP) {
                 if (result.includes(arPhrase)) {
@@ -3827,6 +3879,8 @@
         function trCat(cat) {
             if (!cat) return "";
             if (!isEn()) return cat.name;
+            const ovCat = getTranslationOverride(cat.name);
+            if (ovCat) return ovCat;
             const defaultArName = DEFAULT_MENU_DATA.categories.find(c => c.id === cat.id)?.name;
             if (defaultArName && cat.name === defaultArName && EN_DICTIONARY.categories[cat.id]) {
                 return EN_DICTIONARY.categories[cat.id];
@@ -3846,23 +3900,23 @@
                     break;
                 }
             }
-            const name = (dictEntry && origItem && item.name === origItem.name) ? dictEntry.name : autoTranslateArToEn(item.name);
-            const unit = (dictEntry && origItem && (item.unit || "") === (origItem.unit || "")) ? dictEntry.unit : autoTranslateArToEn(item.unit || "");
-            const desc = (dictEntry && origItem && (item.desc || "") === (origItem.desc || "")) ? dictEntry.desc : autoTranslateArToEn(item.desc || "");
+            const name = getTranslationOverride(item.name) || ((dictEntry && origItem && item.name === origItem.name) ? dictEntry.name : autoTranslateArToEn(item.name));
+            const unit = getTranslationOverride(item.unit) || ((dictEntry && origItem && (item.unit || "") === (origItem.unit || "")) ? dictEntry.unit : autoTranslateArToEn(item.unit || ""));
+            const desc = getTranslationOverride(item.desc) || ((dictEntry && origItem && (item.desc || "") === (origItem.desc || "")) ? dictEntry.desc : autoTranslateArToEn(item.desc || ""));
             return { name, unit, desc };
         }
 
         function trRiceType(name) {
-            return !isEn() ? name : (EN_DICTIONARY.riceTypes[name] || autoTranslateArToEn(name));
+            return !isEn() ? name : (getTranslationOverride(name) || EN_DICTIONARY.riceTypes[name] || autoTranslateArToEn(name));
         }
         function trSadirSize(name) {
-            return !isEn() ? name : (EN_DICTIONARY.sadirSizes[name] || autoTranslateArToEn(name));
+            return !isEn() ? name : (getTranslationOverride(name) || EN_DICTIONARY.sadirSizes[name] || autoTranslateArToEn(name));
         }
         function trChickenType(name) {
-            return !isEn() ? name : (EN_DICTIONARY.chickenTypes[name] || autoTranslateArToEn(name));
+            return !isEn() ? name : (getTranslationOverride(name) || EN_DICTIONARY.chickenTypes[name] || autoTranslateArToEn(name));
         }
         function trSadirOption(label) {
-            return !isEn() ? label : (EN_DICTIONARY.sadirOptions[label] || autoTranslateArToEn(label));
+            return !isEn() ? label : (getTranslationOverride(label) || EN_DICTIONARY.sadirOptions[label] || autoTranslateArToEn(label));
         }
 
         function applyLanguageDirectionAndLabels() {
@@ -3934,7 +3988,9 @@
             if (delivBtn) delivBtn.textContent = en ? EN_DICTIONARY.deliveryOption : "🛵 توصيل للمنزل";
 
             const pickupBtn = document.getElementById("btnOrderTypePickup");
-            if (pickupBtn) pickupBtn.textContent = en ? EN_DICTIONARY.pickupOption : "🏪 استلام من المطعم (سفري)";
+            if (pickupBtn) pickupBtn.textContent = en ? EN_DICTIONARY.pickupOption : "🏪 استلام من الصالة (سفري)";
+            const dineBtn = document.getElementById("btnOrderTypeDineIn");
+            if (dineBtn) dineBtn.textContent = en ? EN_DICTIONARY.dineInOption : "🍽️ تناول داخل المطعم";
 
             const nameInput = document.getElementById("custName");
             if (nameInput) nameInput.placeholder = en ? EN_DICTIONARY.fullNamePlaceholder : "أدخل اسمك الكامل";
@@ -4167,6 +4223,7 @@
             }
 
             migrateSkewerAddons();
+            removeComboSkewerItems();
             normalizeAddonUnits();
 
             if (currentPageIndex >= menuState.categories.length) currentPageIndex = 0;
@@ -4200,6 +4257,19 @@
             });
         }
 
+        // صنف مدمج مثل «سيخ بصل / سيخ بندورة / سيخ فلفل» هو إضافة وليس منتجاً: يُحذف من الأقسام العادية مرة واحدة
+        function removeComboSkewerItems() {
+            (menuState.categories || []).forEach(cat => {
+                if (!cat || cat.type !== "standard" || cat.comboSkewerCleaned || !Array.isArray(cat.items)) return;
+                cat.items = cat.items.filter(it => {
+                    const n = String(it.name || "");
+                    const isCombo = /سيخ/.test(n) && /بصل/.test(n) && /بندور/.test(n) && /فلفل/.test(n) && n.length < 60 && Number(it.price) <= 1.5;
+                    return !isCombo;
+                });
+                cat.comboSkewerCleaned = true;
+            });
+        }
+
         // وحدة الإضافة (سيخ / رغيف / قطعة ...): تُحدَّد افتراضياً للإضافات القديمة التي بلا وحدة
         function normalizeAddonUnits() {
             (menuState.categories || []).forEach(cat => {
@@ -4217,7 +4287,7 @@
             const ar = String(a.unit || "قطعة");
             if (!isEn()) return ar;
             const map = { "سيخ": "Skewer", "رغيف": "Loaf", "قطعة": "Piece", "حبة": "Piece", "صحن": "Plate", "كاسة": "Cup", "كوب": "Cup", "علبة": "Box" };
-            return a.unitEn || map[ar] || autoTranslateArToEn(ar);
+            return getTranslationOverride(ar) || a.unitEn || map[ar] || autoTranslateArToEn(ar);
         }
 
         function itemHasAddons(cat, item) {
@@ -4379,8 +4449,8 @@
 
             const extraCustomItems = existingItems.filter(it => !syncedItems.some(s => s.id === it.id));
             rc.items = [...syncedItems, ...extraCustomItems];
-            if (availNames.length && !availNames.includes(selectedTawasiRice)) {
-                selectedTawasiRice = availNames[0];
+            if (selectedTawasiRice && !availNames.includes(selectedTawasiRice)) {
+                selectedTawasiRice = null;
             }
         }
 
@@ -4720,7 +4790,14 @@
             (menu.categories || []).forEach(cat => {
                 m["c|" + cat.id] = !!cat.hidden;
                 if (cat.type === "standard") {
-                    (cat.items || []).forEach(it => { m["i|" + cat.id + "|" + it.id] = !!it.available; });
+                    (cat.items || []).forEach(it => {
+                        m["i|" + cat.id + "|" + it.id] = !!it.available;
+                        m["h|" + cat.id + "|" + it.id] = !!it.hidden;
+                        itemVariants(it).forEach(v => {
+                            m["va|" + cat.id + "|" + it.id + "|" + v.id] = v.available !== false;
+                            m["vh|" + cat.id + "|" + it.id + "|" + v.id] = !!v.hidden;
+                        });
+                    });
                 }
             });
             ((menu.riceConfig && menu.riceConfig.types) || []).forEach(rt => { m["r|" + rt.id] = !!rt.available; });
@@ -4799,7 +4876,15 @@
                         const itemId = parts[2];
                         const ii = (menuState.categories[ci].items || []).findIndex(i => i.id === itemId);
                         if (ii < 0 || (await getJson(`categories/${ci}/items/${ii}/id`)) !== itemId) { mismatch = true; break; }
-                        await putJson(`categories/${ci}/items/${ii}/available`, !!value);
+                        if (parts[0] === "i") {
+                            await putJson(`categories/${ci}/items/${ii}/available`, !!value);
+                        } else if (parts[0] === "h") {
+                            await putJson(`categories/${ci}/items/${ii}/hidden`, !!value);
+                        } else {
+                            const vi = (menuState.categories[ci].items[ii].variants || []).findIndex(v => v.id === parts[3]);
+                            if (vi < 0 || (await getJson(`categories/${ci}/items/${ii}/variants/${vi}/id`)) !== parts[3]) { mismatch = true; break; }
+                            await putJson(`categories/${ci}/items/${ii}/variants/${vi}/${parts[0] === "va" ? "available" : "hidden"}`, !!value);
+                        }
                     }
                     cloudAvailabilitySnapshot[key] = value;
                 }
@@ -4851,6 +4936,9 @@
                 manualClosed: !!rs.manualClosed,
                 blockOrdersWhenClosed: rs.blockOrdersWhenClosed !== false,
                 allowUnlistedZone: rs.allowUnlistedZone !== false,
+                dineInEnabled: rs.dineInEnabled !== false,
+                dineInAllowCustom: rs.dineInAllowCustom !== false,
+                dineInTables: (Array.isArray(rs.dineInTables) ? rs.dineInTables : []).map(x => String(x).trim()).filter(Boolean).slice(0, 100),
                 deliveryMode: rs.deliveryMode === "distance" ? "distance" : "zones",
                 restaurantLat: (Number.isFinite(Number(rs.restaurantLat)) && rs.restaurantLat !== null && rs.restaurantLat !== "") ? Number(rs.restaurantLat) : DEFAULT_RESTAURANT_LAT,
                 restaurantLng: (Number.isFinite(Number(rs.restaurantLng)) && rs.restaurantLng !== null && rs.restaurantLng !== "") ? Number(rs.restaurantLng) : DEFAULT_RESTAURANT_LNG,
@@ -4968,9 +5056,55 @@
             };
         }
 
+        function getSelectedTable() {
+            const sel = document.getElementById("custTableSelect");
+            const inp = document.getElementById("custTable");
+            if (!sel || !inp) return "";
+            const useInput = sel.classList.contains("hidden") || sel.value === "__custom";
+            return sanitizeTextField(useInput ? inp.value : sel.value, 40);
+        }
+
+        function renderTableField(ops) {
+            const en = isEn();
+            const sel = document.getElementById("custTableSelect");
+            const inp = document.getElementById("custTable");
+            const lbl = document.getElementById("custTableLabel");
+            if (!sel || !inp) return;
+            if (lbl) lbl.innerHTML = `${en ? "Table number" : "رقم الطاولة"} <span class="req-star">*</span>`;
+            const tables = ops.dineInTables;
+            if (!tables.length) {
+                sel.classList.add("hidden");
+                inp.classList.remove("hidden");
+                inp.style.marginTop = "0";
+                inp.placeholder = en ? "Enter your table number" : "اكتب رقم طاولتك";
+                return;
+            }
+            sel.classList.remove("hidden");
+            const sig = JSON.stringify([tables, en, ops.dineInAllowCustom]);
+            if (sel.dataset.sig !== sig) {
+                const prev = sel.value;
+                sel.innerHTML = `<option value="">${en ? "Select your table" : "اختر طاولتك"}</option>` +
+                    tables.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(/^\d+$/.test(t) ? (en ? `Table ${t}` : `طاولة ${t}`) : t)}</option>`).join("") +
+                    (ops.dineInAllowCustom ? `<option value="__custom">${en ? "Type another number…" : "كتابة رقم آخر…"}</option>` : "");
+                sel.dataset.sig = sig;
+                if (tables.includes(prev) || (prev === "__custom" && ops.dineInAllowCustom)) sel.value = prev;
+            }
+            inp.style.marginTop = "6px";
+            inp.placeholder = en ? "Type the table number" : "اكتب رقم الطاولة";
+            inp.classList.toggle("hidden", sel.value !== "__custom");
+        }
+
         function renderCheckoutExtras(co) {
             const en = isEn();
             const ops = getOpsSettings();
+
+            // أزرار نوع الطلب وحقل الطاولة
+            const dineBtn = document.getElementById("btnOrderTypeDineIn");
+            if (dineBtn) {
+                dineBtn.classList.toggle("hidden", !ops.dineInEnabled);
+                dineBtn.textContent = en ? EN_DICTIONARY.dineInOption : "🍽️ تناول داخل المطعم";
+            }
+            renderTableField(ops);
 
             const sel = document.getElementById("custZone");
             const grp = document.getElementById("zoneGroup");
@@ -5003,37 +5137,33 @@
             }
 
             const dn = document.getElementById("deliveryFeeNotice");
-            if (dn && orderType === "delivery") {
-                if (co.distanceMode) {
-                    let txt;
-                    if (co.dist && co.dist.known) {
-                        const kmTxt = co.dist.km.toFixed(1);
-                        txt = co.dist.tier
-                            ? (en ? `Approx. distance: ${kmTxt} km — Delivery fee: ${formatPrice(co.deliveryFee)}` : `المسافة التقريبية: ${kmTxt} كم — أجرة التوصيل: ${formatPrice(co.deliveryFee)}`)
-                            : (en ? `Approx. distance: ${kmTxt} km — delivery fee will be confirmed later.` : `المسافة التقريبية: ${kmTxt} كم — ستُحدَّد الأجرة لاحقاً.`);
-                    } else {
-                        txt = en ? "Tap “Detect my location” so the delivery fee is calculated by distance; otherwise it will be confirmed later." : "اضغط «تحديد موقعي» ليُحسب سعر التوصيل بحسب المسافة، وإلا ستُحدَّد الأجرة لاحقاً.";
-                    }
-                    if (co.minOrder > 0) txt += en ? ` • Minimum order: ${formatPrice(co.minOrder)}` : ` • الحد الأدنى للطلب: ${formatPrice(co.minOrder)}`;
-                    if (co.belowMin && cart.length) txt += en ? ` ⚠️ Add ${formatPrice(co.remaining)} more to reach the minimum.` : ` ⚠️ أضف ${formatPrice(co.remaining)} للوصول للحد الأدنى.`;
-                    dn.textContent = txt;
-                } else if (co.zonesOn) {
-                    let txt;
-                    if (co.zoneOther) {
-                        txt = en ? "Delivery fee will be confirmed later based on your address." : "سيتم تحديد أجرة التوصيل لاحقاً بحسب عنوانك.";
-                        if (co.minOrder > 0) txt += en ? ` Minimum delivery order: ${formatPrice(co.minOrder)}.` : ` الحد الأدنى لطلبات التوصيل: ${formatPrice(co.minOrder)}.`;
-                    } else if (!co.zone) {
-                        txt = en ? "Select your delivery zone (or the nearest to you) to see the fee." : "اختر منطقة التوصيل أو الأقرب إليك لمعرفة الأجرة.";
-                        if (co.minOrder > 0) txt += en ? ` Minimum delivery order: ${formatPrice(co.minOrder)}.` : ` الحد الأدنى لطلبات التوصيل: ${formatPrice(co.minOrder)}.`;
-                    } else {
-                        txt = en ? `Delivery fee: ${formatPrice(co.deliveryFee)}` : `أجرة التوصيل: ${formatPrice(co.deliveryFee)}`;
-                        if (co.minOrder > 0) txt += en ? ` • Minimum order: ${formatPrice(co.minOrder)}` : ` • الحد الأدنى للطلب: ${formatPrice(co.minOrder)}`;
-                    }
-                    if (co.belowMin && cart.length) txt += en ? ` ⚠️ Add ${formatPrice(co.remaining)} more to reach the minimum.` : ` ⚠️ أضف ${formatPrice(co.remaining)} للوصول للحد الأدنى.`;
-                    dn.textContent = txt;
-                } else if (co.minOrder > 0) {
-                    dn.textContent = (en ? EN_DICTIONARY.deliveryFeeNotice : "أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان") +
-                        (en ? ` • Minimum delivery order: ${formatPrice(co.minOrder)}` : ` • الحد الأدنى لطلبات التوصيل: ${formatPrice(co.minOrder)}`);
+            if (dn) {
+                const dmCfg = (menuState.restaurantSettings && menuState.restaurantSettings.deliveryMessages) || {};
+                if (orderType !== "delivery" || dmCfg.show === false) {
+                    dn.classList.add("hidden");
+                } else {
+                    const vars = {
+                        fee: formatPrice(co.deliveryFee),
+                        min: formatPrice(co.minOrder),
+                        remaining: formatPrice(co.remaining),
+                        km: (co.dist && co.dist.known) ? co.dist.km.toFixed(1) : ""
+                    };
+                    let key;
+                    if (co.distanceMode) key = (co.dist && co.dist.known) ? (co.dist.tier ? "distanceFee" : "distanceLater") : "distancePrompt";
+                    else if (co.zonesOn) key = co.zoneOther ? "zoneOther" : (co.zone ? "zoneFee" : "zonePrompt");
+                    else key = "default";
+                    const mainTxt = getDeliveryMessage(key, vars);
+                    const minTxt = co.minOrder > 0 ? getDeliveryMessage("minOrder", vars) : "";
+                    const warnTxt = (co.belowMin && cart.length) ? getDeliveryMessage("belowMin", vars) : "";
+                    let first = [mainTxt, minTxt].filter(Boolean).join(" • ");
+                    if (warnTxt) first += (first ? " " : "") + "⚠️ " + warnTxt;
+                    const extraLines = (dmCfg.extras || [])
+                        .filter(x => x && x.on !== false)
+                        .map(x => String(en ? (x.en || x.ar || "") : (x.ar || x.en || "")).trim())
+                        .filter(Boolean);
+                    const fullTxt = [first, ...extraLines].filter(Boolean).join("\n");
+                    dn.textContent = fullTxt;
+                    dn.classList.toggle("hidden", !fullTxt);
                 }
             }
         }
@@ -5067,6 +5197,10 @@
                 const item = cat && getCategoryItemsList(cat).find(i => i.id === m[2]);
                 if (item && item.name) {
                     let nm = item.name;
+                    if (m[3] && m[3].startsWith("v:")) {
+                        const vv = itemVariants(item).find(x => x.id === m[3].slice(2));
+                        return vv ? `${nm} - ${vv.name}` : nm;
+                    }
                     if (m[3]) {
                         const parts = m[3].split(",").map(pr => {
                             const [aid, q] = pr.split("-");
@@ -5120,12 +5254,14 @@
         }
 
         function buildOrdersReport(orders) {
-            const r = { count: orders.length, sales: 0, itemsSold: 0, deliveryCount: 0, pickupCount: 0, deliveryFees: 0, items: {}, days: {}, zones: {}, hours: {} };
+            const r = { count: orders.length, sales: 0, itemsSold: 0, deliveryCount: 0, pickupCount: 0, dineInCount: 0, deliveryFees: 0, items: {}, days: {}, zones: {}, hours: {} };
             orders.forEach(o => {
                 const total = Number(o.total) || 0;
                 r.sales += total;
                 const isDelivery = o.type === "delivery";
-                if (isDelivery) { r.deliveryCount++; r.deliveryFees += Number(o.deliveryFee) || 0; } else r.pickupCount++;
+                if (isDelivery) { r.deliveryCount++; r.deliveryFees += Number(o.deliveryFee) || 0; }
+                else if (o.type === "dinein") r.dineInCount++;
+                else r.pickupCount++;
 
                 const lines = Array.isArray(o.items) ? o.items : Object.values(o.items || {});
                 lines.forEach(it => {
@@ -5200,7 +5336,7 @@
                 ["عدد الطلبات", rep.count],
                 ["إجمالي المبيعات (الفواتير، شاملة أجرة التوصيل)", f2(rep.sales) + " د.أ"],
                 ["متوسط قيمة الطلب", f2(rep.avg) + " د.أ"],
-                ["طلبات التوصيل / الاستلام", `${rep.deliveryCount} / ${rep.pickupCount}`],
+                ["طلبات التوصيل / الاستلام / داخل المطعم", `${rep.deliveryCount} / ${rep.pickupCount} / ${rep.dineInCount}`],
                 ["مجموع أجور التوصيل", f2(rep.deliveryFees) + " د.أ"],
                 ["إجمالي عدد الأصناف المباعة", rep.itemsSold]
             ];
@@ -5428,6 +5564,497 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
         }
 
         /* =====================================================================
+           قوالب الرسائل: رسالة الطلب (واتساب) + رسائل التوصيل في السلة
+        ===================================================================== */
+        const ORDER_TEMPLATE_DEFAULT_AR = [
+            "*طلب جديد - {restaurant}*",
+            "• نوع الطلب: {order_type}",
+            "• الاسم الكامل: {name}",
+            "• رقم الهاتف: {phone}",
+            "• رقم الطاولة: {table}",
+            "{delivery_details}",
+            "------------------------",
+            "*تفاصيل الطلب:*",
+            "{items}",
+            "------------------------",
+            "{totals}",
+            "*({tax_text})*",
+            "*({delivery_note})*",
+            "• ملاحظات: {notes}"
+        ].join("\n");
+
+        const ORDER_TEMPLATE_DEFAULT_EN = [
+            "*New Order - {restaurant}*",
+            "• Order Type: {order_type}",
+            "• Full Name: {name}",
+            "• Phone Number: {phone}",
+            "• Table: {table}",
+            "{delivery_details}",
+            "------------------------",
+            "*Order Details:*",
+            "{items}",
+            "------------------------",
+            "{totals}",
+            "*({tax_text})*",
+            "*({delivery_note})*",
+            "• Notes: {notes}"
+        ].join("\n");
+
+        const ORDER_PLACEHOLDERS = [
+            { key: "restaurant", desc: "اسم المطعم" },
+            { key: "order_type", desc: "نوع الطلب (توصيل أو استلام)" },
+            { key: "name", desc: "اسم الزبون" },
+            { key: "phone", desc: "رقم هاتف الزبون" },
+            { key: "table", desc: "رقم الطاولة (عند التناول داخل المطعم فقط)" },
+            { key: "date", desc: "تاريخ الطلب (توقيت عمّان)" },
+            { key: "time", desc: "وقت الطلب (توقيت عمّان)" },
+            { key: "delivery_details", desc: "تفاصيل التوصيل كاملة: المنطقة والمسافة والعنوان والموقع (فارغة عند الاستلام)" },
+            { key: "zone", desc: "منطقة التوصيل وحدها" },
+            { key: "distance", desc: "المسافة التقريبية وحدها" },
+            { key: "address", desc: "عنوان الزبون وحده" },
+            { key: "map", desc: "رابط الموقع أو وصفه وحده" },
+            { key: "items", desc: "قائمة الأصناف بالكميات والأسعار وملاحظات الأصناف" },
+            { key: "items_count", desc: "عدد الأصناف في السلة" },
+            { key: "totals", desc: "سطور المجاميع كاملة (الأصناف والضريبة والتوصيل والنهائي)" },
+            { key: "subtotal", desc: "مجموع الأصناف وحده" },
+            { key: "tax", desc: "مبلغ الضريبة وحده (فارغ إن لم تُحتسب)" },
+            { key: "delivery_fee", desc: "أجرة التوصيل وحدها (فارغة إن لم تُحدَّد)" },
+            { key: "total", desc: "المجموع النهائي وحده" },
+            { key: "tax_text", desc: "نص الضريبة (شاملة أو غير شاملة)" },
+            { key: "delivery_note", desc: "ملاحظة أن أجرة التوصيل تُحدَّد لاحقاً (تظهر عند الحاجة فقط)" },
+            { key: "notes", desc: "ملاحظات الزبون العامة" }
+        ];
+
+        const DELIVERY_MSG_META = [
+            { key: "default", label: "الرسالة العامة (عند عدم استخدام المناطق أو المسافة)", vars: "" },
+            { key: "zonePrompt", label: "قبل أن يختار الزبون منطقته", vars: "" },
+            { key: "zoneFee", label: "بعد اختيار منطقة معروفة", vars: "{fee}" },
+            { key: "zoneOther", label: "عند اختيار «منطقتي غير موجودة»", vars: "" },
+            { key: "distancePrompt", label: "وضع المسافة: قبل تحديد موقع الزبون", vars: "" },
+            { key: "distanceFee", label: "وضع المسافة: بعد حساب المسافة والأجرة", vars: "{km} {fee}" },
+            { key: "distanceLater", label: "وضع المسافة: المسافة أبعد من آخر شريحة", vars: "{km}" },
+            { key: "minOrder", label: "الحد الأدنى لطلبات التوصيل", vars: "{min}" },
+            { key: "belowMin", label: "تنبيه: الطلب أقل من الحد الأدنى", vars: "{remaining}" }
+        ];
+
+        function getDeliveryMsgDefault(key, en) {
+            const AR = {
+                default: "أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان",
+                zonePrompt: "اختر منطقة التوصيل أو الأقرب إليك لمعرفة الأجرة.",
+                zoneFee: "أجرة التوصيل: {fee}",
+                zoneOther: "سيتم تحديد أجرة التوصيل لاحقاً بحسب عنوانك.",
+                distancePrompt: "اضغط «تحديد موقعي» ليُحسب سعر التوصيل بحسب المسافة، وإلا ستُحدَّد الأجرة لاحقاً.",
+                distanceFee: "المسافة التقريبية: {km} كم — أجرة التوصيل: {fee}",
+                distanceLater: "المسافة التقريبية: {km} كم — ستُحدَّد الأجرة لاحقاً.",
+                minOrder: "الحد الأدنى لطلبات التوصيل: {min}",
+                belowMin: "أضف {remaining} للوصول للحد الأدنى."
+            };
+            const EN = {
+                default: EN_DICTIONARY.deliveryFeeNotice,
+                zonePrompt: "Select your delivery zone (or the nearest to you) to see the fee.",
+                zoneFee: "Delivery fee: {fee}",
+                zoneOther: "Delivery fee will be confirmed later based on your address.",
+                distancePrompt: "Tap “Detect my location” so the delivery fee is calculated by distance; otherwise it will be confirmed later.",
+                distanceFee: "Approx. distance: {km} km — Delivery fee: {fee}",
+                distanceLater: "Approx. distance: {km} km — delivery fee will be confirmed later.",
+                minOrder: "Minimum delivery order: {min}",
+                belowMin: "Add {remaining} more to reach the minimum."
+            };
+            return (en ? EN : AR)[key] || "";
+        }
+
+        function fillSimple(str, vars) {
+            return String(str).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+        }
+
+        function getDeliveryMsgText(key, en) {
+            const dm = (menuState.restaurantSettings && menuState.restaurantSettings.deliveryMessages) || {};
+            const custom = dm.texts && dm.texts[key];
+            const lang = en ? "en" : "ar";
+            if (custom && typeof custom[lang] === "string") return custom[lang];
+            return getDeliveryMsgDefault(key, en);
+        }
+
+        function getDeliveryMessage(key, vars) {
+            const txt = getDeliveryMsgText(key, isEn());
+            return String(txt).trim() ? fillSimple(txt, vars || {}).trim() : "";
+        }
+
+        function getOrderTemplate(en, rs) {
+            const custom = en ? (rs && rs.orderTemplateEn) : (rs && rs.orderTemplateAr);
+            return (typeof custom === "string" && custom.trim()) ? custom : (en ? ORDER_TEMPLATE_DEFAULT_EN : ORDER_TEMPLATE_DEFAULT_AR);
+        }
+
+        // يحذف أي سطر كل متغيراته فارغة، ويترك المتغيرات غير المعروفة كما كُتبت
+        function renderOrderTemplate(tpl, vars) {
+            const out = [];
+            String(tpl).replace(/\r/g, "").split("\n").forEach(line => {
+                const used = [];
+                const replaced = line.replace(/\{(\w+)\}/g, (m, k) => {
+                    if (Object.prototype.hasOwnProperty.call(vars, k)) { used.push(k); return String(vars[k]); }
+                    return m;
+                });
+                if (used.length && used.every(k => String(vars[k]).trim() === "")) return;
+                out.push(replaced);
+            });
+            return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+        }
+
+        function buildOrderMessageText(ctx) {
+            const { en, rs, orderType, name, phone, area, rawMapInput, notes, cart: lines, totals, co } = ctx;
+            const f = formatPrice;
+            const delivery = orderType === "delivery";
+            const dineIn = orderType === "dinein";
+            const tableVal = dineIn ? String(ctx.table || "") : "";
+            const orderTypeText = en
+                ? (delivery ? "Home Delivery" : (dineIn ? "Dine-in (at the restaurant)" : "Pickup from the Hall (Takeaway)"))
+                : (delivery ? "توصيل للمنزل" : (dineIn ? "تناول داخل المطعم" : "استلام من الصالة (سفري)"));
+
+            const zoneVal = delivery
+                ? (co.zone ? (en ? autoTranslateArToEn(co.zone.name) : co.zone.name)
+                    : (co.zoneOther ? (en ? "Not listed (fee to be confirmed)" : "غير مدرجة (تُحدَّد الأجرة لاحقاً)") : ""))
+                : "";
+            const distVal = (delivery && co.distanceMode && co.dist && co.dist.known)
+                ? (en ? `${co.dist.km.toFixed(1)} km` : `${co.dist.km.toFixed(1)} كم`) : "";
+            let mapVal = "", mapLabel = "";
+            if (delivery && rawMapInput) {
+                if (isSafeMapsUrl(rawMapInput)) { mapVal = rawMapInput; mapLabel = en ? "Location / Google Maps" : "الموقع / خرائط Google"; }
+                else if (!/^https?:\/\//i.test(rawMapInput)) { mapVal = rawMapInput; mapLabel = en ? "Location Note" : "وصف الموقع"; }
+            }
+            const addrVal = delivery ? (area || "") : "";
+
+            const dl = [];
+            if (zoneVal) dl.push(en ? `• Delivery Zone: ${zoneVal}` : `• منطقة التوصيل: ${zoneVal}`);
+            if (distVal) dl.push(en ? `• Approx. distance: ${distVal}` : `• المسافة التقريبية: ${distVal}`);
+            if (addrVal) dl.push(en ? `• Address: ${addrVal}` : `• العنوان: ${addrVal}`);
+            if (mapVal) dl.push(`• ${mapLabel}: ${mapVal}`);
+
+            const itemLines = [];
+            lines.forEach((c, i) => {
+                itemLines.push(`${i + 1}. ${c.name} × ${c.qty} = ${f(c.price * c.qty)}`);
+                if (c.note) itemLines.push(en ? `   ↳ Note: ${c.note}` : `   ↳ ملاحظة: ${c.note}`);
+            });
+
+            const taxApplied = isCartTaxRateApplied();
+            const tl = [];
+            if (taxApplied || co.feeKnown) tl.push(en ? `• Subtotal: ${f(totals.subtotal)}` : `• مجموع الأصناف: ${f(totals.subtotal)}`);
+            if (taxApplied) tl.push(en ? `• Tax (${totals.rate}%): ${f(totals.taxAmount)}` : `• الضريبة (${totals.rate}%): ${f(totals.taxAmount)}`);
+            if (co.feeKnown) tl.push(en ? `• Delivery Fee: ${f(co.deliveryFee)}` : `• أجرة التوصيل: ${f(co.deliveryFee)}`);
+            tl.push(en ? `*Grand Total: ${f(co.finalTotal)}*` : `*المجموع النهائي: ${f(co.finalTotal)}*`);
+
+            const a = ammanParts();
+            const vars = {
+                restaurant: en ? EN_DICTIONARY.brandTitle : ((rs && rs.nameAr) || "المطعم التركي معان"),
+                order_type: orderTypeText,
+                name, phone,
+                table: tableVal,
+                date: `${a.y}-${a.mo}-${a.d}`,
+                time: `${String(a.h).padStart(2, "0")}:${String(a.mi).padStart(2, "0")}`,
+                delivery_details: dl.join("\n"),
+                zone: zoneVal, distance: distVal, address: addrVal, map: mapVal,
+                items: itemLines.join("\n"),
+                items_count: String(lines.length),
+                totals: tl.join("\n"),
+                subtotal: f(totals.subtotal),
+                tax: taxApplied ? f(totals.taxAmount) : "",
+                delivery_fee: co.feeKnown ? f(co.deliveryFee) : "",
+                total: f(co.finalTotal),
+                tax_text: (rs && rs.taxVisible === false) ? "" : getActiveTaxText(),
+                delivery_note: (delivery && !co.feeKnown) ? getDeliveryMessage("default") : "",
+                notes: notes || ""
+            };
+            let tpl = (typeof ctx.tpl === "string" && ctx.tpl.trim()) ? ctx.tpl : getOrderTemplate(en, rs);
+            // نموذج مخصص قديم بلا {table}: نضيف سطر الطاولة تلقائياً حتى لا يضيع رقمها
+            if (dineIn && tableVal && !/\{table\}/.test(tpl)) {
+                const tl = tpl.split("\n");
+                const at = tl.findIndex(l => /\{order_type\}/.test(l));
+                tl.splice(at >= 0 ? at + 1 : 1, 0, en ? "• Table: {table}" : "• رقم الطاولة: {table}");
+                tpl = tl.join("\n");
+            }
+            return renderOrderTemplate(tpl, vars);
+        }
+
+        function buildOrderPreviewText(en, tplOverride) {
+            const rs = menuState.restaurantSettings || {};
+            const sampleCart = en
+                ? [{ name: "Mixed Grill 1 kg", price: 15, qty: 1, note: "No onions" }, { name: "Turkish Bread", price: 0.25, qty: 2 }]
+                : [{ name: "كيلو مشاوي مشكل", price: 15, qty: 1, note: "بدون بصل" }, { name: "خبز تركي", price: 0.25, qty: 2 }];
+            const totals = calculateCartTotals(15.5);
+            const co = { zone: null, zoneOther: false, distanceMode: false, dist: null, feeKnown: false, deliveryFee: 0, finalTotal: totals.grandTotal, zoneLabel: "" };
+            return buildOrderMessageText({
+                en, rs, orderType: "delivery",
+                name: en ? "Mohammad" : "محمد", phone: "0776443554",
+                area: en ? "Downtown" : "السطح", rawMapInput: "",
+                notes: en ? "Please call when you arrive" : "يرجى الاتصال عند الوصول",
+                cart: sampleCart, totals, co, tpl: tplOverride
+            });
+        }
+
+        function getDmMutable() {
+            const rs = getRsMutable();
+            if (!rs.deliveryMessages || typeof rs.deliveryMessages !== "object") rs.deliveryMessages = {};
+            if (!rs.deliveryMessages.texts || typeof rs.deliveryMessages.texts !== "object") rs.deliveryMessages.texts = {};
+            if (!Array.isArray(rs.deliveryMessages.extras)) rs.deliveryMessages.extras = [];
+            return rs.deliveryMessages;
+        }
+
+        /* =====================================================================
+           تعديل الترجمة التلقائية (للمدير): قائمة {ar, en} تُطبَّق على النص العربي نفسه أينما ظهر
+        ===================================================================== */
+        let ignoreTrOverrides = false;
+        let adminTrSearch = "";
+        let adminTrFilter = "all";
+        let adminTrLimit = 40;
+
+        function getTranslationOverride(ar) {
+            if (ignoreTrOverrides) return null;
+            const arr = menuState && menuState.restaurantSettings && menuState.restaurantSettings.translationOverrides;
+            if (!Array.isArray(arr) || !arr.length) return null;
+            const key = String(ar || "").trim();
+            if (!key) return null;
+            for (let i = 0; i < arr.length; i++) {
+                const e = arr[i];
+                if (e && String(e.ar || "").trim() === key) {
+                    const v = String(e.en || "").trim();
+                    return v || null;
+                }
+            }
+            return null;
+        }
+
+        const TR_KIND_META = {
+            cat: { label: "قسم", group: "cat" },
+            itemName: { label: "اسم صنف", group: "item" },
+            itemUnit: { label: "وحدة صنف", group: "item" },
+            itemDesc: { label: "وصف صنف", group: "item" },
+            rice: { label: "نوع أرز", group: "rice" },
+            size: { label: "حجم سدر", group: "rice" },
+            chicken: { label: "نوع دجاج", group: "rice" },
+            option: { label: "كمية دجاج", group: "rice" },
+            zone: { label: "منطقة توصيل", group: "other" },
+            variant: { label: "نكهة", group: "item" },
+            addonUnit: { label: "وحدة إضافة", group: "other" },
+            manual: { label: "يدوي", group: "other" }
+        };
+
+        function collectTranslatables() {
+            const out = [];
+            const seen = new Set();
+            const add = (text, kind, resolver) => {
+                const t = String(text || "").trim();
+                if (!t || !/[\u0600-\u06FF]/.test(t) || seen.has(t)) return;
+                seen.add(t);
+                out.push({ ar: t, kind, resolver });
+            };
+            (menuState.categories || []).forEach(cat => {
+                add(cat.name, "cat", () => trCat(cat));
+                (cat.items || []).forEach(it => {
+                    add(it.name, "itemName", () => trItem(it).name);
+                    add(it.unit, "itemUnit", () => trItem(it).unit);
+                    add(it.desc, "itemDesc", () => trItem(it).desc);
+                    itemVariants(it).forEach(v => add(v.name, "variant", () => trVariantName(v)));
+                });
+                (cat.addons || []).forEach(a => add(a.unit, "addonUnit", () => addonUnitLabel(a)));
+            });
+            ((menuState.riceConfig && menuState.riceConfig.types) || []).forEach(r => add(r.name, "rice", () => trRiceType(r.name)));
+            const tc = menuState.tawasiConfig || {};
+            (tc.sizes || []).forEach(sz => {
+                add(sz.name, "size", () => trSadirSize(sz.name));
+                (sz.options || []).forEach(o => add(o.label, "option", () => trSadirOption(o.label)));
+            });
+            (tc.chickenTypes || []).forEach(c => add(c.name, "chicken", () => trChickenType(c.name)));
+            getOpsSettings().deliveryZones.forEach(z => add(z.name, "zone", () => autoTranslateArToEn(z.name)));
+            const ov = (menuState.restaurantSettings && menuState.restaurantSettings.translationOverrides) || [];
+            ov.forEach(e => { if (e && e.ar) add(e.ar, "manual", () => autoTranslateArToEn(e.ar)); });
+            return out;
+        }
+
+        function englishOf(entry, withOverrides) {
+            const prevLang = currentLang;
+            const prevIgnore = ignoreTrOverrides;
+            currentLang = "en";
+            ignoreTrOverrides = !withOverrides;
+            try { return String(entry.resolver() || ""); }
+            catch (_) { return ""; }
+            finally { currentLang = prevLang; ignoreTrOverrides = prevIgnore; }
+        }
+
+        function setTranslationOverride(ar, en) {
+            const rs = getRsMutable();
+            if (!Array.isArray(rs.translationOverrides)) rs.translationOverrides = [];
+            const arr = rs.translationOverrides;
+            const key = String(ar).trim();
+            const idx = arr.findIndex(e => String(e.ar).trim() === key);
+            const entry = collectTranslatables().find(e => e.ar === key);
+            const base = entry ? englishOf(entry, false) : (() => { const pi = ignoreTrOverrides; ignoreTrOverrides = true; try { return autoTranslateArToEn(key); } finally { ignoreTrOverrides = pi; } })();
+            const val = sanitizeTextField(en, 200);
+            if (!val || val === base) {
+                if (idx >= 0) arr.splice(idx, 1);
+            } else if (idx >= 0) {
+                arr[idx].en = val;
+            } else if (arr.length < 500) {
+                arr.push({ ar: key, en: val });
+            }
+            persistLocalMenu(true);
+            renderAll();
+        }
+
+        function buildAdminTrListHtml() {
+            const all = collectTranslatables().map(e => {
+                const base = englishOf(e, false);
+                const eff = englishOf(e, true);
+                return { ...e, base, eff, edited: eff !== base || !!getTranslationOverride(e.ar) };
+            });
+            const q = adminTrSearch.trim().toLowerCase();
+            const filtered = all.filter(e => {
+                if (adminTrFilter === "edited" && !e.edited) return false;
+                if (["cat", "item", "rice", "other"].includes(adminTrFilter) && TR_KIND_META[e.kind].group !== adminTrFilter) return false;
+                if (q && !(e.ar.toLowerCase().includes(q) || e.eff.toLowerCase().includes(q))) return false;
+                return true;
+            });
+            const shown = filtered.slice(0, adminTrLimit);
+            const rows = shown.map(e => `
+                <div class="admin-row" style="flex-direction:column;align-items:stretch;gap:5px;">
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <b style="color:var(--maroon-dark);font-size:0.88rem;">${escapeHtml(e.ar)}</b>
+                        <span class="unavail-tag" style="background:#EDE7D3;color:#5b4a1a;">${escapeHtml(TR_KIND_META[e.kind].label)}</span>
+                        ${e.edited ? `<span class="unavail-tag" style="background:#DCFCE7;color:#166534;">معدَّلة</span>` : ""}
+                    </div>
+                    ${e.edited ? `<div dir="ltr" style="font-size:0.72rem;color:var(--muted);">الترجمة التلقائية: ${escapeHtml(e.base)}</div>` : ""}
+                    <div style="display:flex;gap:6px;align-items:center;">
+                        <input type="text" class="form-control" dir="ltr" maxlength="200" data-tr-ar="${escapeHtml(e.ar)}" value="${escapeHtml(e.eff)}" />
+                        ${e.edited ? `<button type="button" class="btn-sm-action btn-toggle-on" style="white-space:nowrap;" data-tr-reset="${escapeHtml(e.ar)}">استعادة التلقائية</button>` : ""}
+                    </div>
+                </div>`).join("");
+            const more = filtered.length > shown.length
+                ? `<button type="button" id="btnTrMore" class="btn-sm-action btn-toggle-on" style="margin-top:8px;">عرض المزيد (${filtered.length - shown.length})</button>` : "";
+            return `<div style="font-size:0.78rem;color:var(--muted);font-weight:800;margin-bottom:6px;">${filtered.length} نص من أصل ${all.length}</div>
+                <div style="display:flex;flex-direction:column;gap:8px;">${rows || `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">لا توجد نصوص مطابقة.</span></div>`}</div>${more}`;
+        }
+
+        function refreshAdminTrList() {
+            const box = document.getElementById("adminTrList");
+            if (box) box.innerHTML = buildAdminTrListHtml();
+        }
+
+        /* =====================================================================
+           نكهات / أنواع المنتج (مثل المشروبات): المنتج باسم الشركة والنكهات داخله
+        ===================================================================== */
+        let variantsCtx = null;
+
+        function itemVariants(item) {
+            return (item && Array.isArray(item.variants)) ? item.variants.filter(v => v && v.id && v.name) : [];
+        }
+        function isItemShownToViewer(item) { return !item.hidden || isAdminAuthenticated; }
+        function variantOrderable(v) { return v.available !== false && !v.hidden; }
+        function itemOrderable(item) {
+            if (!item.available) return false;
+            const vs = itemVariants(item);
+            return vs.length ? vs.some(variantOrderable) : true;
+        }
+        function variantPrice(item, v) {
+            const pv = v.price;
+            return (pv !== undefined && pv !== null && pv !== "" && Number(pv) >= 0) ? Number(pv) : Number(item.price);
+        }
+        function trVariantName(v) {
+            return isEn() ? (getTranslationOverride(v.name) || autoTranslateArToEn(v.name)) : v.name;
+        }
+
+        // سطر لكل نكهة، والسعر الخاص اختياري بعد الرمز |. نحافظ على المعرّف وحالة التوفر لنكهة موجودة بالاسم نفسه
+        function parseVariantsText(text, existing) {
+            const old = Array.isArray(existing) ? existing : [];
+            const seen = new Set();
+            const out = [];
+            String(text || "").replace(/\r/g, "").split("\n").forEach((line, i) => {
+                if (out.length >= 40) return;
+                const [namePart, pricePart] = line.split("|");
+                const name = sanitizeTextField(namePart || "", 60);
+                if (!name || seen.has(name)) return;
+                seen.add(name);
+                const prev = old.find(v => v && v.name === name);
+                const v = {
+                    id: prev ? prev.id : `v_${Date.now()}_${i}`,
+                    name,
+                    available: prev ? prev.available !== false : true,
+                    hidden: prev ? !!prev.hidden : false
+                };
+                const pr = parseFloat(String(pricePart || "").trim());
+                if (!isNaN(pr) && pr >= 0 && pr <= 10000) v.price = Number(pr.toFixed(2));
+                out.push(v);
+            });
+            return out;
+        }
+
+        function openVariantsModal(catId, itemId) {
+            const cat = menuState.categories.find(c => c.id === catId);
+            const item = cat && getCategoryItemsList(cat).find(i => i.id === itemId);
+            if (!item || !itemVariants(item).length) return;
+            variantsCtx = { catId, itemId, qtys: {} };
+            renderVariantsModal();
+            document.getElementById("variantsModal").classList.remove("hidden");
+        }
+
+        function renderVariantsModal() {
+            if (!variantsCtx) return;
+            const en = isEn();
+            const cat = menuState.categories.find(c => c.id === variantsCtx.catId);
+            const item = getCategoryItemsList(cat).find(i => i.id === variantsCtx.itemId);
+            const loc = trItem(item);
+            const vs = itemVariants(item).filter(v => !v.hidden || isAdminAuthenticated);
+            let totalQty = 0, total = 0;
+            vs.forEach(v => {
+                const q = variantOrderable(v) ? (variantsCtx.qtys[v.id] || 0) : 0;
+                totalQty += q;
+                total += q * variantPrice(item, v);
+            });
+            document.getElementById("variantsModalTitle").textContent = en ? "Choose flavor" : "اختر النكهة";
+            document.getElementById("variantsModalBody").innerHTML = `
+                <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:4px;">${escapeHtml(loc.name)}${loc.unit ? ` • ${escapeHtml(loc.unit)}` : ""}</div>
+                <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">${en ? "Choose the flavor and quantity" : "اختر النكهة والكمية"}</div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                ${vs.map(v => {
+                    const ok = variantOrderable(v);
+                    const q = variantsCtx.qtys[v.id] || 0;
+                    return `<div class="admin-row" style="${ok ? "" : "opacity:0.55;"}">
+                        <div style="flex:1;min-width:120px;">
+                            <div style="font-weight:900;font-size:0.9rem;color:var(--maroon-dark);">${escapeHtml(trVariantName(v))}</div>
+                            <div style="font-size:0.78rem;color:var(--muted);">${formatPrice(variantPrice(item, v))}${v.hidden ? ` • ${en ? "Hidden" : "مخفية"}` : ""}</div>
+                        </div>
+                        ${ok
+                            ? `<div class="qty-stepper">
+                                    <button type="button" class="qty-btn" data-variant-delta="${escapeHtml(v.id)}|-1">−</button>
+                                    <span class="qty-val">${q}</span>
+                                    <button type="button" class="qty-btn" data-variant-delta="${escapeHtml(v.id)}|1">+</button>
+                               </div>`
+                            : `<span class="unavail-tag">${en ? EN_DICTIONARY.unavailable : "غير متوفر"}</span>`}
+                    </div>`;
+                }).join("")}
+                </div>`;
+            const btn = document.getElementById("btnConfirmVariants");
+            btn.disabled = totalQty === 0;
+            btn.textContent = totalQty === 0
+                ? (en ? "Choose at least one flavor" : "اختر نكهة واحدة على الأقل")
+                : ((en ? "+ Add to cart — " : "+ أضف للسلة — ") + formatPrice(total));
+        }
+
+        function confirmVariants() {
+            if (!variantsCtx) return;
+            const cat = menuState.categories.find(c => c.id === variantsCtx.catId);
+            const item = getCategoryItemsList(cat).find(i => i.id === variantsCtx.itemId);
+            if (!item) return;
+            const loc = trItem(item);
+            const chosen = itemVariants(item).filter(v => variantOrderable(v) && (variantsCtx.qtys[v.id] || 0) > 0);
+            if (!chosen.length) {
+                showToast(isEn() ? "Choose at least one flavor" : "اختر نكهة واحدة على الأقل");
+                return;
+            }
+            const qtys = { ...variantsCtx.qtys };
+            document.getElementById("variantsModal").classList.add("hidden");
+            variantsCtx = null;
+            chosen.forEach(v => addToCart(`${cat.id}:${item.id}~v:${v.id}`, `${loc.name} - ${trVariantName(v)}`, variantPrice(item, v), qtys[v.id]));
+        }
+
+        /* =====================================================================
            FIREBASE AUTHENTICATION (REST) — تسجيل دخول الإدارة بحساب Firebase
         ===================================================================== */
         const FIREBASE_API_KEY = "AIzaSyAJhgN2LvKJTzCLbEBr5w5v7eL2MZFP-Zw";
@@ -5551,19 +6178,18 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
         ===================================================================== */
         function ensureValidBuilderSelections() {
             const availRice = (menuState.riceConfig.types || []).filter(r => r.available);
-            if (availRice.length && !availRice.some(r => r.id === selectedRiceTypeId)) selectedRiceTypeId = availRice[0].id;
+            if (selectedRiceTypeId && !availRice.some(r => r.id === selectedRiceTypeId)) selectedRiceTypeId = null;
 
             const availChickenTypes = (menuState.tawasiConfig.chickenTypes || []).filter(c => c.available);
-            if (availChickenTypes.length && !availChickenTypes.some(c => c.id === selectedTawasiChickenTypeId)) selectedTawasiChickenTypeId = availChickenTypes[0].id;
+            if (selectedTawasiChickenTypeId && !availChickenTypes.some(c => c.id === selectedTawasiChickenTypeId)) selectedTawasiChickenTypeId = null;
 
             const sizes = menuState.tawasiConfig.sizes || [];
-            const activeSize = sizes.find(s => s.id === selectedTawasiSizeId) || sizes[0];
-            if (activeSize) {
-                selectedTawasiSizeId = activeSize.id;
-                const availOpt = activeSize.options.find(o => o.id === selectedTawasiOptionId && o.available)
-                    || activeSize.options.find(o => o.available)
-                    || activeSize.options[0];
-                if (availOpt) selectedTawasiOptionId = availOpt.id;
+            const activeSize = sizes.find(s => s.id === selectedTawasiSizeId) || null;
+            if (!activeSize) {
+                selectedTawasiSizeId = null;
+                selectedTawasiOptionId = null;
+            } else if (!(activeSize.options || []).some(o => o.id === selectedTawasiOptionId && o.available)) {
+                selectedTawasiOptionId = null;
             }
         }
 
@@ -5616,19 +6242,28 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
         function renderStandardItemCard(cat, item) {
             const key = `${cat.id}:${item.id}`;
             const qty = getCartQty(key);
-            const unavailClass = item.available ? "" : "unavailable";
             const en = isEn();
             const loc = trItem(item);
+            const variants = itemVariants(item);
+            const hasVar = variants.length > 0;
+            const orderable = itemOrderable(item);
+            const unavailClass = (!orderable || item.hidden) ? "unavailable" : "";
 
             const thumbHtml = (item.image && isValidDataUrlImage(item.image))
                 ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(loc.name)}" class="item-thumb" />`
                 : "";
 
-            const withAddons = item.available && itemHasAddons(cat, item);
-            const inCartQty = withAddons ? getCartQtyPrefix(key) : 0;
+            const withAddons = orderable && !hasVar && itemHasAddons(cat, item);
+            const inCartQty = (withAddons || hasVar) ? getCartQtyPrefix(key) : 0;
+            const flavorsLeft = variants.filter(variantOrderable).length;
 
-            const actionHtml = !item.available
+            const actionHtml = !orderable
                 ? `<button type="button" class="btn-add-cart" disabled>${en ? EN_DICTIONARY.unavailable : "غير متوفر"}</button>`
+                : hasVar
+                ? `<div style="display:flex;align-items:center;gap:8px;">
+                     ${inCartQty > 0 ? `<span style="font-size:0.8rem;font-weight:900;color:var(--maroon);">🛒 ${inCartQty}</span>` : ""}
+                     <button type="button" class="btn-add-cart" data-open-variants="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">${en ? "Choose flavor" : "اختر النكهة"}</button>
+                   </div>`
                 : withAddons
                 ? `<div style="display:flex;align-items:center;gap:8px;">
                      ${inCartQty > 0 ? `<span style="font-size:0.8rem;font-weight:900;color:var(--maroon);">🛒 ${inCartQty}</span>` : ""}
@@ -5645,7 +6280,8 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             const adminBtns = isAdminAuthenticated
                 ? `<div class="admin-card-actions">
                      ${currentAdminRole === "availability" ? "" : `<button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">✏️ تعديل</button>`}
-                     <button type="button" class="btn-sm-action ${item.available ? "btn-toggle-on" : "btn-toggle-off"}" data-toggle-item-avail="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">${item.available ? "متوفر" : "مخفي"}</button>
+                     <button type="button" class="btn-sm-action ${item.available ? "btn-toggle-on" : "btn-toggle-off"}" data-toggle-item-avail="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">${item.available ? "متوفر" : "غير متوفر"}</button>
+                     <button type="button" class="btn-sm-action ${item.hidden ? "btn-toggle-off" : "btn-toggle-on"}" data-toggle-item-hidden="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">${item.hidden ? "مخفي" : "ظاهر"}</button>
                    </div>`
                 : "";
 
@@ -5654,9 +6290,10 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 <div class="item-top">
                     ${thumbHtml}
                     <div class="item-info">
-                        <div class="item-name">${escapeHtml(loc.name)}</div>
+                        <div class="item-name">${escapeHtml(loc.name)}${item.hidden ? ` <span class="unavail-tag" style="background:#E5E7EB;color:#374151;">${en ? "Hidden from customers" : "مخفي عن الزبائن"}</span>` : ""}</div>
                         ${loc.unit ? `<span class="item-unit">${escapeHtml(loc.unit)}</span>` : ""}
                         ${loc.desc ? `<p class="item-desc">${escapeHtml(loc.desc)}</p>` : ""}
+                        ${hasVar && orderable ? `<span class="item-unit">${en ? `${flavorsLeft} flavors available` : `${flavorsLeft} نكهات متوفرة`}</span>` : ""}
                         ${adminBtns}
                     </div>
                 </div>
@@ -5675,19 +6312,24 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             if (!visibleTypes.length) {
                 return `<div class="builder-card"><p style="font-weight:800;color:var(--muted);">${en ? EN_DICTIONARY.riceUnavailableAll : "جميع أنواع الأرز غير متوفرة حالياً."}</p></div>`;
             }
-            if (!visibleTypes.some(r => r.id === selectedRiceTypeId)) selectedRiceTypeId = visibleTypes[0].id;
+            if (selectedRiceTypeId && !visibleTypes.some(r => r.id === selectedRiceTypeId)) selectedRiceTypeId = null;
 
-            const activeType = visibleTypes.find(r => r.id === selectedRiceTypeId) || visibleTypes[0];
+            const activeType = visibleTypes.find(r => r.id === selectedRiceTypeId) || null;
+            const ready = !!activeType && (selectedRicePortion === "full" || selectedRicePortion === "half");
             const unitPrice = selectedRicePortion === "full" ? Number(rc.fullPrice) : Number(rc.halfPrice);
-            const totalPrice = unitPrice * selectedRiceQty;
+            const totalPrice = ready ? unitPrice * selectedRiceQty : 0;
 
             const typePills = visibleTypes.map(r =>
-                `<button type="button" class="choice-pill ${r.id === activeType.id ? "selected" : ""}" data-rice-type="${escapeHtml(r.id)}">${escapeHtml(trRiceType(r.name))}</button>`
+                `<button type="button" class="choice-pill ${activeType && r.id === activeType.id ? "selected" : ""}" data-rice-type="${escapeHtml(r.id)}">${escapeHtml(trRiceType(r.name))}</button>`
             ).join("");
 
             const portionLabel = selectedRicePortion === "full"
                 ? (en ? EN_DICTIONARY.fullMeal : "وجبة كاملة")
                 : (en ? EN_DICTIONARY.halfMeal : "نص وجبة");
+
+            const summaryLabel = ready
+                ? `${trRiceType(activeType.name)} (${portionLabel}) × ${selectedRiceQty}`
+                : (en ? "Choose the rice type and the meal size" : "اختر نوع الأرز وحجم الوجبة");
 
             return `
             <div class="builder-card">
@@ -5718,10 +6360,10 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 </div>
                 <div class="builder-summary">
                     <div>
-                        <div style="font-size:0.82rem;font-weight:800;color:var(--maroon-dark);">${escapeHtml(trRiceType(activeType.name))} (${escapeHtml(portionLabel)}) × ${selectedRiceQty}</div>
-                        <div style="font-size:1.12rem;font-weight:900;color:var(--maroon);">${formatPrice(totalPrice)}</div>
+                        <div style="font-size:0.82rem;font-weight:800;color:var(--maroon-dark);">${escapeHtml(summaryLabel)}</div>
+                        ${ready ? `<div style="font-size:1.12rem;font-weight:900;color:var(--maroon);">${formatPrice(totalPrice)}</div>` : ""}
                     </div>
-                    <button type="button" id="btnAddRiceToCart" class="btn-add-cart">${en ? EN_DICTIONARY.addRiceBtn : "+ أضف الأرز للسلة"}</button>
+                    <button type="button" id="btnAddRiceToCart" class="btn-add-cart" ${ready ? "" : "disabled"}>${en ? EN_DICTIONARY.addRiceBtn : "+ أضف الأرز للسلة"}</button>
                 </div>
             </div>`;
         }
@@ -5729,24 +6371,22 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
         function renderTawasiBuilderSection() {
             const tc = menuState.tawasiConfig;
             const sizes = tc.sizes || [];
-            const activeSize = sizes.find(s => s.id === selectedTawasiSizeId) || sizes[0];
             const en = isEn();
 
+            ensureValidBuilderSelections();
+            const activeSize = sizes.find(s => s.id === selectedTawasiSizeId) || null;
             const availChickenTypes = (tc.chickenTypes || []).filter(c => c.available);
-            if (availChickenTypes.length && !availChickenTypes.some(c => c.id === selectedTawasiChickenTypeId)) {
-                selectedTawasiChickenTypeId = availChickenTypes[0].id;
-            }
-            const activeChickenType = availChickenTypes.find(c => c.id === selectedTawasiChickenTypeId) || availChickenTypes[0] || tc.chickenTypes?.[0];
+            const activeChickenType = availChickenTypes.find(c => c.id === selectedTawasiChickenTypeId) || null;
 
             const sizePills = sizes.map(s =>
-                `<button type="button" class="choice-pill ${s.id === activeSize.id ? "selected" : ""}" data-tawasi-size="${escapeHtml(s.id)}">${escapeHtml(trSadirSize(s.name))}</button>`
+                `<button type="button" class="choice-pill ${activeSize && s.id === activeSize.id ? "selected" : ""}" data-tawasi-size="${escapeHtml(s.id)}">${escapeHtml(trSadirSize(s.name))}</button>`
             ).join("");
 
             const availRiceList = (tc.riceTypes || []).filter(rName => {
                 const foundCfg = (menuState.riceConfig?.types || []).find(rt => rt.name === rName);
                 return foundCfg ? Boolean(foundCfg.available) : true;
             });
-            if (availRiceList.length && !availRiceList.includes(selectedTawasiRice)) selectedTawasiRice = availRiceList[0];
+            if (selectedTawasiRice && !availRiceList.includes(selectedTawasiRice)) selectedTawasiRice = null;
 
             const ricePills = availRiceList.map(rName =>
                 `<button type="button" class="choice-pill ${rName === selectedTawasiRice ? "selected" : ""}" data-tawasi-rice="${escapeHtml(rName)}">${escapeHtml(trRiceType(rName))}</button>`
@@ -5760,27 +6400,27 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 return `<button type="button" class="choice-pill ${sel}" data-tawasi-chicken-type="${escapeHtml(ct.id)}"><span>${escapeHtml(trChickenType(ct.name))}</span></button>`;
             }).join("");
 
-            const optPills = (activeSize.options || []).map(opt => {
-                if (!opt.available) {
-                    return `<button type="button" class="choice-pill disabled-opt" disabled><span>${escapeHtml(trSadirOption(opt.label))}</span><span class="unavail-tag">${en ? EN_DICTIONARY.unavailable : "غير متوفر"}</span></button>`;
-                }
-                const sel = opt.id === selectedTawasiOptionId ? "selected" : "";
-                const calcPrice = getTawasiOptionPrice(activeSize.id, opt, activeChickenType);
-                return `<button type="button" class="choice-pill ${sel}" data-tawasi-opt="${escapeHtml(opt.id)}"><span>${escapeHtml(trSadirOption(opt.label))}</span><span style="font-size:0.82rem;font-weight:900;">${formatPrice(calcPrice)}</span></button>`;
-            }).join("");
+            const optPills = !activeSize
+                ? `<span style="font-size:0.8rem;color:var(--muted);">${en ? "Choose the size first" : "اختر حجم السدر أولاً"}</span>`
+                : (activeSize.options || []).map(opt => {
+                    if (!opt.available) {
+                        return `<button type="button" class="choice-pill disabled-opt" disabled><span>${escapeHtml(trSadirOption(opt.label))}</span><span class="unavail-tag">${en ? EN_DICTIONARY.unavailable : "غير متوفر"}</span></button>`;
+                    }
+                    const sel = opt.id === selectedTawasiOptionId ? "selected" : "";
+                    const priceTxt = activeChickenType
+                        ? `<span style="font-size:0.82rem;font-weight:900;">${formatPrice(getTawasiOptionPrice(activeSize.id, opt, activeChickenType))}</span>`
+                        : "";
+                    return `<button type="button" class="choice-pill ${sel}" data-tawasi-opt="${escapeHtml(opt.id)}"><span>${escapeHtml(trSadirOption(opt.label))}</span>${priceTxt}</button>`;
+                }).join("");
 
-            const chosenOpt = activeSize.options.find(o => o.id === selectedTawasiOptionId && o.available);
-            const summaryPrice = chosenOpt ? getTawasiOptionPrice(activeSize.id, chosenOpt, activeChickenType) : 0;
-            const locSize = trSadirSize(activeSize.name);
-            const locRice = trRiceType(selectedTawasiRice);
-            const locChicken = trChickenType(activeChickenType?.name || "تركي (عالفحم)");
-            const summaryLabel = chosenOpt
+            const chosenOpt = activeSize ? (activeSize.options || []).find(o => o.id === selectedTawasiOptionId && o.available) : null;
+            const ready = !!(activeSize && chosenOpt && activeChickenType && selectedTawasiRice);
+            const summaryPrice = ready ? getTawasiOptionPrice(activeSize.id, chosenOpt, activeChickenType) : 0;
+            const summaryLabel = ready
                 ? (en
-                    ? `${locSize} • ${locRice} Rice • ${locChicken} (${trSadirOption(chosenOpt.label)})`
-                    : `${activeSize.name} • أرز ${selectedTawasiRice} • ${activeChickenType?.name || "تركي"} (${chosenOpt.label})`)
-                : (en
-                    ? `${locSize} • ${locRice} Rice - ${EN_DICTIONARY.tawasiSelectPrompt}`
-                    : `${activeSize.name} • أرز ${selectedTawasiRice} - اختر كمية الدجاج`);
+                    ? `${trSadirSize(activeSize.name)} • ${trRiceType(selectedTawasiRice)} Rice • ${trChickenType(activeChickenType.name)} (${trSadirOption(chosenOpt.label)})`
+                    : `${activeSize.name} • أرز ${selectedTawasiRice} • ${activeChickenType.name} (${chosenOpt.label})`)
+                : (en ? "Choose the size, rice, chicken type and quantity" : "اختر الحجم ونوع الأرز ونوع الدجاج والكمية");
 
             return `
             <div class="builder-card">
@@ -5803,9 +6443,9 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 <div class="builder-summary">
                     <div>
                         <div style="font-size:0.84rem;font-weight:800;color:var(--maroon-dark);">${escapeHtml(summaryLabel)}</div>
-                        <div style="font-size:1.12rem;font-weight:900;color:var(--maroon);">${formatPrice(summaryPrice)}</div>
+                        ${ready ? `<div style="font-size:1.12rem;font-weight:900;color:var(--maroon);">${formatPrice(summaryPrice)}</div>` : ""}
                     </div>
-                    <button type="button" id="btnAddTawasiToCart" class="btn-add-cart" ${chosenOpt && activeChickenType && availRiceList.length ? "" : "disabled"}>${en ? EN_DICTIONARY.addTawasiBtn : "+ أضف التوصية للسلة"}</button>
+                    <button type="button" id="btnAddTawasiToCart" class="btn-add-cart" ${ready ? "" : "disabled"}>${en ? EN_DICTIONARY.addTawasiBtn : "+ أضف التوصية للسلة"}</button>
                 </div>
             </div>`;
         }
@@ -5820,9 +6460,11 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 menuState.categories.forEach(cat => {
                     if (cat.type === "standard" && isCatVisibleToViewer(cat)) {
                         (cat.items || []).forEach(item => {
+                            if (!isItemShownToViewer(item)) return;
                             const loc = trItem(item);
                             const catLabel = trCat(cat);
                             if (
+                                itemVariants(item).some(v => v.name.toLowerCase().includes(q) || trVariantName(v).toLowerCase().includes(q)) ||
                                 item.name.toLowerCase().includes(q) ||
                                 loc.name.toLowerCase().includes(q) ||
                                 (item.desc && item.desc.toLowerCase().includes(q)) ||
@@ -5861,7 +6503,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 const addBtn = isAdminAuthenticated && currentAdminRole === "full"
                     ? `<button type="button" class="btn-mini btn-mini-gold" data-open-prod-add="${escapeHtml(cat.id)}">+ إضافة صنف جديد</button>`
                     : "";
-                const cards = (cat.items || []).map(item => renderStandardItemCard(cat, item)).join("");
+                const cards = (cat.items || []).filter(isItemShownToViewer).map(item => renderStandardItemCard(cat, item)).join("");
                 bodyHtml = `${addBtn ? `<div style="margin-bottom:10px;">${addBtn}</div>` : ""}<div class="items-grid">${cards}</div>`;
             }
 
@@ -6021,6 +6663,21 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 return;
             }
 
+            let tableValue = "";
+            if (orderType === "dinein") {
+                if (!getOpsSettings().dineInEnabled) {
+                    showToast(en ? "Dine-in orders are not available right now" : "خيار التناول داخل المطعم غير متاح حالياً");
+                    return;
+                }
+                tableValue = getSelectedTable();
+                if (!tableValue) {
+                    const tf = document.getElementById("custTableSelect").classList.contains("hidden") ? document.getElementById("custTable") : document.getElementById("custTableSelect");
+                    if (tf) { tf.classList.add("field-invalid"); tf.focus(); }
+                    showToast(en ? "Please choose or type your table number" : "يرجى اختيار أو كتابة رقم الطاولة");
+                    return;
+                }
+            }
+
             const totalAmt = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
             const totals = calculateCartTotals(totalAmt);
             const co = computeCheckout(totalAmt);
@@ -6037,72 +6694,19 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                     : `الحد الأدنى لطلبات التوصيل ${formatPrice(co.minOrder)} (يلزمك إضافة ${formatPrice(co.remaining)})`);
                 return;
             }
-            const orderTypeText = en
-                ? (orderType === "delivery" ? "Home Delivery" : "Restaurant Pickup")
-                : (orderType === "delivery" ? "توصيل للمنزل" : "استلام من المطعم (سفري)");
             const rs = menuState.restaurantSettings || DEFAULT_MENU_DATA.restaurantSettings;
-
-            const lines = en
-                ? [
-                    `*New Order - ${EN_DICTIONARY.brandTitle}*`,
-                    `• Order Type: ${orderTypeText}`,
-                    `• Full Name: ${name}`,
-                    `• Phone Number: ${normalizedPhone}`
-                ]
-                : [
-                    `*طلب جديد - ${rs.nameAr || "المطعم التركي معان"}*`,
-                    `• نوع الطلب: ${orderTypeText}`,
-                    `• الاسم الكامل: ${name}`,
-                    `• رقم الهاتف: ${normalizedPhone}`
-                ];
-
-            if (orderType === "delivery") {
-                if (co.zone) lines.push(en ? `• Delivery Zone: ${autoTranslateArToEn(co.zone.name)}` : `• منطقة التوصيل: ${co.zone.name}`);
-                else if (co.zoneOther) lines.push(en ? "• Delivery Zone: Not listed (fee to be confirmed)" : "• منطقة التوصيل: غير مدرجة (تُحدَّد الأجرة لاحقاً)");
-                if (co.distanceMode && co.dist && co.dist.known) lines.push(en ? `• Approx. distance: ${co.dist.km.toFixed(1)} km` : `• المسافة التقريبية: ${co.dist.km.toFixed(1)} كم`);
-                lines.push(en ? `• Address: ${area}` : `• العنوان: ${area}`);
-                if (rawMapInput) {
-                    if (isSafeMapsUrl(rawMapInput)) {
-                        lines.push(en ? `• Location / Google Maps: ${rawMapInput}` : `• الموقع / خرائط Google: ${rawMapInput}`);
-                    } else if (!/^https?:\/\//i.test(rawMapInput)) {
-                        lines.push(en ? `• Location Note: ${rawMapInput}` : `• وصف الموقع: ${rawMapInput}`);
-                    } else {
-                        showToast(en ? "Ignored non-Google Maps link for safety" : "تم تجاهل رابط غير تابع لخرائط Google لأسباب أمنية");
-                    }
-                }
+            if (orderType === "delivery" && rawMapInput && /^https?:\/\//i.test(rawMapInput) && !isSafeMapsUrl(rawMapInput)) {
+                showToast(en ? "Ignored non-Google Maps link for safety" : "تم تجاهل رابط غير تابع لخرائط Google لأسباب أمنية");
             }
-
-            lines.push("------------------------");
-            lines.push(en ? "*Order Details:*" : "*تفاصيل الطلب:*");
-
-            cart.forEach((c, i) => {
-                lines.push(`${i + 1}. ${c.name} × ${c.qty} = ${formatPrice(c.price * c.qty)}`);
-                if (c.note) lines.push(en ? `   ↳ Note: ${c.note}` : `   ↳ ملاحظة: ${c.note}`);
-            });
-
-            lines.push("------------------------");
-            if (isCartTaxRateApplied() || co.feeKnown) {
-                lines.push(en ? `• Subtotal: ${formatPrice(totals.subtotal)}` : `• مجموع الأصناف: ${formatPrice(totals.subtotal)}`);
-            }
-            if (isCartTaxRateApplied()) {
-                lines.push(en ? `• Tax (${totals.rate}%): ${formatPrice(totals.taxAmount)}` : `• الضريبة (${totals.rate}%): ${formatPrice(totals.taxAmount)}`);
-            }
-            if (co.feeKnown) {
-                lines.push(en ? `• Delivery Fee: ${formatPrice(co.deliveryFee)}` : `• أجرة التوصيل: ${formatPrice(co.deliveryFee)}`);
-            }
-            lines.push(en ? `*Grand Total: ${formatPrice(co.finalTotal)}*` : `*المجموع النهائي: ${formatPrice(co.finalTotal)}*`);
-            if (rs.taxVisible !== false) lines.push(`*(${getActiveTaxText()})*`);
-            if (orderType === "delivery" && !co.feeKnown) {
-                lines.push(en ? "*(Delivery fee will be added to the invoice later based on address)*" : "*(أجرة التوصيل تضاف على الفاتورة لاحقاً بناء على العنوان)*");
-            }
-            if (notes) lines.push(en ? `• Notes: ${notes}` : `• ملاحظات: ${notes}`);
+            const messageText = buildOrderMessageText({ en, rs, orderType, name, phone: normalizedPhone, area, rawMapInput, notes, cart, totals, co, table: tableValue });
 
             const waDigits = normalizeJordanPhone(rs.whatsappNumber || "962778460333");
-            const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(lines.join("\n"))}`;
+            const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(messageText)}`;
             const safeMap = rawMapInput && (isSafeMapsUrl(rawMapInput) || !/^https?:\/\//i.test(rawMapInput)) ? rawMapInput : "";
             logOrderToFirebase({
                 createdAt: Date.now(),
-                type: orderType === "delivery" ? "delivery" : "pickup",
+                type: orderType === "delivery" ? "delivery" : (orderType === "dinein" ? "dinein" : "pickup"),
+                ...(orderType === "dinein" ? { table: tableValue.slice(0, 40) } : {}),
                 lang: en ? "en" : "ar",
                 name,
                 phone: normalizedPhone,
@@ -6148,10 +6752,14 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
         }
 
         function setCheckoutOrderType(type) {
-            orderType = type === "pickup" ? "pickup" : "delivery";
+            orderType = (type === "pickup" || type === "dinein") ? type : "delivery";
             document.getElementById("btnOrderTypeDelivery").classList.toggle("selected", orderType === "delivery");
             document.getElementById("btnOrderTypePickup").classList.toggle("selected", orderType === "pickup");
+            const dineBtn = document.getElementById("btnOrderTypeDineIn");
+            if (dineBtn) dineBtn.classList.toggle("selected", orderType === "dinein");
             document.getElementById("deliveryAddressSection").classList.toggle("hidden", orderType !== "delivery");
+            const dineSec = document.getElementById("dineInSection");
+            if (dineSec) dineSec.classList.toggle("hidden", orderType !== "dinein");
             document.getElementById("deliveryFeeNotice").classList.toggle("hidden", orderType !== "delivery");
             renderAll();
         }
@@ -6391,6 +6999,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 const rows = staffNonStandard
                     ? `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">هذا قسم خاص (أرز / تواصي): يمكنك إخفاؤه أو إظهاره بالكامل فقط.</span></div>`
                     : catItems.map((item, idx) => `
+                    <div style="display:flex;flex-direction:column;gap:3px;">
                     <div class="admin-row">
                         <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:190px;">
                             ${(item.image && isValidDataUrlImage(item.image)) ? `<img src="${escapeHtml(item.image)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--gold);" />` : ""}
@@ -6405,13 +7014,24 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                                 <button type="button" class="btn-sm-action btn-edit" data-move-item="${escapeHtml(cat.id)}|${escapeHtml(item.id)}|1" ${idx === catItems.length - 1 ? "disabled" : ""}>↓</button>
                                 <button type="button" class="btn-sm-action btn-edit" data-open-prod-edit="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">تعديل</button>
                             `}
-                            ${hideRiceAvailBtn ? "" : `<button type="button" class="btn-sm-action ${item.available ? "btn-toggle-on" : "btn-toggle-off"}" data-toggle-item-avail="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">${item.available ? "متوفر" : "مخفي"}</button>`}
+                            ${hideRiceAvailBtn ? "" : `<button type="button" class="btn-sm-action ${item.available ? "btn-toggle-on" : "btn-toggle-off"}" data-toggle-item-avail="${escapeHtml(cat.id)}|${escapeHtml(item.id)}" title="غير متوفر: يظهر للزبون بعبارة «غير متوفر» ولا يمكنه طلبه">${item.available ? "متوفر" : "غير متوفر"}</button>`}
+                            ${(hideRiceAvailBtn || cat.type !== "standard") ? "" : `<button type="button" class="btn-sm-action ${item.hidden ? "btn-toggle-off" : "btn-toggle-on"}" data-toggle-item-hidden="${escapeHtml(cat.id)}|${escapeHtml(item.id)}" title="مخفي: لا يراه الزبون إطلاقاً">${item.hidden ? "مخفي" : "ظاهر"}</button>`}
                             ${isAvailabilityOnly ? "" : `<button type="button" class="btn-sm-action btn-delete" data-delete-item="${escapeHtml(cat.id)}|${escapeHtml(item.id)}">حذف</button>`}
                         </div>
+                    </div>
+                    ${(cat.type === "standard" && itemVariants(item).length) ? `
+                    <div style="padding:2px 12px 6px;display:flex;flex-direction:column;gap:4px;">
+                        ${itemVariants(item).map(v => `
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:0.82rem;">
+                            <span style="min-width:120px;font-weight:800;color:var(--maroon-dark);">↳ ${escapeHtml(v.name)}${(v.price !== undefined && v.price !== null) ? ` • ${formatPrice(v.price)}` : ""}</span>
+                            <button type="button" class="btn-sm-action ${v.available !== false ? "btn-toggle-on" : "btn-toggle-off"}" data-toggle-variant="avail|${escapeHtml(cat.id)}|${escapeHtml(item.id)}|${escapeHtml(v.id)}">${v.available !== false ? "متوفر" : "غير متوفر"}</button>
+                            <button type="button" class="btn-sm-action ${v.hidden ? "btn-toggle-off" : "btn-toggle-on"}" data-toggle-variant="hidden|${escapeHtml(cat.id)}|${escapeHtml(item.id)}|${escapeHtml(v.id)}">${v.hidden ? "مخفية" : "ظاهرة"}</button>
+                        </div>`).join("")}
+                    </div>` : ""}
                     </div>`).join("");
 
                 container.innerHTML = `
-                ${isAvailabilityOnly ? `<div class="delivery-notice-box" style="margin-bottom:10px;">صلاحية الموظف: يمكنك فقط إخفاء أو إظهار المنتجات وأنواع الأرز، وإخفاء قسم كامل أو إظهاره. تُحفظ التغييرات تلقائياً وتظهر للزبائن خلال لحظات.</div>` : ""}
+                ${isAvailabilityOnly ? `<div class="delivery-notice-box" style="margin-bottom:10px;">صلاحية الموظف: يمكنك فقط إخفاء المنتجات وأنواع الأرز ونكهات المشروبات أو إظهارها، أو جعلها «غير متوفرة» (تبقى ظاهرة للزبون بعبارة غير متوفر ولا يستطيع طلبها)، وإخفاء قسم كامل أو إظهاره. تُحفظ التغييرات تلقائياً وتظهر للزبائن خلال لحظات.</div>` : ""}
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px;">
                     <div style="flex:1;min-width:180px;">
                         <label class="form-label">اختر القسم لعرض وإدارة منتجاته</label>
@@ -6459,6 +7079,122 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 </div>`}
                 <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:6px;">أنواع الأرز وحالة التوفر (ينعكس على الأرز والتواصي):</div>
                 <div style="display:flex;flex-direction:column;gap:8px;">${riceRows}</div>`;
+                return;
+            }
+
+            if (activeAdminTab === "translations") {
+                if (currentAdminRole !== "full") {
+                    container.innerHTML = `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">هذا القسم للمدير فقط.</span></div>`;
+                    return;
+                }
+                container.innerHTML = `
+                <div style="font-size:0.8rem;color:var(--muted);font-weight:700;line-height:1.8;margin-bottom:10px;">
+                    تُترجَم أسماء الأقسام والأصناف وأوصافها تلقائياً للنسخة الإنجليزية. إن وجدت ترجمة خاطئة اكتب الصحيحة في الحقل الإنجليزي، فتُطبَّق على النص العربي نفسه أينما ظهر. لإرجاع الترجمة التلقائية اضغط «استعادة التلقائية» أو امسح التعديل. لمعاينة الأثر بدّل لغة الموقع إلى EN.
+                </div>
+                <div class="admin-row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px;background:#FFFDF9;">
+                    <input type="search" id="adminTrSearch" class="form-control" style="flex:1;min-width:180px;" placeholder="ابحث بالعربية أو الإنجليزية" value="${escapeHtml(adminTrSearch)}" />
+                    <select id="adminTrFilter" class="form-control" style="max-width:190px;">
+                        ${[["all", "كل النصوص"], ["edited", "المعدَّلة فقط"], ["cat", "الأقسام"], ["item", "الأصناف"], ["rice", "الأرز والتواصي"], ["other", "أخرى (مناطق / وحدات)"]]
+                            .map(([v, l]) => `<option value="${v}" ${adminTrFilter === v ? "selected" : ""}>${l}</option>`).join("")}
+                    </select>
+                </div>
+                <div id="adminTrList">${buildAdminTrListHtml()}</div>
+
+                <div style="font-weight:900;color:var(--maroon-dark);margin:18px 0 6px;">➕ إضافة ترجمة يدوية لأي نص</div>
+                <div class="admin-row" style="flex-wrap:wrap;gap:8px;background:#FFFDF9;">
+                    <input type="text" id="adminTrNewAr" class="form-control" style="flex:1;min-width:160px;" placeholder="النص العربي كما هو مكتوب" />
+                    <input type="text" id="adminTrNewEn" class="form-control" dir="ltr" style="flex:1;min-width:160px;" placeholder="English translation" />
+                    <button type="button" id="btnTrAdd" class="btn-primary-maroon">+ إضافة</button>
+                </div>
+                <div style="margin-top:10px;"><button type="button" id="btnTrResetAll" class="btn-sm-action btn-delete">حذف كل التعديلات واستعادة الترجمة التلقائية</button></div>`;
+                return;
+            }
+
+            if (activeAdminTab === "messages") {
+                if (currentAdminRole !== "full") {
+                    container.innerHTML = `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">هذا القسم للمدير فقط.</span></div>`;
+                    return;
+                }
+                const rsm = menuState.restaurantSettings || {};
+                const dmm = rsm.deliveryMessages || {};
+                const tplAr = getOrderTemplate(false, rsm);
+                const tplEn = getOrderTemplate(true, rsm);
+                const taStyle = "font-family:Consolas,Menlo,monospace;font-size:0.8rem;line-height:1.6;white-space:pre;overflow:auto;";
+                const phButtons = ORDER_PLACEHOLDERS.map(ph => `<button type="button" class="btn-sm-action btn-toggle-on" data-insert-ph="${ph.key}" title="${escapeHtml(ph.desc)}" style="font-size:0.72rem;direction:ltr;">{${ph.key}}</button>`).join("");
+                const phHelp = ORDER_PLACEHOLDERS.map(ph => `<div style="font-size:0.76rem;color:var(--muted);font-weight:700;line-height:1.75;"><b dir="ltr" style="color:var(--maroon);">{${ph.key}}</b> — ${escapeHtml(ph.desc)}</div>`).join("");
+                const msgRows = DELIVERY_MSG_META.map(m => `
+                    <div class="admin-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+                        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <b style="font-size:0.84rem;color:var(--maroon-dark);">${escapeHtml(m.label)}</b>
+                            <span style="font-size:0.72rem;color:var(--muted);direction:ltr;">${escapeHtml(m.vars)}</span>
+                            <button type="button" class="btn-sm-action btn-toggle-on" style="font-size:0.72rem;" data-reset-dmsg="${m.key}">استعادة الافتراضي</button>
+                        </div>
+                        <textarea class="form-control" rows="2" data-dmsg="ar|${m.key}" placeholder="اتركه فارغاً لإخفاء هذه الرسالة">${escapeHtml(getDeliveryMsgText(m.key, false))}</textarea>
+                        <input type="text" class="form-control" dir="ltr" data-dmsg="en|${m.key}" placeholder="English (leave empty to hide)" value="${escapeHtml(getDeliveryMsgText(m.key, true))}" />
+                    </div>`).join("");
+                const extraRows = (dmm.extras || []).length
+                    ? dmm.extras.map(x => `
+                    <div class="admin-row" style="flex-wrap:wrap;gap:8px;">
+                        <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px;">
+                            <input type="text" class="form-control" data-dmsg-extra-field="ar|${escapeHtml(x.id)}" value="${escapeHtml(x.ar || "")}" placeholder="النص بالعربية" />
+                            <input type="text" class="form-control" dir="ltr" data-dmsg-extra-field="en|${escapeHtml(x.id)}" value="${escapeHtml(x.en || "")}" placeholder="English text (optional)" />
+                        </div>
+                        <div style="display:flex;gap:6px;">
+                            <button type="button" class="btn-sm-action ${x.on !== false ? "btn-toggle-on" : "btn-toggle-off"}" data-dmsg-extra-toggle="${escapeHtml(x.id)}">${x.on !== false ? "إلغاء / إخفاء" : "تفعيل"}</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-dmsg-extra-del="${escapeHtml(x.id)}">حذف</button>
+                        </div>
+                    </div>`).join("")
+                    : `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">لا توجد إضافات. مثال: «التوصيل مجاني للطلبات فوق 20 دينار».</span></div>`;
+
+                container.innerHTML = `
+                <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:6px;">💬 نموذج رسالة الطلب (واتساب)</div>
+                <div style="font-size:0.78rem;color:var(--muted);font-weight:700;line-height:1.75;margin-bottom:8px;">
+                    هذا هو النص الذي يصلك على واتساب عند إرسال الزبون لطلبه. عدّله كما تشاء: اكتب نصاً ثابتاً، وضع المتغيرات بين أقواس مثل <b dir="ltr">{name}</b> لتُستبدل ببيانات الطلب. أي سطر كل متغيراته فارغة يُحذف تلقائياً (مثل سطر الملاحظات إن لم يكتب الزبون شيئاً). اضغط على متغير لإدراجه في الموضع الذي كتبت فيه.
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">${phButtons}</div>
+
+                <div class="form-group">
+                    <label class="form-label" for="adminOrderTplAr">النموذج بالعربية</label>
+                    <textarea id="adminOrderTplAr" data-order-tpl="ar" rows="14" class="form-control" dir="rtl" style="${taStyle}">${escapeHtml(tplAr)}</textarea>
+                    <button type="button" class="btn-sm-action btn-toggle-on" style="margin-top:6px;" data-reset-order-tpl="ar">استعادة النموذج العربي الافتراضي</button>
+                </div>
+                <div style="font-size:0.78rem;font-weight:900;color:var(--maroon-dark);margin:4px 0;">معاينة (ببيانات تجريبية):</div>
+                <pre id="adminOrderPreviewAr" style="white-space:pre-wrap;background:#F7F3E8;border:1px dashed var(--gold);border-radius:10px;padding:10px;font-family:inherit;font-size:0.82rem;line-height:1.7;margin:0 0 14px;">${escapeHtml(buildOrderPreviewText(false))}</pre>
+
+                <div class="form-group">
+                    <label class="form-label" for="adminOrderTplEn">النموذج بالإنجليزية (يُستخدم عندما يكون الزبون على النسخة الإنجليزية)</label>
+                    <textarea id="adminOrderTplEn" data-order-tpl="en" rows="14" class="form-control" dir="ltr" style="${taStyle}">${escapeHtml(tplEn)}</textarea>
+                    <button type="button" class="btn-sm-action btn-toggle-on" style="margin-top:6px;" data-reset-order-tpl="en">استعادة النموذج الإنجليزي الافتراضي</button>
+                </div>
+                <div style="font-size:0.78rem;font-weight:900;color:var(--maroon-dark);margin:4px 0;">معاينة:</div>
+                <pre id="adminOrderPreviewEn" dir="ltr" style="white-space:pre-wrap;background:#F7F3E8;border:1px dashed var(--gold);border-radius:10px;padding:10px;font-family:inherit;font-size:0.82rem;line-height:1.7;margin:0 0 10px;">${escapeHtml(buildOrderPreviewText(true))}</pre>
+
+                <details style="margin-bottom:18px;">
+                    <summary style="cursor:pointer;font-weight:900;color:var(--maroon);font-size:0.84rem;">دليل المتغيرات المتاحة</summary>
+                    <div style="margin-top:6px;">${phHelp}</div>
+                </details>
+
+                <div style="font-weight:900;color:var(--maroon-dark);margin:6px 0;">🛵 رسائل التوصيل التي تظهر في السلة</div>
+                <div class="form-group" style="max-width:360px;">
+                    <label class="form-label">إظهار رسالة التوصيل في السلة</label>
+                    <select class="form-control" data-dmsg-show="1">
+                        <option value="true" ${dmm.show !== false ? "selected" : ""}>نعم — اعرضها</option>
+                        <option value="false" ${dmm.show === false ? "selected" : ""}>لا — أخفِ الرسالة كلياً</option>
+                    </select>
+                </div>
+                <div style="font-size:0.78rem;color:var(--muted);font-weight:700;line-height:1.75;margin-bottom:8px;">
+                    تظهر رسالة واحدة بحسب حالة الزبون (اختار منطقة، حدّد موقعه، ...). عدّل نصها، أو اتركها فارغة لإلغائها. المتغيرات المتاحة مكتوبة بجانب كل رسالة.
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">${msgRows}</div>
+                <div style="margin:8px 0 18px;"><button type="button" id="btnResetAllDmsg" class="btn-sm-action btn-toggle-on">استعادة كل رسائل التوصيل الافتراضية</button></div>
+
+                <div style="font-weight:900;color:var(--maroon-dark);margin:6px 0;">➕ جمل إضافية تظهر تحت رسالة التوصيل</div>
+                <div class="admin-row" style="margin-bottom:10px;background:#FFFDF9;flex-wrap:wrap;gap:8px;">
+                    <input type="text" id="adminDmsgExtraAr" class="form-control" style="flex:1;min-width:200px;" placeholder="مثال: التوصيل مجاني للطلبات فوق 20 دينار" />
+                    <input type="text" id="adminDmsgExtraEn" class="form-control" dir="ltr" style="flex:1;min-width:160px;" placeholder="English (optional)" />
+                    <button type="button" id="btnAddDmsgExtra" class="btn-primary-maroon">+ إضافة</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">${extraRows}</div>`;
                 return;
             }
 
@@ -6581,6 +7317,32 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 </div>
                 <div style="font-size:0.78rem;color:var(--muted);font-weight:700;margin-bottom:14px;">ملاحظة: النص الظاهر في «ساعات العمل» من تبويب «المطعم والضريبة» يُعدَّل يدوياً، فاجعله مطابقاً للأوقات هنا.</div>
 
+                <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:6px;">🍽️ الطلب داخل المطعم</div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">تفعيل خيار «تناول داخل المطعم» في السلة</label>
+                        <select class="form-control" data-ops-field="dineInEnabled">
+                            <option value="true" ${ops.dineInEnabled ? "selected" : ""}>نعم — مفعّل</option>
+                            <option value="false" ${!ops.dineInEnabled ? "selected" : ""}>لا — أخفِ الخيار</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">السماح بكتابة رقم طاولة غير موجود في القائمة</label>
+                        <select class="form-control" data-ops-field="dineInAllowCustom">
+                            <option value="true" ${ops.dineInAllowCustom ? "selected" : ""}>نعم</option>
+                            <option value="false" ${!ops.dineInAllowCustom ? "selected" : ""}>لا — الاختيار من القائمة فقط</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="adminDineInTables">الطاولات (سطر لكل طاولة أو افصل بفاصلة، مثل: 1 و2 و VIP). اتركها فارغة ليكتب الزبون رقم طاولته بنفسه.</label>
+                    <textarea id="adminDineInTables" rows="4" class="form-control" style="max-width:420px;">${escapeHtml(ops.dineInTables.join("\n"))}</textarea>
+                </div>
+                <div class="admin-row" style="margin-bottom:16px;background:#FFFDF9;flex-wrap:wrap;gap:8px;">
+                    <input type="number" id="adminDineInCount" min="1" max="100" class="form-control" style="max-width:140px;" placeholder="عدد الطاولات" />
+                    <button type="button" id="btnGenTables" class="btn-sm-action btn-toggle-on">توليد الطاولات من 1 إلى العدد</button>
+                </div>
+
                 <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:6px;">🛵 التوصيل</div>
                 <div class="form-group" style="max-width:420px;">
                     <label class="form-label">طريقة تسعير التوصيل</label>
@@ -6624,7 +7386,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                         ${kpi("عدد الطلبات", rep.count)}
                         ${kpi("إجمالي المبيعات", rep.sales.toFixed(2) + " د.أ")}
                         ${kpi("متوسط الطلب", rep.avg.toFixed(2) + " د.أ")}
-                        ${kpi("توصيل / استلام", rep.deliveryCount + " / " + rep.pickupCount)}
+                        ${kpi("توصيل / استلام / داخل", rep.deliveryCount + " / " + rep.pickupCount + " / " + rep.dineInCount)}
                         ${kpi("أجور التوصيل", rep.deliveryFees.toFixed(2) + " د.أ")}
                     </div>
                     ${adminOrdersData.truncated ? `<div style="font-size:0.78rem;color:#991B1B;font-weight:800;margin-bottom:8px;">⚠️ تم تحميل آخر 3000 طلب فقط ضمن هذه الفترة.</div>` : ""}
@@ -6637,7 +7399,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     <div style="font-weight:900;color:var(--maroon-dark);margin:14px 0 6px;">🕒 ساعات الذروة</div>
                     ${miniTbl(["الساعة", "الطلبات"], rep.peakHours.map(h => [`${String(h.h).padStart(2, "0")}:00`, h.c]))}
                     <div style="font-weight:900;color:var(--maroon-dark);margin:14px 0 6px;">🧾 آخر الطلبات</div>
-                    ${miniTbl(["الوقت", "الاسم", "الهاتف", "النوع", "الإجمالي"], adminOrdersData.orders.slice(0, 15).map(o => [formatAmmanDateTime(o.createdAt), o.name || "", o.phone || "", o.type === "delivery" ? "توصيل" : "استلام", (Number(o.total) || 0).toFixed(2)]))}`;
+                    ${miniTbl(["الوقت", "الاسم", "الهاتف", "النوع", "الإجمالي"], adminOrdersData.orders.slice(0, 15).map(o => [formatAmmanDateTime(o.createdAt), o.name || "", o.phone || "", o.type === "delivery" ? "توصيل" : (o.type === "dinein" ? ("داخل المطعم" + (o.table ? " (" + o.table + ")" : "")) : "استلام"), (Number(o.total) || 0).toFixed(2)]))}`;
                 }
 
                 container.innerHTML = `
@@ -6723,7 +7485,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                 const activeSz = sizes.find(s => s.id === adminTawasiSizeFilter) || sizes[0];
 
                 const availChicken = (tc.chickenTypes || []).filter(c => c.available);
-                const activePricingChicken = availChicken.find(c => c.id === selectedTawasiChickenTypeId) || (tc.chickenTypes || [])[0];
+                const activePricingChicken = availChicken.find(c => c.id === adminPricingChickenId) || (tc.chickenTypes || [])[0];
 
                 const chickenTypeRows = (tc.chickenTypes || []).map(ct => `
                 <div class="admin-row">
@@ -6998,6 +7760,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                 document.getElementById("editProdPrice").value = item.price;
                 document.getElementById("editProdDesc").value = item.desc || "";
                 document.getElementById("editProdAvailable").value = item.available ? "true" : "false";
+                document.getElementById("editProdVariants").value = itemVariants(item).map(v => v.name + ((v.price !== undefined && v.price !== null) ? ` | ${v.price}` : "")).join("\n");
                 pendingEditorImageBase64 = isValidDataUrlImage(item.image) ? item.image : "";
             } else {
                 document.getElementById("productEditorTitle").textContent = "إضافة صنف جديد";
@@ -7006,6 +7769,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                 document.getElementById("editProdPrice").value = "";
                 document.getElementById("editProdDesc").value = "";
                 document.getElementById("editProdAvailable").value = "true";
+                document.getElementById("editProdVariants").value = "";
                 pendingEditorImageBase64 = "";
             }
 
@@ -7081,6 +7845,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
             const price = parseFloat(document.getElementById("editProdPrice").value);
             const desc = sanitizeTextField(document.getElementById("editProdDesc").value, 280);
             const available = document.getElementById("editProdAvailable").value === "true";
+            const variantsRaw = document.getElementById("editProdVariants")?.value || "";
 
             if (!name || isNaN(price) || price < 0 || price > 10000) {
                 showToast("يرجى إدخال اسم المنتج وسعر صحيح");
@@ -7099,6 +7864,8 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                 if (idx !== -1) {
                     const cleanPrice = Number(price.toFixed(2));
                     const updated = { ...origList[idx], name, unit, price: cleanPrice, desc, available, image: safeImg };
+                    const parsedVariants = targetCat.type === "standard" ? parseVariantsText(variantsRaw, origList[idx].variants) : [];
+                    if (parsedVariants.length) updated.variants = parsedVariants; else delete updated.variants;
 
                     if (origCat?.type === "rice-builder" || targetCat.type === "rice-builder") {
                         updated.customPrice = cleanPrice;
@@ -7144,6 +7911,10 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     name, unit, price: Number(price.toFixed(2)), desc, available,
                     image: safeImg
                 };
+                if (targetCat.type === "standard") {
+                    const pv = parseVariantsText(variantsRaw, []);
+                    if (pv.length) newItem.variants = pv;
+                }
                 if (targetCat.type === "rice-builder") {
                     newItem.customPrice = Number(price.toFixed(2));
                     const cleanedName = name.replace(/^وجبة\s+رز\s+/i, "").replace(/^رز\s+/i, "").trim();
@@ -7268,12 +8039,28 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
             });
             document.getElementById("btnOrderTypeDelivery").addEventListener("click", () => setCheckoutOrderType("delivery"));
             document.getElementById("btnOrderTypePickup").addEventListener("click", () => setCheckoutOrderType("pickup"));
+            document.getElementById("btnOrderTypeDineIn").addEventListener("click", () => setCheckoutOrderType("dinein"));
             document.getElementById("btnAutoGeoLocate").addEventListener("click", detectCustomerGoogleLocation);
             document.getElementById("btnSubmitWhatsapp").addEventListener("click", sendOrderToWhatsApp);
             ["custName", "custPhone", "custArea"].forEach(id => {
                 document.getElementById(id).addEventListener("input", e => e.target.classList.remove("field-invalid"));
             });
+            document.addEventListener("focusin", e => {
+                if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-order-tpl")) adminTplLastFocus = e.target.id;
+            });
             document.addEventListener("input", e => {
+                if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-order-tpl")) {
+                    const tl = e.target.getAttribute("data-order-tpl");
+                    const pv = document.getElementById(tl === "en" ? "adminOrderPreviewEn" : "adminOrderPreviewAr");
+                    if (pv) pv.textContent = buildOrderPreviewText(tl === "en", e.target.value);
+                    return;
+                }
+                if (e.target && e.target.id === "adminTrSearch") {
+                    adminTrSearch = e.target.value;
+                    adminTrLimit = 40;
+                    refreshAdminTrList();
+                    return;
+                }
                 if (e.target && e.target.id === "custMapLink") {
                     customerCoords = parseLatLngFromText(e.target.value);
                     renderCartUI();
@@ -7471,12 +8258,17 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                 if (target.closest("#btnAddRiceToCart")) {
                     const rc = menuState.riceConfig;
                     const rObj = rc.types.find(r => r.id === selectedRiceTypeId && r.available);
-                    if (!rObj) return;
+                    if (!rObj || (selectedRicePortion !== "full" && selectedRicePortion !== "half")) {
+                        showToast(isEn() ? "Please choose the rice type and the meal size" : "يرجى اختيار نوع الأرز وحجم الوجبة");
+                        return;
+                    }
                     const price = selectedRicePortion === "full" ? rc.fullPrice : rc.halfPrice;
                     const portionLabel = selectedRicePortion === "full"
                         ? (isEn() ? EN_DICTIONARY.fullMeal : "وجبة كاملة")
                         : (isEn() ? EN_DICTIONARY.halfMeal : "نص وجبة");
                     addToCart(`rice:${rObj.id}:${selectedRicePortion}`, `${trRiceType(rObj.name)} (${portionLabel})`, price, selectedRiceQty);
+                    selectedRiceTypeId = null;
+                    selectedRicePortion = null;
                     selectedRiceQty = 1;
                     renderMenuContent();
                     return;
@@ -7515,13 +8307,21 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     const sz = menuState.tawasiConfig.sizes.find(s => s.id === selectedTawasiSizeId);
                     const opt = sz?.options.find(o => o.id === selectedTawasiOptionId && o.available);
                     const availChicken = (menuState.tawasiConfig.chickenTypes || []).filter(c => c.available);
-                    const ct = availChicken.find(c => c.id === selectedTawasiChickenTypeId) || availChicken[0];
-                    if (!sz || !opt || !ct) return;
+                    const ct = availChicken.find(c => c.id === selectedTawasiChickenTypeId);
+                    if (!sz || !opt || !ct || !selectedTawasiRice) {
+                        showToast(isEn() ? "Please choose the size, rice, chicken type and quantity" : "يرجى اختيار الحجم ونوع الأرز ونوع الدجاج والكمية");
+                        return;
+                    }
                     const finalPrice = getTawasiOptionPrice(sz.id, opt, ct);
                     const cartLabel = isEn()
                         ? `${EN_DICTIONARY.tawasiOrderPrefix} ${trSadirSize(sz.name)} • ${trRiceType(selectedTawasiRice)} Rice • ${trChickenType(ct.name)} (${trSadirOption(opt.label)})`
                         : `توصية ${sz.name} • أرز ${selectedTawasiRice} • ${ct.name} (${opt.label})`;
                     addToCart(`tawasi:${sz.id}:${opt.id}:${ct.id}:${selectedTawasiRice}`, cartLabel, finalPrice, 1);
+                    selectedTawasiSizeId = null;
+                    selectedTawasiOptionId = null;
+                    selectedTawasiChickenTypeId = null;
+                    selectedTawasiRice = null;
+                    renderMenuContent();
                     return;
                 }
 
@@ -7542,6 +8342,57 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                 const addNewBtn = target.closest("[data-open-prod-add]");
                 if (addNewBtn) {
                     openProductEditor(addNewBtn.getAttribute("data-open-prod-add"), null);
+                    return;
+                }
+
+                const openVarBtn = target.closest("[data-open-variants]");
+                if (openVarBtn) {
+                    const [vcId, viId] = openVarBtn.getAttribute("data-open-variants").split("|");
+                    openVariantsModal(vcId, viId);
+                    return;
+                }
+
+                const varDeltaBtn = target.closest("[data-variant-delta]");
+                if (varDeltaBtn && variantsCtx) {
+                    const [vid, vdelta] = varDeltaBtn.getAttribute("data-variant-delta").split("|");
+                    const cur = variantsCtx.qtys[vid] || 0;
+                    variantsCtx.qtys[vid] = Math.max(0, Math.min(30, cur + Number(vdelta)));
+                    renderVariantsModal();
+                    return;
+                }
+
+                if (target.closest("#btnConfirmVariants")) {
+                    confirmVariants();
+                    return;
+                }
+
+                const toggleItemHiddenBtn = target.closest("[data-toggle-item-hidden]");
+                if (toggleItemHiddenBtn) {
+                    const [hcId, hiId] = toggleItemHiddenBtn.getAttribute("data-toggle-item-hidden").split("|");
+                    const hItem = getCategoryItemsList(menuState.categories.find(c => c.id === hcId)).find(i => i.id === hiId);
+                    if (hItem) {
+                        if (hItem.hidden) delete hItem.hidden; else hItem.hidden = true;
+                        persistLocalMenu(true);
+                        renderAll();
+                        if (!document.getElementById("adminPanelModal").classList.contains("hidden")) renderAdminTabBody();
+                        if (currentAdminRole === "availability") await saveMenuToFirebase(true);
+                    }
+                    return;
+                }
+
+                const toggleVariantBtn = target.closest("[data-toggle-variant]");
+                if (toggleVariantBtn) {
+                    const [vkind, vcId2, viId2, vvId] = toggleVariantBtn.getAttribute("data-toggle-variant").split("|");
+                    const vItem = getCategoryItemsList(menuState.categories.find(c => c.id === vcId2)).find(i => i.id === viId2);
+                    const vv = vItem && itemVariants(vItem).find(x => x.id === vvId);
+                    if (vv) {
+                        if (vkind === "avail") vv.available = vv.available === false;
+                        else if (vv.hidden) delete vv.hidden; else vv.hidden = true;
+                        persistLocalMenu(true);
+                        renderAll();
+                        if (!document.getElementById("adminPanelModal").classList.contains("hidden")) renderAdminTabBody();
+                        if (currentAdminRole === "availability") await saveMenuToFirebase(true);
+                    }
                     return;
                 }
 
@@ -7738,6 +8589,151 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                 if (target.closest("#btnDeleteOrdersPeriod")) { await deleteAdminOrders("period"); return; }
                 if (target.closest("#btnDeleteOrdersAll")) { await deleteAdminOrders("all"); return; }
 
+                const trResetBtn = target.closest("[data-tr-reset]");
+                if (trResetBtn) {
+                    if (currentAdminRole !== "full") return;
+                    setTranslationOverride(trResetBtn.getAttribute("data-tr-reset"), "");
+                    refreshAdminTrList();
+                    showToast("تمت استعادة الترجمة التلقائية — اضغط «حفظ التعديلات» لنشرها");
+                    return;
+                }
+
+                if (target.closest("#btnTrMore")) {
+                    adminTrLimit += 40;
+                    refreshAdminTrList();
+                    return;
+                }
+
+                if (target.closest("#btnTrAdd")) {
+                    if (currentAdminRole !== "full") return;
+                    const tAr = sanitizeTextField(document.getElementById("adminTrNewAr")?.value, 200);
+                    const tEn = sanitizeTextField(document.getElementById("adminTrNewEn")?.value, 200);
+                    if (!tAr || !/[\u0600-\u06FF]/.test(tAr)) { showToast("اكتب النص العربي أولاً"); return; }
+                    if (!tEn) { showToast("اكتب الترجمة الإنجليزية"); return; }
+                    const rst = getRsMutable();
+                    if (!Array.isArray(rst.translationOverrides)) rst.translationOverrides = [];
+                    const ex = rst.translationOverrides.find(x => String(x.ar).trim() === tAr);
+                    if (ex) ex.en = tEn; else if (rst.translationOverrides.length < 500) rst.translationOverrides.push({ ar: tAr, en: tEn });
+                    persistLocalMenu(true);
+                    renderAll();
+                    renderAdminTabBody();
+                    showToast("تمت إضافة الترجمة — اضغط «حفظ التعديلات» لنشرها");
+                    return;
+                }
+
+                if (target.closest("#btnTrResetAll")) {
+                    if (currentAdminRole !== "full") return;
+                    if (window.confirm("حذف كل تعديلات الترجمة واستعادة الترجمة التلقائية؟")) {
+                        getRsMutable().translationOverrides = [];
+                        persistLocalMenu(true);
+                        renderAll();
+                        renderAdminTabBody();
+                        showToast("تمت استعادة الترجمة التلقائية — اضغط «حفظ التعديلات» لنشر التغيير");
+                    }
+                    return;
+                }
+
+                const phBtn = target.closest("[data-insert-ph]");
+                if (phBtn) {
+                    const ta = document.getElementById(adminTplLastFocus) || document.getElementById("adminOrderTplAr");
+                    if (ta) {
+                        const tok = "{" + phBtn.getAttribute("data-insert-ph") + "}";
+                        const st = typeof ta.selectionStart === "number" ? ta.selectionStart : ta.value.length;
+                        const en2 = typeof ta.selectionEnd === "number" ? ta.selectionEnd : st;
+                        ta.value = ta.value.slice(0, st) + tok + ta.value.slice(en2);
+                        ta.focus();
+                        ta.selectionStart = ta.selectionEnd = st + tok.length;
+                        ta.dispatchEvent(new Event("input", { bubbles: true }));
+                        ta.dispatchEvent(new Event("change", { bubbles: true }));
+                    }
+                    return;
+                }
+
+                const resetTplBtn = target.closest("[data-reset-order-tpl]");
+                if (resetTplBtn) {
+                    if (currentAdminRole !== "full") return;
+                    const tl = resetTplBtn.getAttribute("data-reset-order-tpl");
+                    delete getRsMutable()[tl === "en" ? "orderTemplateEn" : "orderTemplateAr"];
+                    persistLocalMenu(true);
+                    renderAdminTabBody();
+                    showToast("تمت استعادة النموذج الافتراضي — اضغط «حفظ التعديلات» لنشره");
+                    return;
+                }
+
+                const resetDmsgBtn = target.closest("[data-reset-dmsg]");
+                if (resetDmsgBtn) {
+                    if (currentAdminRole !== "full") return;
+                    delete getDmMutable().texts[resetDmsgBtn.getAttribute("data-reset-dmsg")];
+                    persistLocalMenu(true);
+                    renderAll();
+                    renderAdminTabBody();
+                    showToast("تمت استعادة الرسالة الافتراضية — اضغط «حفظ التعديلات» لنشرها");
+                    return;
+                }
+
+                if (target.closest("#btnResetAllDmsg")) {
+                    if (currentAdminRole !== "full") return;
+                    getDmMutable().texts = {};
+                    persistLocalMenu(true);
+                    renderAll();
+                    renderAdminTabBody();
+                    showToast("تمت استعادة كل رسائل التوصيل الافتراضية — اضغط «حفظ التعديلات» لنشرها");
+                    return;
+                }
+
+                if (target.closest("#btnAddDmsgExtra")) {
+                    if (currentAdminRole !== "full") return;
+                    const xar = sanitizeTextField(document.getElementById("adminDmsgExtraAr")?.value, 200);
+                    const xen = sanitizeTextField(document.getElementById("adminDmsgExtraEn")?.value, 200);
+                    if (!xar) { showToast("اكتب الجملة بالعربية أولاً"); return; }
+                    getDmMutable().extras.push({ id: "x_" + Date.now(), ar: xar, en: xen, on: true });
+                    persistLocalMenu(true);
+                    renderAll();
+                    renderAdminTabBody();
+                    showToast("تمت إضافة الجملة — اضغط «حفظ التعديلات» لنشرها");
+                    return;
+                }
+
+                const extraToggleBtn = target.closest("[data-dmsg-extra-toggle]");
+                if (extraToggleBtn) {
+                    if (currentAdminRole !== "full") return;
+                    const xr = getDmMutable().extras.find(x => x.id === extraToggleBtn.getAttribute("data-dmsg-extra-toggle"));
+                    if (xr) {
+                        xr.on = xr.on === false;
+                        persistLocalMenu(true);
+                        renderAll();
+                        renderAdminTabBody();
+                    }
+                    return;
+                }
+
+                const extraDelBtn = target.closest("[data-dmsg-extra-del]");
+                if (extraDelBtn) {
+                    if (currentAdminRole !== "full") return;
+                    const xid = extraDelBtn.getAttribute("data-dmsg-extra-del");
+                    if (window.confirm("حذف هذه الجملة؟")) {
+                        const dmd = getDmMutable();
+                        dmd.extras = dmd.extras.filter(x => x.id !== xid);
+                        persistLocalMenu(true);
+                        renderAll();
+                        renderAdminTabBody();
+                        showToast("تم حذف الجملة — اضغط «حفظ التعديلات» لنشر التغيير");
+                    }
+                    return;
+                }
+
+                if (target.closest("#btnGenTables")) {
+                    if (currentAdminRole !== "full") return;
+                    const n = parseInt(document.getElementById("adminDineInCount")?.value, 10);
+                    if (isNaN(n) || n < 1 || n > 100) { showToast("اكتب عدد طاولات بين 1 و100"); return; }
+                    getRsMutable().dineInTables = Array.from({ length: n }, (_, i) => String(i + 1));
+                    persistLocalMenu(true);
+                    renderAll();
+                    renderAdminTabBody();
+                    showToast(`تم توليد ${n} طاولة — اضغط «حفظ التعديلات» لنشرها`);
+                    return;
+                }
+
                 if (target.closest("#btnAddZone")) {
                     if (currentAdminRole !== "full") return;
                     const zName = sanitizeTextField(document.getElementById("adminNewZoneName")?.value, 80);
@@ -7856,7 +8852,6 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     if (!Array.isArray(menuState.riceConfig.types)) menuState.riceConfig.types = [];
                     const newRiceId = "rice_" + Date.now();
                     menuState.riceConfig.types.push({ id: newRiceId, name: riceName, available: true });
-                    selectedRiceTypeId = newRiceId;
                     syncRiceTypesToTawasi();
                     persistLocalMenu(true);
                     ensureValidBuilderSelections();
@@ -7957,7 +8952,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                             (sz.options || []).forEach(opt => { priceMap[`${sz.id}:${opt.id}`] = Number(opt.price) || 0; });
                         });
                         menuState.tawasiConfig.chickenTypes.push({ id: newChickenId, name, options: priceMap, available: true });
-                        selectedTawasiChickenTypeId = newChickenId;
+                        adminPricingChickenId = newChickenId;
                         persistLocalMenu(true);
                         ensureValidBuilderSelections();
                         renderAll();
@@ -8011,7 +9006,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                         if (!Array.isArray(sz.options)) sz.options = [];
                         const newOpt = { id: "tw_" + Date.now(), label, price: Number(price.toFixed(2)), available: true };
                         sz.options.push(newOpt);
-                        const activePricingId = document.getElementById("adminTwPricingChickenSelect")?.value || selectedTawasiChickenTypeId;
+                        const activePricingId = document.getElementById("adminTwPricingChickenSelect")?.value || adminPricingChickenId;
                         const targetCt = (menuState.tawasiConfig.chickenTypes || []).find(c => c.id === activePricingId);
                         if (targetCt) setTawasiOptionPriceForChicken(targetCt, sz.id, newOpt.id, price);
                         syncTawasiOptionToItem(sz, newOpt);
@@ -8107,6 +9102,56 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                         renderAdminTabBody();
                         showToast(`تم نقل «${moved.name}» إلى الترتيب #${targetIdx + 1}`);
                     }
+                } else if (t.id === "adminTrFilter") {
+                    adminTrFilter = t.value;
+                    adminTrLimit = 40;
+                    refreshAdminTrList();
+                } else if (t.hasAttribute("data-tr-ar")) {
+                    if (currentAdminRole !== "full") return;
+                    setTranslationOverride(t.getAttribute("data-tr-ar"), t.value);
+                    refreshAdminTrList();
+                    showToast("تم حفظ الترجمة — اضغط «حفظ التعديلات» لنشرها");
+                } else if (t.hasAttribute("data-order-tpl")) {
+                    if (currentAdminRole !== "full") return;
+                    const tl = t.getAttribute("data-order-tpl");
+                    const rst = getRsMutable();
+                    const field = tl === "en" ? "orderTemplateEn" : "orderTemplateAr";
+                    const def = tl === "en" ? ORDER_TEMPLATE_DEFAULT_EN : ORDER_TEMPLATE_DEFAULT_AR;
+                    const val = String(t.value).replace(/\r/g, "").slice(0, 3000);
+                    if (!val.trim() || val === def) delete rst[field]; else rst[field] = val;
+                    persistLocalMenu(true);
+                    if (!val.trim()) renderAdminTabBody();
+                    showToast("تم تحديث نموذج الرسالة — اضغط «حفظ التعديلات» لنشره");
+                } else if (t.hasAttribute("data-dmsg-show")) {
+                    if (currentAdminRole !== "full") return;
+                    getDmMutable().show = t.value === "true";
+                    persistLocalMenu(true);
+                    renderAll();
+                    showToast("تم تحديث الإعداد — اضغط «حفظ التعديلات» لنشره");
+                } else if (t.hasAttribute("data-dmsg")) {
+                    if (currentAdminRole !== "full") return;
+                    const [dl, dk] = t.getAttribute("data-dmsg").split("|");
+                    const dmx = getDmMutable();
+                    const def = getDeliveryMsgDefault(dk, dl === "en");
+                    const val = String(t.value).slice(0, 400).trim();
+                    if (!dmx.texts[dk]) dmx.texts[dk] = {};
+                    if (val === def) delete dmx.texts[dk][dl]; else dmx.texts[dk][dl] = val;
+                    if (!Object.keys(dmx.texts[dk]).length) delete dmx.texts[dk];
+                    persistLocalMenu(true);
+                    renderAll();
+                    showToast(val ? "تم تحديث الرسالة — اضغط «حفظ التعديلات» لنشرها" : "تم إلغاء هذه الرسالة — اضغط «حفظ التعديلات» لنشر التغيير");
+                } else if (t.hasAttribute("data-dmsg-extra-field")) {
+                    if (currentAdminRole !== "full") return;
+                    const [xl, xid] = t.getAttribute("data-dmsg-extra-field").split("|");
+                    const xr = getDmMutable().extras.find(x => x.id === xid);
+                    if (xr) {
+                        const val = sanitizeTextField(t.value, 200);
+                        if (xl === "ar" && !val) { showToast("النص العربي لا يمكن أن يكون فارغاً"); renderAdminTabBody(); return; }
+                        xr[xl] = val;
+                        persistLocalMenu(true);
+                        renderAll();
+                        showToast("تم تحديث الجملة — اضغط «حفظ التعديلات» لنشر التغيير");
+                    }
                 } else if (t.id === "adminShareImgFile") {
                     const imgFile = t.files && t.files[0];
                     if (!imgFile) return;
@@ -8133,6 +9178,13 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     adminOrdersData = null;
                     adminOrdersError = "";
                     loadAdminOrders();
+                } else if (t.id === "adminDineInTables") {
+                    if (currentAdminRole !== "full") return;
+                    getRsMutable().dineInTables = Array.from(new Set(String(t.value).split(/[\n,،]+/).map(x => sanitizeTextField(x, 20)).filter(Boolean))).slice(0, 100);
+                    persistLocalMenu(true);
+                    renderAll();
+                    renderAdminTabBody();
+                    showToast("تم تحديث الطاولات — اضغط «حفظ التعديلات» لنشرها");
                 } else if (t.hasAttribute("data-ops-field")) {
                     if (currentAdminRole !== "full") return;
                     const f = t.getAttribute("data-ops-field");
@@ -8144,6 +9196,10 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                         rso.manualClosed = t.value === "true";
                     } else if (f === "blockOrdersWhenClosed") {
                         rso.blockOrdersWhenClosed = t.value === "true";
+                    } else if (f === "dineInEnabled") {
+                        rso.dineInEnabled = t.value === "true";
+                    } else if (f === "dineInAllowCustom") {
+                        rso.dineInAllowCustom = t.value === "true";
                     } else if (f === "deliveryMode") {
                         rso.deliveryMode = t.value === "distance" ? "distance" : "zones";
                     } else if (f === "restaurantLat" || f === "restaurantLng") {
@@ -8268,7 +9324,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                         renderMenuContent();
                     }
                 } else if (t.id === "adminTwPricingChickenSelect") {
-                    selectedTawasiChickenTypeId = t.value;
+                    adminPricingChickenId = t.value;
                     persistLocalMenu(true);
                     renderMenuContent();
                     renderAdminTabBody();
@@ -8287,7 +9343,7 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     if (opt) {
                         const newPrice = parseFloat(t.value);
                         if (!isNaN(newPrice) && newPrice >= 0) {
-                            const activePricingId = document.getElementById("adminTwPricingChickenSelect")?.value || selectedTawasiChickenTypeId;
+                            const activePricingId = document.getElementById("adminTwPricingChickenSelect")?.value || adminPricingChickenId;
                             const targetCt = (menuState.tawasiConfig.chickenTypes || []).find(c => c.id === activePricingId);
                             if (targetCt) setTawasiOptionPriceForChicken(targetCt, sz.id, opt.id, newPrice);
                             else opt.price = Number(newPrice.toFixed(2));
