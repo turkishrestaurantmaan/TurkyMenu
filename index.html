@@ -402,6 +402,13 @@
             color: #FFFDF9;
         }
 
+        .table-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .table-chip {
+            padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+            border: 1px solid var(--gold); background: #FFFDF9; color: var(--maroon-dark);
+        }
+        .table-chip:hover, .table-chip:focus-visible { background: #FBF1D3; outline: none; }
+
         .info-chip-link {
             display: block;
             text-decoration: none;
@@ -1699,9 +1706,14 @@
                 </label>
 
                 <div id="dineInSection" class="form-group hidden">
-                    <label class="form-label" for="custTableSelect" id="custTableLabel">رقم الطاولة <span class="req-star">*</span></label>
-                    <select id="custTableSelect" class="form-control"></select>
-                    <input type="text" id="custTable" class="form-control hidden" maxlength="40" style="margin-top:6px;" placeholder="اكتب رقم الطاولة" autocomplete="off">
+                    <div id="sectionGroup" class="hidden" style="margin-bottom:10px;">
+                        <label class="form-label" id="custSectionLabel">الجناح</label>
+                        <div id="sectionPills" class="choice-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));"></div>
+                    </div>
+                    <label class="form-label" for="custTable" id="custTableLabel">رقم الطاولة <span class="req-star">*</span></label>
+                    <input type="text" id="custTable" class="form-control" maxlength="40" autocomplete="off" inputmode="numeric" placeholder="اكتب رقم الطاولة">
+                    <div id="tableSuggest" class="table-suggest hidden"></div>
+                    <div id="tableStatus" style="font-size:0.78rem;font-weight:800;margin-top:5px;min-height:1em;"></div>
                 </div>
 
                 <div id="deliveryAddressSection" style="display:flex;flex-direction:column;gap:10px;">
@@ -1781,6 +1793,7 @@
                     <button type="button" class="admin-tab-btn" data-admin-tab="tawasi">إدارة التواصي</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="addons">إدارة الإضافات</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="ops">الدوام والتوصيل</button>
+                    <button type="button" class="admin-tab-btn" data-admin-tab="dinein">الطلب داخل المطعم</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="orders">الطلبات والتقارير</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="messages">الرسائل والنماذج</button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="translations">الترجمة الإنجليزية</button>
@@ -3805,7 +3818,15 @@
                 "حليب": "Milk", "شاي": "Tea", "قهوة": "Coffee", "لبن": "Laban"
             };
             Object.keys(words).forEach(k => { if (!(k in AUTO_WORD_MAP)) AUTO_WORD_MAP[k] = words[k]; });
-            [["سفن أب", "7UP"], ["سفن اب", "7UP"], ["كوكا كولا", "Coca-Cola"], ["كوكاكولا", "Coca-Cola"], ["ريد بول", "Red Bull"]]
+            const seatWords = {
+                "جناح": "Wing", "أجنحة": "Wings", "العائلات": "Families", "عائلات": "Families", "العائلة": "Family", "عائلي": "Family",
+                "الصالة": "Hall", "صالة": "Hall", "الرئيسية": "Main", "رئيسية": "Main", "الخارجية": "Outdoor", "خارجية": "Outdoor",
+                "الخارجي": "Outdoor", "الشرفة": "Terrace", "شرفة": "Terrace", "الحديقة": "Garden", "حديقة": "Garden", "الطابق": "Floor",
+                "العلوي": "Upper", "السفلي": "Lower", "الأرضي": "Ground", "الاول": "First", "الأول": "First", "الثاني": "Second",
+                "الشباب": "Youth", "الرجال": "Men", "النساء": "Women", "المميزة": "VIP", "المميز": "VIP"
+            };
+            Object.keys(seatWords).forEach(k => { if (!(k in AUTO_WORD_MAP)) AUTO_WORD_MAP[k] = seatWords[k]; });
+            [["جناح العائلات", "Family Section"], ["الصالة الرئيسية", "Main Hall"], ["الصالة الخارجية", "Outdoor Area"], ["الطابق العلوي", "Upper Floor"], ["الطابق الأرضي", "Ground Floor"], ["سفن أب", "7UP"], ["سفن اب", "7UP"], ["كوكا كولا", "Coca-Cola"], ["كوكاكولا", "Coca-Cola"], ["ريد بول", "Red Bull"]]
                 .reverse().forEach(p => AUTO_PHRASE_MAP.unshift(p));
         })();
 
@@ -4938,7 +4959,8 @@
                 allowUnlistedZone: rs.allowUnlistedZone !== false,
                 dineInEnabled: rs.dineInEnabled !== false,
                 dineInAllowCustom: rs.dineInAllowCustom !== false,
-                dineInTables: (Array.isArray(rs.dineInTables) ? rs.dineInTables : []).map(x => String(x).trim()).filter(Boolean).slice(0, 100),
+                dineInSections: normalizeDineInSections(rs),
+                requiredFields: normalizeRequiredFields(rs),
                 deliveryMode: rs.deliveryMode === "distance" ? "distance" : "zones",
                 restaurantLat: (Number.isFinite(Number(rs.restaurantLat)) && rs.restaurantLat !== null && rs.restaurantLat !== "") ? Number(rs.restaurantLat) : DEFAULT_RESTAURANT_LAT,
                 restaurantLng: (Number.isFinite(Number(rs.restaurantLng)) && rs.restaurantLng !== null && rs.restaurantLng !== "") ? Number(rs.restaurantLng) : DEFAULT_RESTAURANT_LNG,
@@ -5056,42 +5078,179 @@
             };
         }
 
+        let selectedSectionId = null;
+        let tableSuggestOpen = false;
+
+        function parseTablesText(text) {
+            return Array.from(new Set(String(text || "").split(/[\n,،]+/).map(x => sanitizeTextField(normalizeDigits(x), 20)).filter(Boolean))).slice(0, 300);
+        }
+
+        function getSectionsMutable() {
+            const rs = getRsMutable();
+            if (!Array.isArray(rs.dineInSections)) {
+                rs.dineInSections = getOpsSettings().dineInSections.map(x => ({ id: x.id, name: x.name, tables: [...x.tables] }));
+                delete rs.dineInTables;
+            }
+            return rs.dineInSections;
+        }
+
+        function normalizeDigits(str) {
+            return String(str || "")
+                .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+                .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+        }
+
+        function normalizeDineInSections(rs) {
+            const clean = arr => Array.from(new Set((Array.isArray(arr) ? arr : []).map(x => String(x).trim()).filter(Boolean))).slice(0, 300);
+            if (Array.isArray(rs.dineInSections)) {
+                return rs.dineInSections.filter(sec => sec && sec.id)
+                    .map(sec => ({ id: String(sec.id), name: String(sec.name || "").trim(), tables: clean(sec.tables) })).slice(0, 12);
+            }
+            const legacy = clean(rs.dineInTables);
+            return legacy.length ? [{ id: "s_main", name: "الصالة", tables: legacy }] : [];
+        }
+
+        function normalizeRequiredFields(rs) {
+            const rf = rs.requiredFields || {};
+            const g = (t, f) => !(rf[t] && rf[t][f] === false);
+            return {
+                dinein: { name: g("dinein", "name"), phone: g("dinein", "phone"), table: g("dinein", "table") },
+                pickup: { name: g("pickup", "name"), phone: g("pickup", "phone") },
+                delivery: { name: g("delivery", "name"), phone: g("delivery", "phone") }
+            };
+        }
+
+        function currentTypeKey() { return orderType === "dinein" ? "dinein" : (orderType === "pickup" ? "pickup" : "delivery"); }
+        function sectionDisplayName(sec, en) { return en ? (getTranslationOverride(sec.name) || autoTranslateArToEn(sec.name)) : sec.name; }
+        function tableDisplay(label, en) { return /^\d+$/.test(label) ? (en ? `Table ${label}` : `طاولة ${label}`) : label; }
+        function optionalTag(en) { return `<span style="font-weight:700;color:var(--muted);font-size:0.74rem;">(${en ? "optional" : "اختياري"})</span>`; }
+
+        function dineInPool(ops) {
+            const secs = ops.dineInSections;
+            if (!secs.length) return { sec: null, tables: [], needSection: false };
+            if (secs.length === 1) return { sec: secs[0], tables: secs[0].tables, needSection: false };
+            const sec = secs.find(x => x.id === selectedSectionId) || null;
+            return { sec, tables: sec ? sec.tables : [], needSection: true };
+        }
+
+        function matchTable(tables, text) {
+            const q = normalizeDigits(text).trim().toLowerCase();
+            if (!q) return null;
+            return tables.find(t => normalizeDigits(t).toLowerCase() === q) || null;
+        }
+
+        function suggestTables(tables, text) {
+            const q = normalizeDigits(text).trim().toLowerCase();
+            if (!q) return tables.slice(0, 6);
+            const norm = t => normalizeDigits(t).toLowerCase();
+            const starts = tables.filter(t => norm(t).startsWith(q));
+            const incl = tables.filter(t => !norm(t).startsWith(q) && norm(t).includes(q));
+            return [...starts, ...incl].slice(0, 6);
+        }
+
         function getSelectedTable() {
-            const sel = document.getElementById("custTableSelect");
             const inp = document.getElementById("custTable");
-            if (!sel || !inp) return "";
-            const useInput = sel.classList.contains("hidden") || sel.value === "__custom";
-            return sanitizeTextField(useInput ? inp.value : sel.value, 40);
+            if (!inp) return "";
+            const raw = sanitizeTextField(normalizeDigits(inp.value), 40);
+            const pool = dineInPool(getOpsSettings());
+            return matchTable(pool.tables, raw) || raw;
+        }
+
+        function getSelectedSectionName(ops) {
+            const pool = dineInPool(ops);
+            return (pool.needSection && pool.sec) ? pool.sec.name : "";
+        }
+
+        function validateDineIn(ops) {
+            const en = isEn();
+            const rule = ops.requiredFields.dinein;
+            const pool = dineInPool(ops);
+            const table = getSelectedTable();
+            if (pool.needSection && !pool.sec && (rule.table || table)) {
+                return { ok: false, field: "section", msg: en ? "Please choose your section" : "يرجى اختيار الجناح" };
+            }
+            if (!table && rule.table) {
+                return { ok: false, field: "table", msg: en ? "Please type or choose your table number" : "يرجى كتابة رقم الطاولة أو اختياره" };
+            }
+            if (table && pool.tables.length && !ops.dineInAllowCustom && !matchTable(pool.tables, table)) {
+                return { ok: false, field: "table", msg: en ? "Please pick a table number from the suggestions" : "يرجى اختيار رقم طاولة من الاقتراحات" };
+            }
+            return { ok: true, table, section: getSelectedSectionName(ops) };
+        }
+
+        function renderTableSuggestions() {
+            const box = document.getElementById("tableSuggest");
+            const inp = document.getElementById("custTable");
+            const st = document.getElementById("tableStatus");
+            if (!box || !inp || !st) return;
+            const ops = getOpsSettings();
+            const en = isEn();
+            const pool = dineInPool(ops);
+            const val = inp.value;
+            const ready = pool.tables.length && (!pool.needSection || pool.sec);
+            const exact = ready ? matchTable(pool.tables, val) : null;
+            const sugg = ready ? suggestTables(pool.tables, val) : [];
+            const showChips = tableSuggestOpen && sugg.length && !(exact && sugg.length === 1 && sugg[0] === exact);
+            box.classList.toggle("hidden", !showChips);
+            box.innerHTML = showChips
+                ? sugg.map(t => `<button type="button" class="table-chip" data-table-pick="${escapeHtml(t)}">${escapeHtml(tableDisplay(t, en))}</button>`).join("")
+                : "";
+            let text = "", color = "var(--muted)";
+            if (pool.needSection && !pool.sec) {
+                text = en ? "Choose the section first" : "اختر الجناح أولاً";
+            } else if (!val.trim() || !pool.tables.length) {
+                text = "";
+            } else if (exact) {
+                text = `✓ ${tableDisplay(exact, en)}${pool.needSection && pool.sec ? " — " + sectionDisplayName(pool.sec, en) : ""}`;
+                color = "#166534";
+            } else if (!ops.dineInAllowCustom) {
+                text = en ? "Pick a table number from the suggestions" : "اختر رقماً من الاقتراحات";
+                color = "#991B1B";
+            } else {
+                text = en ? "Not in the list — it will be sent as typed" : "رقم غير موجود في القائمة — سيُرسل كما كتبته";
+            }
+            st.textContent = text;
+            st.style.color = color;
         }
 
         function renderTableField(ops) {
             const en = isEn();
-            const sel = document.getElementById("custTableSelect");
+            const grp = document.getElementById("sectionGroup");
+            const pills = document.getElementById("sectionPills");
             const inp = document.getElementById("custTable");
             const lbl = document.getElementById("custTableLabel");
-            if (!sel || !inp) return;
-            if (lbl) lbl.innerHTML = `${en ? "Table number" : "رقم الطاولة"} <span class="req-star">*</span>`;
-            const tables = ops.dineInTables;
-            if (!tables.length) {
-                sel.classList.add("hidden");
-                inp.classList.remove("hidden");
-                inp.style.marginTop = "0";
-                inp.placeholder = en ? "Enter your table number" : "اكتب رقم طاولتك";
-                return;
+            if (!inp) return;
+            const secs = ops.dineInSections;
+            if (selectedSectionId && !secs.some(x => x.id === selectedSectionId)) selectedSectionId = null;
+            const tableReq = ops.requiredFields.dinein.table;
+            if (lbl) lbl.innerHTML = `${en ? "Table number" : "رقم الطاولة"} ${tableReq ? '<span class="req-star">*</span>' : optionalTag(en)}`;
+            if (grp && pills) {
+                const showSec = secs.length > 1;
+                grp.classList.toggle("hidden", !showSec);
+                if (showSec) {
+                    const sig = JSON.stringify([secs.map(x => [x.id, x.name]), en, selectedSectionId]);
+                    if (pills.dataset.sig !== sig) {
+                        pills.innerHTML = secs.map(x => `<button type="button" class="choice-pill ${x.id === selectedSectionId ? "selected" : ""}" data-pick-section="${escapeHtml(x.id)}">${escapeHtml(sectionDisplayName(x, en))}</button>`).join("");
+                        pills.dataset.sig = sig;
+                    }
+                    const sl = document.getElementById("custSectionLabel");
+                    if (sl) sl.innerHTML = `${en ? "Section" : "الجناح"} ${tableReq ? '<span class="req-star">*</span>' : optionalTag(en)}`;
+                }
             }
-            sel.classList.remove("hidden");
-            const sig = JSON.stringify([tables, en, ops.dineInAllowCustom]);
-            if (sel.dataset.sig !== sig) {
-                const prev = sel.value;
-                sel.innerHTML = `<option value="">${en ? "Select your table" : "اختر طاولتك"}</option>` +
-                    tables.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(/^\d+$/.test(t) ? (en ? `Table ${t}` : `طاولة ${t}`) : t)}</option>`).join("") +
-                    (ops.dineInAllowCustom ? `<option value="__custom">${en ? "Type another number…" : "كتابة رقم آخر…"}</option>` : "");
-                sel.dataset.sig = sig;
-                if (tables.includes(prev) || (prev === "__custom" && ops.dineInAllowCustom)) sel.value = prev;
-            }
-            inp.style.marginTop = "6px";
-            inp.placeholder = en ? "Type the table number" : "اكتب رقم الطاولة";
-            inp.classList.toggle("hidden", sel.value !== "__custom");
+            const pool = dineInPool(ops);
+            inp.placeholder = en ? "Type your table number" : "اكتب رقم الطاولة";
+            inp.setAttribute("inputmode", (pool.tables.length && !pool.tables.every(t => /^\d+$/.test(t))) ? "text" : "numeric");
+            renderTableSuggestions();
+        }
+
+        function renderFieldLabels(ops) {
+            const en = isEn();
+            const rules = ops.requiredFields[currentTypeKey()];
+            const tag = req => req ? ' <span class="req-star">*</span>' : " " + optionalTag(en);
+            const nl = document.querySelector('label[for="custName"]');
+            const pl = document.querySelector('label[for="custPhone"]');
+            if (nl) nl.innerHTML = (en ? EN_DICTIONARY.fullNameLabel : "الاسم الكامل") + tag(rules.name);
+            if (pl) pl.innerHTML = (en ? EN_DICTIONARY.phoneLabel : "رقم الهاتف (يبدأ بـ 07)") + tag(rules.phone);
         }
 
         function renderCheckoutExtras(co) {
@@ -5105,6 +5264,7 @@
                 dineBtn.textContent = en ? EN_DICTIONARY.dineInOption : "🍽️ تناول داخل المطعم";
             }
             renderTableField(ops);
+            renderFieldLabels(ops);
 
             const sel = document.getElementById("custZone");
             const grp = document.getElementById("zoneGroup");
@@ -5186,6 +5346,7 @@
             try {
                 const cb = document.getElementById("custRemember");
                 if (cb && !cb.checked) { localStorage.removeItem(CUSTOMER_STORAGE_KEY); return; }
+                if (!name && !phone) return;
                 localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify({ name, phone }));
             } catch (_) {}
         }
@@ -5254,13 +5415,18 @@
         }
 
         function buildOrdersReport(orders) {
-            const r = { count: orders.length, sales: 0, itemsSold: 0, deliveryCount: 0, pickupCount: 0, dineInCount: 0, deliveryFees: 0, items: {}, days: {}, zones: {}, hours: {} };
+            const r = { count: orders.length, sales: 0, itemsSold: 0, deliveryCount: 0, pickupCount: 0, dineInCount: 0, sections: {}, deliveryFees: 0, items: {}, days: {}, zones: {}, hours: {} };
             orders.forEach(o => {
                 const total = Number(o.total) || 0;
                 r.sales += total;
                 const isDelivery = o.type === "delivery";
                 if (isDelivery) { r.deliveryCount++; r.deliveryFees += Number(o.deliveryFee) || 0; }
-                else if (o.type === "dinein") r.dineInCount++;
+                else if (o.type === "dinein") {
+                    r.dineInCount++;
+                    const sn = o.section || "بدون جناح";
+                    const se = r.sections[sn] || (r.sections[sn] = { count: 0, total: 0 });
+                    se.count++; se.total += total;
+                }
                 else r.pickupCount++;
 
                 const lines = Array.isArray(o.items) ? o.items : Object.values(o.items || {});
@@ -5288,6 +5454,7 @@
             r.avg = r.count ? r.sales / r.count : 0;
             r.topItems = Object.entries(r.items).map(([name, v]) => ({ name, ...v })).sort((x, y) => y.qty - x.qty || y.revenue - x.revenue);
             r.dayList = Object.entries(r.days).map(([day, v]) => ({ day, ...v })).sort((x, y) => y.day.localeCompare(x.day));
+            r.sectionList = Object.entries(r.sections).map(([name, v]) => ({ name, ...v })).sort((x, y) => y.count - x.count);
             r.zoneList = Object.entries(r.zones).map(([name, v]) => ({ name, ...v })).sort((x, y) => y.count - x.count);
             r.peakHours = Object.entries(r.hours).map(([h, c]) => ({ h: Number(h), c })).sort((x, y) => y.c - x.c).slice(0, 5);
             return r;
@@ -5361,6 +5528,8 @@ th { background: #f6efe0; }
 ${tbl(["#", "الصنف", "الكمية", "إيراد الصنف (د.أ)"], rep.topItems.slice(0, 25).map((it, i) => [i + 1, it.name, it.qty, f2(it.revenue)]))}
 <h2>الطلبات حسب اليوم</h2>
 ${tbl(["اليوم", "عدد الطلبات", "المبيعات (د.أ)"], rep.dayList.slice(0, 40).map(d => [d.day, d.count, f2(d.total)]))}
+${rep.sectionList.length ? `<h2>الطلبات داخل المطعم حسب الجناح</h2>
+${tbl(["الجناح", "عدد الطلبات", "المبيعات (د.أ)"], rep.sectionList.map(z => [z.name, z.count, f2(z.total)]))}` : ""}
 <h2>طلبات التوصيل حسب المنطقة</h2>
 ${tbl(["المنطقة", "عدد الطلبات", "المبيعات (د.أ)"], rep.zoneList.map(z => [z.name, z.count, f2(z.total)]))}
 <h2>ساعات الذروة</h2>
@@ -5571,6 +5740,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             "• نوع الطلب: {order_type}",
             "• الاسم الكامل: {name}",
             "• رقم الهاتف: {phone}",
+            "• الجناح: {section}",
             "• رقم الطاولة: {table}",
             "{delivery_details}",
             "------------------------",
@@ -5588,6 +5758,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             "• Order Type: {order_type}",
             "• Full Name: {name}",
             "• Phone Number: {phone}",
+            "• Section: {section}",
             "• Table: {table}",
             "{delivery_details}",
             "------------------------",
@@ -5605,6 +5776,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             { key: "order_type", desc: "نوع الطلب (توصيل أو استلام)" },
             { key: "name", desc: "اسم الزبون" },
             { key: "phone", desc: "رقم هاتف الزبون" },
+            { key: "section", desc: "اسم الجناح (عند وجود أكثر من جناح وتناول داخل المطعم)" },
             { key: "table", desc: "رقم الطاولة (عند التناول داخل المطعم فقط)" },
             { key: "date", desc: "تاريخ الطلب (توقيت عمّان)" },
             { key: "time", desc: "وقت الطلب (توقيت عمّان)" },
@@ -5706,6 +5878,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             const delivery = orderType === "delivery";
             const dineIn = orderType === "dinein";
             const tableVal = dineIn ? String(ctx.table || "") : "";
+            const sectionVal = dineIn ? String(ctx.section || "") : "";
             const orderTypeText = en
                 ? (delivery ? "Home Delivery" : (dineIn ? "Dine-in (at the restaurant)" : "Pickup from the Hall (Takeaway)"))
                 : (delivery ? "توصيل للمنزل" : (dineIn ? "تناول داخل المطعم" : "استلام من الصالة (سفري)"));
@@ -5748,6 +5921,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 order_type: orderTypeText,
                 name, phone,
                 table: tableVal,
+                section: sectionVal,
                 date: `${a.y}-${a.mo}-${a.d}`,
                 time: `${String(a.h).padStart(2, "0")}:${String(a.mi).padStart(2, "0")}`,
                 delivery_details: dl.join("\n"),
@@ -5764,12 +5938,17 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 notes: notes || ""
             };
             let tpl = (typeof ctx.tpl === "string" && ctx.tpl.trim()) ? ctx.tpl : getOrderTemplate(en, rs);
-            // نموذج مخصص قديم بلا {table}: نضيف سطر الطاولة تلقائياً حتى لا يضيع رقمها
-            if (dineIn && tableVal && !/\{table\}/.test(tpl)) {
-                const tl = tpl.split("\n");
-                const at = tl.findIndex(l => /\{order_type\}/.test(l));
-                tl.splice(at >= 0 ? at + 1 : 1, 0, en ? "• Table: {table}" : "• رقم الطاولة: {table}");
-                tpl = tl.join("\n");
+            // نموذج مخصص قديم بلا {section} أو {table}: نضيف السطر تلقائياً حتى لا يضيع الجناح أو رقم الطاولة
+            if (dineIn && (tableVal || sectionVal)) {
+                const extra = [];
+                if (sectionVal && !/\{section\}/.test(tpl)) extra.push(en ? "• Section: {section}" : "• الجناح: {section}");
+                if (tableVal && !/\{table\}/.test(tpl)) extra.push(en ? "• Table: {table}" : "• رقم الطاولة: {table}");
+                if (extra.length) {
+                    const tl = tpl.split("\n");
+                    const at = tl.findIndex(l => /\{order_type\}/.test(l));
+                    tl.splice(at >= 0 ? at + 1 : 1, 0, ...extra);
+                    tpl = tl.join("\n");
+                }
             }
             return renderOrderTemplate(tpl, vars);
         }
@@ -5832,6 +6011,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             chicken: { label: "نوع دجاج", group: "rice" },
             option: { label: "كمية دجاج", group: "rice" },
             zone: { label: "منطقة توصيل", group: "other" },
+            section: { label: "جناح", group: "other" },
             variant: { label: "نكهة", group: "item" },
             addonUnit: { label: "وحدة إضافة", group: "other" },
             manual: { label: "يدوي", group: "other" }
@@ -5864,6 +6044,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             });
             (tc.chickenTypes || []).forEach(c => add(c.name, "chicken", () => trChickenType(c.name)));
             getOpsSettings().deliveryZones.forEach(z => add(z.name, "zone", () => autoTranslateArToEn(z.name)));
+            getOpsSettings().dineInSections.forEach(sec => add(sec.name, "section", () => autoTranslateArToEn(sec.name)));
             const ov = (menuState.restaurantSettings && menuState.restaurantSettings.translationOverrides) || [];
             ov.forEach(e => { if (e && e.ar) add(e.ar, "manual", () => autoTranslateArToEn(e.ar)); });
             return out;
@@ -6642,14 +6823,17 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             const rawMapInput = sanitizeTextField(mapLinkEl.value, 300);
             const notes = sanitizeTextField(notesEl.value, 300);
 
-            if (!name) {
+            const opsNow = getOpsSettings();
+            const rules = opsNow.requiredFields[currentTypeKey()];
+
+            if (!name && rules.name) {
                 nameEl.classList.add("field-invalid");
                 nameEl.focus();
                 showToast(EN_DICTIONARY.missingNameToast());
                 return;
             }
 
-            if (!isValidJordanMobile07(normalizedPhone)) {
+            if ((rawPhone || rules.phone) && !isValidJordanMobile07(normalizedPhone)) {
                 phoneEl.classList.add("field-invalid");
                 phoneEl.focus();
                 showToast(EN_DICTIONARY.invalidPhoneToast());
@@ -6664,18 +6848,26 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             }
 
             let tableValue = "";
+            let sectionName = "";
             if (orderType === "dinein") {
-                if (!getOpsSettings().dineInEnabled) {
+                if (!opsNow.dineInEnabled) {
                     showToast(en ? "Dine-in orders are not available right now" : "خيار التناول داخل المطعم غير متاح حالياً");
                     return;
                 }
-                tableValue = getSelectedTable();
-                if (!tableValue) {
-                    const tf = document.getElementById("custTableSelect").classList.contains("hidden") ? document.getElementById("custTable") : document.getElementById("custTableSelect");
-                    if (tf) { tf.classList.add("field-invalid"); tf.focus(); }
-                    showToast(en ? "Please choose or type your table number" : "يرجى اختيار أو كتابة رقم الطاولة");
+                const dv = validateDineIn(opsNow);
+                if (!dv.ok) {
+                    if (dv.field === "section") {
+                        const g = document.getElementById("sectionGroup");
+                        if (g && typeof g.scrollIntoView === "function") g.scrollIntoView({ block: "center" });
+                    } else {
+                        const tf = document.getElementById("custTable");
+                        if (tf) { tf.classList.add("field-invalid"); tf.focus(); }
+                    }
+                    showToast(dv.msg);
                     return;
                 }
+                tableValue = dv.table;
+                sectionName = dv.section;
             }
 
             const totalAmt = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
@@ -6698,7 +6890,7 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             if (orderType === "delivery" && rawMapInput && /^https?:\/\//i.test(rawMapInput) && !isSafeMapsUrl(rawMapInput)) {
                 showToast(en ? "Ignored non-Google Maps link for safety" : "تم تجاهل رابط غير تابع لخرائط Google لأسباب أمنية");
             }
-            const messageText = buildOrderMessageText({ en, rs, orderType, name, phone: normalizedPhone, area, rawMapInput, notes, cart, totals, co, table: tableValue });
+            const messageText = buildOrderMessageText({ en, rs, orderType, name, phone: normalizedPhone, area, rawMapInput, notes, cart, totals, co, table: tableValue, section: sectionName });
 
             const waDigits = normalizeJordanPhone(rs.whatsappNumber || "962778460333");
             const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(messageText)}`;
@@ -6706,10 +6898,11 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
             logOrderToFirebase({
                 createdAt: Date.now(),
                 type: orderType === "delivery" ? "delivery" : (orderType === "dinein" ? "dinein" : "pickup"),
-                ...(orderType === "dinein" ? { table: tableValue.slice(0, 40) } : {}),
+                ...(orderType === "dinein" && tableValue ? { table: tableValue.slice(0, 40) } : {}),
+                ...(orderType === "dinein" && sectionName ? { section: sectionName.slice(0, 60) } : {}),
                 lang: en ? "en" : "ar",
-                name,
-                phone: normalizedPhone,
+                name: name || "—",
+                phone: normalizedPhone || "—",
                 zone: String(co.zoneLabel || "").slice(0, 100),
                 ...((co.distanceMode && co.dist && co.dist.known) ? { distanceKm: Number(co.dist.km.toFixed(1)) } : {}),
                 area: orderType === "delivery" ? area : "",
@@ -7198,6 +7391,80 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 return;
             }
 
+            if (activeAdminTab === "dinein") {
+                if (currentAdminRole !== "full") {
+                    container.innerHTML = `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">هذا القسم للمدير فقط.</span></div>`;
+                    return;
+                }
+                const ops = getOpsSettings();
+                const rf = ops.requiredFields;
+                const reqSel = (type, field) => `<select class="form-control" style="min-width:105px;" data-req-field="${type}|${field}">
+                        <option value="true" ${rf[type][field] ? "selected" : ""}>إجباري</option>
+                        <option value="false" ${!rf[type][field] ? "selected" : ""}>اختياري</option>
+                    </select>`;
+                const cell = (type, field) => (rf[type] && field in rf[type]) ? reqSel(type, field) : `<span style="color:var(--muted);">—</span>`;
+                const th = "padding:7px 8px;background:#F6EFE0;border:1px solid #E5D9B8;text-align:center;font-size:0.8rem;";
+                const td = "padding:6px 8px;border:1px solid #EEE6CC;text-align:center;";
+                const secRows = ops.dineInSections.length
+                    ? ops.dineInSections.map(sec => `
+                    <div class="admin-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <input type="text" class="form-control" style="max-width:230px;" placeholder="اسم الجناح" data-section-field="name|${escapeHtml(sec.id)}" value="${escapeHtml(sec.name)}" />
+                            <span style="font-size:0.8rem;font-weight:800;color:var(--muted);">${sec.tables.length} طاولة</span>
+                            <input type="number" min="1" max="300" class="form-control" style="max-width:90px;" placeholder="العدد" data-section-count="${escapeHtml(sec.id)}" />
+                            <button type="button" class="btn-sm-action btn-toggle-on" data-gen-section="${escapeHtml(sec.id)}">توليد من 1 إلى العدد</button>
+                            <button type="button" class="btn-sm-action btn-delete" data-delete-section="${escapeHtml(sec.id)}">حذف الجناح</button>
+                        </div>
+                        <textarea rows="3" class="form-control" data-section-tables="${escapeHtml(sec.id)}" placeholder="سطر لكل طاولة (أو افصل بفاصلة)">${escapeHtml(sec.tables.join("\n"))}</textarea>
+                    </div>`).join("")
+                    : `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">لا توجد أجنحة. بدونها يكتب الزبون رقم طاولته بلا اقتراحات.</span></div>`;
+
+                container.innerHTML = `
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">تفعيل خيار «تناول داخل المطعم» في السلة</label>
+                        <select class="form-control" data-ops-field="dineInEnabled">
+                            <option value="true" ${ops.dineInEnabled ? "selected" : ""}>نعم — مفعّل</option>
+                            <option value="false" ${!ops.dineInEnabled ? "selected" : ""}>لا — أخفِ الخيار</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">السماح بكتابة رقم طاولة غير موجود في القائمة</label>
+                        <select class="form-control" data-ops-field="dineInAllowCustom">
+                            <option value="true" ${ops.dineInAllowCustom ? "selected" : ""}>نعم</option>
+                            <option value="false" ${!ops.dineInAllowCustom ? "selected" : ""}>لا — من القائمة فقط</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="font-weight:900;color:var(--maroon-dark);margin:6px 0;">📝 الحقول الإجبارية والاختيارية</div>
+                <div style="overflow-x:auto;margin-bottom:6px;">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead><tr><th style="${th}">الحقل</th><th style="${th}">🍽️ داخل المطعم</th><th style="${th}">🏪 استلام من الصالة</th><th style="${th}">🛵 توصيل</th></tr></thead>
+                        <tbody>
+                            <tr><td style="${td}font-weight:800;">الاسم</td><td style="${td}">${cell("dinein", "name")}</td><td style="${td}">${cell("pickup", "name")}</td><td style="${td}">${cell("delivery", "name")}</td></tr>
+                            <tr><td style="${td}font-weight:800;">رقم الهاتف</td><td style="${td}">${cell("dinein", "phone")}</td><td style="${td}">${cell("pickup", "phone")}</td><td style="${td}">${cell("delivery", "phone")}</td></tr>
+                            <tr><td style="${td}font-weight:800;">رقم الطاولة</td><td style="${td}">${cell("dinein", "table")}</td><td style="${td}">—</td><td style="${td}">—</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="font-size:0.76rem;color:var(--muted);font-weight:700;line-height:1.75;margin-bottom:16px;">
+                    العنوان إجباري دائماً في التوصيل. إذا كان الهاتف اختيارياً وكتبه الزبون فيُتحقق من صحته، وإذا تُرك فارغاً يُحذف سطره من رسالة واتساب. تُطبَّق هذه الشروط في المتصفح عند الإرسال.
+                </div>
+
+                <div style="font-weight:900;color:var(--maroon-dark);margin:6px 0;">🏛️ الأجنحة والطاولات</div>
+                <div style="font-size:0.78rem;color:var(--muted);font-weight:700;line-height:1.75;margin-bottom:8px;">
+                    لكل جناح اسمه وترقيمه الخاص (يبدأ كل جناح من 1). عند وجود أكثر من جناح يختار الزبون جناحه أولاً ثم يكتب رقم الطاولة فتظهر له اقتراحات ذلك الجناح فقط. وإن وُجد جناح واحد لا يُسأل عنه.
+                </div>
+                <div class="admin-row" style="margin-bottom:10px;background:#FFFDF9;flex-wrap:wrap;gap:8px;">
+                    <input type="text" id="adminNewSectionName" class="form-control" style="flex:1;min-width:170px;" placeholder="اسم الجناح (مثال: جناح العائلات)" />
+                    <input type="number" id="adminNewSectionCount" min="1" max="300" class="form-control" style="max-width:130px;" placeholder="عدد الطاولات" />
+                    <button type="button" id="btnAddSection" class="btn-primary-maroon">+ إضافة جناح</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">${secRows}</div>`;
+                return;
+            }
+
             if (activeAdminTab === "ops") {
                 if (currentAdminRole !== "full") {
                     container.innerHTML = `<div class="admin-row"><span style="font-weight:800;color:var(--muted);">هذا القسم للمدير فقط.</span></div>`;
@@ -7317,32 +7584,6 @@ ${tbl(["الساعة", "عدد الطلبات"], rep.peakHours.map(h => [`${Stri
                 </div>
                 <div style="font-size:0.78rem;color:var(--muted);font-weight:700;margin-bottom:14px;">ملاحظة: النص الظاهر في «ساعات العمل» من تبويب «المطعم والضريبة» يُعدَّل يدوياً، فاجعله مطابقاً للأوقات هنا.</div>
 
-                <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:6px;">🍽️ الطلب داخل المطعم</div>
-                <div class="form-row-2">
-                    <div class="form-group">
-                        <label class="form-label">تفعيل خيار «تناول داخل المطعم» في السلة</label>
-                        <select class="form-control" data-ops-field="dineInEnabled">
-                            <option value="true" ${ops.dineInEnabled ? "selected" : ""}>نعم — مفعّل</option>
-                            <option value="false" ${!ops.dineInEnabled ? "selected" : ""}>لا — أخفِ الخيار</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">السماح بكتابة رقم طاولة غير موجود في القائمة</label>
-                        <select class="form-control" data-ops-field="dineInAllowCustom">
-                            <option value="true" ${ops.dineInAllowCustom ? "selected" : ""}>نعم</option>
-                            <option value="false" ${!ops.dineInAllowCustom ? "selected" : ""}>لا — الاختيار من القائمة فقط</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="adminDineInTables">الطاولات (سطر لكل طاولة أو افصل بفاصلة، مثل: 1 و2 و VIP). اتركها فارغة ليكتب الزبون رقم طاولته بنفسه.</label>
-                    <textarea id="adminDineInTables" rows="4" class="form-control" style="max-width:420px;">${escapeHtml(ops.dineInTables.join("\n"))}</textarea>
-                </div>
-                <div class="admin-row" style="margin-bottom:16px;background:#FFFDF9;flex-wrap:wrap;gap:8px;">
-                    <input type="number" id="adminDineInCount" min="1" max="100" class="form-control" style="max-width:140px;" placeholder="عدد الطاولات" />
-                    <button type="button" id="btnGenTables" class="btn-sm-action btn-toggle-on">توليد الطاولات من 1 إلى العدد</button>
-                </div>
-
                 <div style="font-weight:900;color:var(--maroon-dark);margin-bottom:6px;">🛵 التوصيل</div>
                 <div class="form-group" style="max-width:420px;">
                     <label class="form-label">طريقة تسعير التوصيل</label>
@@ -7394,6 +7635,8 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     ${miniTbl(["#", "الصنف", "الكمية", "الإيراد (د.أ)"], rep.topItems.slice(0, 15).map((it, i) => [i + 1, it.name, it.qty, it.revenue.toFixed(2)]))}
                     <div style="font-weight:900;color:var(--maroon-dark);margin:14px 0 6px;">📅 حسب اليوم</div>
                     ${miniTbl(["اليوم", "الطلبات", "المبيعات (د.أ)"], rep.dayList.slice(0, 14).map(d => [d.day, d.count, d.total.toFixed(2)]))}
+                    ${rep.sectionList.length ? `<div style="font-weight:900;color:var(--maroon-dark);margin:14px 0 6px;">🍽️ داخل المطعم حسب الجناح</div>
+                    ${miniTbl(["الجناح", "الطلبات", "المبيعات (د.أ)"], rep.sectionList.map(z => [z.name, z.count, z.total.toFixed(2)]))}` : ""}
                     <div style="font-weight:900;color:var(--maroon-dark);margin:14px 0 6px;">📍 التوصيل حسب المنطقة</div>
                     ${miniTbl(["المنطقة", "الطلبات", "المبيعات (د.أ)"], rep.zoneList.map(z => [z.name, z.count, z.total.toFixed(2)]))}
                     <div style="font-weight:900;color:var(--maroon-dark);margin:14px 0 6px;">🕒 ساعات الذروة</div>
@@ -8047,12 +8290,25 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
             });
             document.addEventListener("focusin", e => {
                 if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-order-tpl")) adminTplLastFocus = e.target.id;
+                if (e.target && e.target.id === "custTable") { tableSuggestOpen = true; renderTableSuggestions(); }
+            });
+            document.addEventListener("click", e => {
+                if (tableSuggestOpen && e.target && e.target.closest && !e.target.closest("#dineInSection")) {
+                    tableSuggestOpen = false;
+                    renderTableSuggestions();
+                }
             });
             document.addEventListener("input", e => {
                 if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-order-tpl")) {
                     const tl = e.target.getAttribute("data-order-tpl");
                     const pv = document.getElementById(tl === "en" ? "adminOrderPreviewEn" : "adminOrderPreviewAr");
                     if (pv) pv.textContent = buildOrderPreviewText(tl === "en", e.target.value);
+                    return;
+                }
+                if (e.target && e.target.id === "custTable") {
+                    tableSuggestOpen = true;
+                    e.target.classList.remove("field-invalid");
+                    renderTableSuggestions();
                     return;
                 }
                 if (e.target && e.target.id === "adminTrSearch") {
@@ -8182,6 +8438,27 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     searchInput.value = "";
                     clearSearchBtn.classList.add("hidden");
                     renderAll();
+                    return;
+                }
+
+                const tablePickBtn = target.closest("[data-table-pick]");
+                if (tablePickBtn) {
+                    const ti = document.getElementById("custTable");
+                    if (ti) { ti.value = tablePickBtn.getAttribute("data-table-pick"); ti.classList.remove("field-invalid"); }
+                    tableSuggestOpen = false;
+                    renderTableSuggestions();
+                    return;
+                }
+
+                const pickSectionBtn = target.closest("[data-pick-section]");
+                if (pickSectionBtn) {
+                    selectedSectionId = pickSectionBtn.getAttribute("data-pick-section");
+                    const ti = document.getElementById("custTable");
+                    const poolNow = dineInPool(getOpsSettings());
+                    if (ti && ti.value && !matchTable(poolNow.tables, ti.value)) ti.value = "";
+                    tableSuggestOpen = true;
+                    renderTableField(getOpsSettings());
+                    if (ti) ti.focus();
                     return;
                 }
 
@@ -8722,15 +8999,52 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     return;
                 }
 
-                if (target.closest("#btnGenTables")) {
+                const genSecBtn = target.closest("[data-gen-section]");
+                if (genSecBtn) {
                     if (currentAdminRole !== "full") return;
-                    const n = parseInt(document.getElementById("adminDineInCount")?.value, 10);
-                    if (isNaN(n) || n < 1 || n > 100) { showToast("اكتب عدد طاولات بين 1 و100"); return; }
-                    getRsMutable().dineInTables = Array.from({ length: n }, (_, i) => String(i + 1));
+                    const gid = genSecBtn.getAttribute("data-gen-section");
+                    const cntEl = Array.from(document.querySelectorAll("[data-section-count]")).find(x => x.getAttribute("data-section-count") === gid);
+                    const n = parseInt(cntEl && cntEl.value, 10);
+                    if (isNaN(n) || n < 1 || n > 300) { showToast("اكتب عدد طاولات بين 1 و300"); return; }
+                    const secRef = getSectionsMutable().find(x => x.id === gid);
+                    if (secRef) {
+                        secRef.tables = Array.from({ length: n }, (_, i) => String(i + 1));
+                        persistLocalMenu(true);
+                        renderAll();
+                        renderAdminTabBody();
+                        showToast(`تم توليد ${n} طاولة — اضغط «حفظ التعديلات» لنشرها`);
+                    }
+                    return;
+                }
+
+                const delSecBtn = target.closest("[data-delete-section]");
+                if (delSecBtn) {
+                    if (currentAdminRole !== "full") return;
+                    const did = delSecBtn.getAttribute("data-delete-section");
+                    const arr = getSectionsMutable();
+                    const secRef = arr.find(x => x.id === did);
+                    if (secRef && window.confirm(`حذف جناح «${secRef.name}» وطاولاته؟`)) {
+                        getRsMutable().dineInSections = arr.filter(x => x.id !== did);
+                        persistLocalMenu(true);
+                        renderAll();
+                        renderAdminTabBody();
+                        showToast("تم حذف الجناح — اضغط «حفظ التعديلات» لنشر التغيير");
+                    }
+                    return;
+                }
+
+                if (target.closest("#btnAddSection")) {
+                    if (currentAdminRole !== "full") return;
+                    const nm = sanitizeTextField(document.getElementById("adminNewSectionName")?.value, 60);
+                    const cnt = parseInt(document.getElementById("adminNewSectionCount")?.value, 10);
+                    if (!nm) { showToast("اكتب اسم الجناح أولاً"); return; }
+                    const arr = getSectionsMutable();
+                    if (arr.length >= 12) { showToast("الحد الأقصى 12 جناحاً"); return; }
+                    arr.push({ id: "sec_" + Date.now(), name: nm, tables: (!isNaN(cnt) && cnt >= 1 && cnt <= 300) ? Array.from({ length: cnt }, (_, i) => String(i + 1)) : [] });
                     persistLocalMenu(true);
                     renderAll();
                     renderAdminTabBody();
-                    showToast(`تم توليد ${n} طاولة — اضغط «حفظ التعديلات» لنشرها`);
+                    showToast(`تمت إضافة «${nm}» — اضغط «حفظ التعديلات» لنشره`);
                     return;
                 }
 
@@ -9178,13 +9492,39 @@ ${ops.deliveryMode === "distance" ? distanceHtml : zonesHtml}`;
                     adminOrdersData = null;
                     adminOrdersError = "";
                     loadAdminOrders();
-                } else if (t.id === "adminDineInTables") {
+                } else if (t.hasAttribute("data-req-field")) {
                     if (currentAdminRole !== "full") return;
-                    getRsMutable().dineInTables = Array.from(new Set(String(t.value).split(/[\n,،]+/).map(x => sanitizeTextField(x, 20)).filter(Boolean))).slice(0, 100);
+                    const [rType, rField] = t.getAttribute("data-req-field").split("|");
+                    if (!["dinein", "pickup", "delivery"].includes(rType) || !["name", "phone", "table"].includes(rField)) return;
+                    const rsq = getRsMutable();
+                    if (!rsq.requiredFields || typeof rsq.requiredFields !== "object") rsq.requiredFields = {};
+                    if (!rsq.requiredFields[rType]) rsq.requiredFields[rType] = {};
+                    rsq.requiredFields[rType][rField] = t.value === "true";
                     persistLocalMenu(true);
                     renderAll();
-                    renderAdminTabBody();
-                    showToast("تم تحديث الطاولات — اضغط «حفظ التعديلات» لنشرها");
+                    showToast("تم تحديث الحقل — اضغط «حفظ التعديلات» لنشره");
+                } else if (t.hasAttribute("data-section-field")) {
+                    if (currentAdminRole !== "full") return;
+                    const [, sId] = t.getAttribute("data-section-field").split("|");
+                    const secRef = getSectionsMutable().find(x => x.id === sId);
+                    if (secRef) {
+                        const nm = sanitizeTextField(t.value, 60);
+                        if (!nm) { showToast("اسم الجناح لا يمكن أن يكون فارغاً"); renderAdminTabBody(); return; }
+                        secRef.name = nm;
+                        persistLocalMenu(true);
+                        renderAll();
+                        showToast("تم تحديث الجناح — اضغط «حفظ التعديلات» لنشره");
+                    }
+                } else if (t.hasAttribute("data-section-tables")) {
+                    if (currentAdminRole !== "full") return;
+                    const secRef = getSectionsMutable().find(x => x.id === t.getAttribute("data-section-tables"));
+                    if (secRef) {
+                        secRef.tables = parseTablesText(t.value);
+                        persistLocalMenu(true);
+                        renderAll();
+                        renderAdminTabBody();
+                        showToast("تم تحديث طاولات الجناح — اضغط «حفظ التعديلات» لنشرها");
+                    }
                 } else if (t.hasAttribute("data-ops-field")) {
                     if (currentAdminRole !== "full") return;
                     const f = t.getAttribute("data-ops-field");
